@@ -113,7 +113,7 @@ export async function ejecutarDetallesPanel(request,env) {
           redes:Array.isArray(r.redes)?r.redes.filter(x=>['instagram','facebook'].includes(x)):[],
           zonaHoraria:plan.zonaHoraria||'',inicio:plan.inicio,fin:plan.fin,
           estado:plan.estado,programadas:eventos.length,realizadas:eventos.filter(e=>e.estado==='publicada').length,
-          total:4*(r.redes?.length||0),contenidos,
+          total:4*(r.redes?.length||0)+(Array.isArray(r.redes)&&r.redes.includes('instagram')?(r.configuracion?.historias||[]).length:0),contenidos,
           historias:(r.configuracion?.historias||[]).map(h=>{ const porRed=eventos.filter(e=>e.contenidoId===h.id); return { id:texto(h.id,60), tipo:texto(h.tipo,30), formato:"9:16", diaPreferido:texto(h.diaPreferido,30), horaLocalPreferida:texto(h.horaLocalPreferida,10), llevaEnlace:!!h.llevaEnlace, textoEnlace:texto(h.textoEnlace,500), modo:texto(h.modo,30), estado:texto(h.estado,40), fechaHoraDefinitiva:porRed[0]?.fechaHoraUTC||null, estadoPorRed:Object.fromEntries(porRed.map(e=>[e.red,e.estado==='publicada'?'publicado':e.estado==='atencion_manual'?'error':'programado'])), urlsPublicadas:{}}; })});
       }
       const ultimo=documentos[0];

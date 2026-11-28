@@ -4,7 +4,7 @@ import ArchivosPedido, { subirArchivosSemana } from "./ArchivosPedido";
 import {
   ArrowRight, ChevronDown, ExternalLink, LogOut,
   RefreshCw, ShieldCheck, UserRound, Globe, Send,
-  Check, ChevronLeft, ChevronRight, CloudUpload, FileImage, Film, Images,
+  Check, ChevronLeft, ChevronRight, CloudUpload, FileImage, Film, Images, Camera,
   Heart, MessageCircle, MoreHorizontal, ThumbsUp, Trash2,
 } from "lucide-react";
 
@@ -1990,7 +1990,8 @@ function infoPersonal(datos, pedido) {
                   const estadoVisible = ["rechazado", "correccion_solicitada", "error"].includes(estadoPorRed)
                     ? "Requiere corrección"
                     : sinFecha ? "Por confirmar" : undefined;
-                  return <div key={`${red}:${c.id || i}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-borde py-3 last:border-b-0 text-xs">
+                  const esPrimeraHistoria = String(c.id||'').startsWith('historia-') && contenidosVistos.filter(x => red !== 'facebook' || !String(x.id||'').startsWith('historia-')).findIndex(x => String(x.id||'').startsWith('historia-')) === i;
+                      return <>{esPrimeraHistoria && red === "insta"+"gram" && <div className="mt-2 flex items-center gap-2 border-t border-b border-borde pt-3 pb-3"><Camera size={14} className="shrink-0 text-azul"/><h4 className="text-xs font-medium">Historias</h4></div>}<div key={`${red}:${c.id || i}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-borde py-3 last:border-b-0 text-xs">
                     <div className="min-w-0 space-y-1">
                       <p className="font-medium text-tinta">{String(c.id||'').startsWith('historia-') ? `Historia ${String(c.id).replace('historia-','')} · ${nombreTipo(c.tipo)}` : `Contenido ${contenidosVistos.filter(x => !String(x.id||'').startsWith('historia-')).findIndex(x => x.id===c.id)+1} · ${nombreTipo(c.tipo)}`}</p>
                       <p className="text-[11px] text-tinta-apagado">{fechaContenido(c, detalle?.zonaHoraria)}</p>
@@ -2009,9 +2010,9 @@ function infoPersonal(datos, pedido) {
                         </button>}
                       </>}
                     </div>
-                  </div>;
+                  </div></>;
                 }) : <p className="py-2 text-xs text-tinta-apagado">Todavía no hay contenidos cargados.</p>}</div>
-                {Array.isArray(p.historias) && p.historias.length > 0 && <div className="mt-3 space-y-1"><p className="text-xs font-medium">Historias · {p.historias.length} de 3</p>{p.historias.map((h, i) => <div key={h.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-borde py-3 last:border-b-0 text-xs"><div className="min-w-0 space-y-1"><p className="font-medium text-tinta">Historia {i + 1} · {h.tipo === "reel" ? "Video" : "Imagen"} 9:16</p><p className="text-[11px] text-tinta-apagado">{fechaContenido(h, detalle?.zonaHoraria)} · {h.llevaEnlace || h.modo === "con_notificacion" ? "Con notificación" : "Automática"}{h.textoEnlace ? ` · ${h.textoEnlace}` : ""}</p></div><Etiqueta valor={h.estado} texto={h.estado === "publicado" ? undefined : "Por confirmar"} /></div>)}</div>}
+                {Array.isArray(p.historias) && p.historias.length > 0 && <div className="mt-3 space-y-1"><div className="flex items-center gap-2 border-t border-borde pt-3 pb-1"><Camera size={14} className="shrink-0 text-azul"/><h4 className="text-xs font-medium">Historias</h4></div>{p.historias.map((h, i) => <div key={h.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-borde py-3 last:border-b-0 text-xs"><div className="min-w-0 space-y-1"><p className="font-medium text-tinta">Historia {i + 1} · {h.tipo === "reel" ? "Video" : "Imagen"} 9:16</p><p className="text-[11px] text-tinta-apagado">{fechaContenido(h, detalle?.zonaHoraria)} · {h.llevaEnlace || h.modo === "con_notificacion" ? "Con notificación" : "Automática"}{h.textoEnlace ? ` · ${h.textoEnlace}` : ""}</p></div><Etiqueta valor={h.estado} texto={h.estado === "publicado" ? undefined : "Por confirmar"} /></div>)}</div>}
               </div>)}
                 
               {/* La autorización sigue siendo explícita cuando el servidor la exige.
@@ -2089,7 +2090,9 @@ function infoPersonal(datos, pedido) {
                           </div>
                         </div>;
                       })}
-                      {red === "instagram" && Array.isArray(semana.historias) && semana.historias.map((h,i) => {
+                      {red === "instagram" && Array.isArray(semana.historias) && semana.historias.length > 0 && (<>
+                      <div className="mt-2 flex items-center gap-2 border-t border-borde pt-3 pb-1"><Camera size={14} className="shrink-0 text-azul"/><h4 className="text-xs font-medium">Historias</h4></div>
+                      {semana.historias.map((h,i) => {
                         const estadoRed = h.estadoPorRed?.[red] || "programado";
                         return <div key={`${red}-${h.id||i}`} className="flex flex-wrap items-center justify-between gap-3 border-t border-borde py-3 text-xs">
                           <div><p className="font-medium">Historia {i+1} · {h.tipo === "reel" ? "Video" : "Imagen"}</p>
@@ -2097,6 +2100,7 @@ function infoPersonal(datos, pedido) {
                           <div className="flex flex-wrap items-center gap-2"><Etiqueta valor={estadoRed}/></div>
                         </div>;
                       })}
+                    </>)}
                     </div>)}
                   </div>
                 </details>
