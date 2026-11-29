@@ -7,7 +7,7 @@ const secciones = [
   { id: "planes", titulo: "Planes y precios" },
   { id: "contenido", titulo: "Tu contenido" },
   { id: "limites", titulo: "Límites de las plataformas" },
-  { id: "pagos", titulo: "Pagos, cancelación y reembolsos" },
+  { id: "pagos", titulo: "Pagos y reembolsos" },
   { id: "soporte", titulo: "Soporte" },
   { id: "contacto", titulo: "Contacto legal" },
 ];
@@ -37,7 +37,7 @@ export default function Terminos() {
         resumen={[
           "7 días gratis con 8 publicaciones automáticas. Sin tarjeta al inicio.",
           "Planes semanales: 1 red $6.990 ARS / 2 redes $10.990 ARS. Sin cobros automáticos ocultos.",
-          "Tú mantienes la propiedad de tu contenido. Puedes cancelar cuando quieras desde tu panel.",
+          "Tú mantienes la propiedad de tu contenido. No hay suscripción: cada semana la contratás vos cuando querés.",
         ]}
       >
         <Bloque id="que-es" titulo="1. Qué es Redes en Piloto">
@@ -66,8 +66,8 @@ export default function Terminos() {
           <p>Si eso pasa, tu publicación queda marcada como &quot;Requiere atención&quot; en tu panel y te avisamos. No somos responsables por caídas de Meta o TikTok.</p>
         </Bloque>
 
-        <Bloque id="pagos" titulo="6. Pagos, cancelación y reembolsos">
-          <p>Pagos vía transferencia o PayPal. Puedes cancelar en cualquier momento desde tu panel. No hay cobros automáticos recurrentes ocultos.</p>
+        <Bloque id="pagos" titulo="6. Pagos y reembolsos">
+          <p>Pagos vía transferencia o PayPal. Cada semana se contrata por separado: no hay cobros automáticos ni suscripción. Una semana activa o pagada no se cancela ni se reembolsa: se completa hasta el final.</p>
           <p>Si contrataste una semana y no usaste el servicio por un error nuestro, te reponemos la semana. No hay reembolso si ya se publicó el contenido.</p>
         </Bloque>
 

@@ -725,8 +725,8 @@ export default function LandingPublicaciones() {
                 { q: "¿Qué necesito para empezar?", r: "Solo tu cuenta de Instagram o Facebook conectada, 4 contenidos (fotos, videos o Reels) y elegir día y horario. Nosotros nos encargamos de publicarlos." },
                 { q: "¿Puedo cambiar el día u horario después de programar?", r: "Sí, mientras la semana no haya empezado a publicarse podés cambiar día y horario desde tu panel, sin escribirnos." },
                 { q: "¿Qué pasa si Instagram rechaza una publicación?", r: "Te avisamos en tu panel como 'Requiere atención' y te decimos qué cambiar. Por ejemplo, música con copyright en un Reel. No perdés la semana, la corregimos y la reprogramamos." },
-                { q: "¿Me cobran automáticamente cada semana?", r: "No. Cada semana la contratás vos cuando querés. No hay cobros automáticos ocultos ni suscripción que no puedas cancelar." },
-                { q: "¿Puedo cancelar cuando quiera?", r: "Sí. Desde tu panel tenés el botón 'Cancelar semana' en rojo. Si cancelás, no se publica más contenido de esa semana." },
+                { q: "¿Me cobran automáticamente cada semana?", r: "No. Cada semana la contratás vos cuando querés. No hay cobros automáticos ocultos ni suscripción." },
+                { q: "¿Puedo cancelar una semana activa?", r: "No hace falta: no hay suscripción ni cobros automáticos. Cada semana la contratás vos cuando querés, y una vez pagada y en curso se completa hasta el final. Si no querés seguir, simplemente no contratás la siguiente." },
               ].map((item, i) => (
                 <details key={i} className="group rounded-sm border border-borde bg-white p-4 shadow-fintech">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium">
