@@ -591,6 +591,17 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
     if (contenidos.some(c => c.archivos.length < (c.tipo === "carrusel" ? 2 : 1))) {
       setErrorEditor("Elegí los archivos de los cuatro contenidos. Cada carrusel necesita al menos dos imágenes."); return;
     }
+    // Historias opcionales: vacía se salta; si tiene algo, tiene que estar completa.
+    const historiaParcial = historias.find(h => {
+      const tieneAlgo = h.archivos.length > 0 || Boolean(h.dia) || Boolean(h.hora) || h.llevaEnlace || Boolean(h.textoEnlace);
+      const completa = h.archivos.length > 0 && Boolean(h.dia) && Boolean(h.hora) && (!h.llevaEnlace || Boolean(h.textoEnlace?.trim()));
+      return tieneAlgo && !completa;
+    });
+    if (historiaParcial) {
+      const nHistoria = historias.indexOf(historiaParcial) + 1;
+      setErrorEditor(`La historia ${nHistoria} está incompleta: elegí archivo, día y hora${historiaParcial.llevaEnlace ? " y el texto del enlace" : ""}. Si no querés historias esta semana, dejala vacía.`);
+      return;
+    }
     const dupH = duplicadoHistoria();
     if (dupH) { setErrorEditor(`La historia ${dupH.primero} y la historia ${dupH.segundo} tienen el mismo día y hora (${dupH.dia} a las ${dupH.hora}). Cambiá el día o la hora de una.`); return; }
     const dup = duplicadoDiaHora();
@@ -627,6 +638,17 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
     }
     if (contenidos.some(c => c.archivos.length < (c.tipo === "carrusel" ? 2 : 1))) {
       setErrorEditor("Elegí los archivos de los cuatro contenidos. Cada carrusel necesita al menos dos imágenes."); return;
+    }
+    // Historias opcionales: vacía se salta; si tiene algo, tiene que estar completa.
+    const historiaParcial = historias.find(h => {
+      const tieneAlgo = h.archivos.length > 0 || Boolean(h.dia) || Boolean(h.hora) || h.llevaEnlace || Boolean(h.textoEnlace);
+      const completa = h.archivos.length > 0 && Boolean(h.dia) && Boolean(h.hora) && (!h.llevaEnlace || Boolean(h.textoEnlace?.trim()));
+      return tieneAlgo && !completa;
+    });
+    if (historiaParcial) {
+      const nHistoria = historias.indexOf(historiaParcial) + 1;
+      setErrorEditor(`La historia ${nHistoria} está incompleta: elegí archivo, día y hora${historiaParcial.llevaEnlace ? " y el texto del enlace" : ""}. Si no querés historias esta semana, dejala vacía.`);
+      return;
     }
     envioEnCurso.current = true;
     setEnviando(true);
@@ -984,7 +1006,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
         Historias · 3 por semana (opcional) <ChevronDown size={14} className="transition group-open:rotate-180" />
       </summary>
       <div className="space-y-4 border-t border-borde p-4 text-xs">
-        <p className="leading-5 text-tinta-apagado">Las historias son aparte de los 4 contenidos del feed. Podés usar el mismo día para todas, pero no el mismo día y horario. Para maximizar visibilidad, te sugerimos programar una historia por día.</p>
+        <p className="leading-5 text-tinta-apagado">Las historias son aparte de los 4 contenidos del feed. Podés usar el mismo día para todas, pero no el mismo día y horario. Para maximizar visibilidad, te sugerimos programar una historia por día. Podés dejar las 3 vacías: la semana se envía solo con los 4 contenidos del feed, sin reembolso por las historias no usadas.</p>
         <p className="leading-5 text-tinta-apagado">Si la historia lleva enlace o sticker, se publica con notificación: te avisamos por email y en el panel a la hora programada para que la publiques a mano desde Instagram. Si no lleva, se publica sola.</p>
         <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
           <div className="space-y-3">

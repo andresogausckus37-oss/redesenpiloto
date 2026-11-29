@@ -75,7 +75,12 @@ export function calcularCalendarioSimulado(pedido, ahora = new Date()) {
   const hoy = componentes(ahora, zona);
   const items = [];
   const advertencias = [];
-  const primerDelta = hoy.h >= 18 ? 2 : 1;
+  // Si el ancla cae justo a las 00:00 local (fin de la semana anterior), ese día
+  // ya pertenece a la semana nueva: la anterior terminó antes del ancla. Sin esto,
+  // un contenido elegido para ese día se publica 7 días tarde (ej: lunes 11 ene -> 18 ene),
+  // aunque el panel le muestra al cliente el 11 ene. Para activaciones con ancla = ahora
+  // (nunca justo a las 00:00) no cambia nada.
+  const primerDelta = hoy.h === 0 && hoy.min === 0 ? 0 : (hoy.h >= 18 ? 2 : 1);
 const primerCivil = diaDesdeUTC(hoy.y, hoy.m, hoy.d, primerDelta);
 const inicioCivil = fechaLocalUTC(primerCivil.y, primerCivil.m, primerCivil.d, 0, 0, zona);
 const inicio = inicioCivil !== null ? inicioCivil : ahora.getTime();

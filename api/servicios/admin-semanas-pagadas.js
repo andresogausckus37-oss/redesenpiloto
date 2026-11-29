@@ -92,7 +92,13 @@ async function propuesta(db,doc){
   const ancla=new Date(desde);
   const virtual={redes:doc.redes,zonaHoraria:doc.configuracion?.zonaHoraria,publicaciones:doc.configuracion?.publicaciones,historias:doc.configuracion?.historias||[]};
   const resultado=calcularCalendarioSimulado(virtual,ancla);
-  return {resultado,ancla,fin:new Date(desde+7*24*3600000)};
+  // La ventana tiene que cubrir el último evento: si el corrimiento anti-superposición
+  // o un día elegido en el segundo domingo la empuja más allá de ancla+7d, se extiende
+  // por días completos. Si no, la próxima semana podría arrancar antes de que termine esta.
+  let fin=new Date(desde+7*24*3600000);
+  const ultimo=resultado.eventos.reduce((m,e)=>Math.max(m,Date.parse(e.fechaHoraUTC||"")||0),0);
+  while(ultimo&&ultimo>=fin.getTime())fin=new Date(fin.getTime()+24*3600000);
+  return {resultado,ancla,fin};
 }
 async function enviarCorreo(env,doc){
   if(!env.RESEND_API_KEY||!env.SERVICIO_CLIENTES_CORREO_DESDE||!doc.email)return false;
