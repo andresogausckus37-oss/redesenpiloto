@@ -74,23 +74,19 @@ function parseFechaFlexible(v) {
   }
   return null;
 }
-function fechaDeDiaEnSemana(dia, semana, renovacion) {
+function fechaDeDiaEnSemana(dia, base, zona) {
   if (!dia) return dia;
-  const sinAcentos = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const candidatosInicio = [semana?.inicio, semana?.fechaDesde, semana?.desde, renovacion?.inicio, renovacion?.fechaDesde, renovacion?.desde];
-  const candidatosFin = [semana?.fin, semana?.fechaHasta, semana?.hasta, renovacion?.fin, renovacion?.fechaHasta, renovacion?.hasta];
-  let inicio = null;
-  for (const c of candidatosInicio) { inicio = parseFechaFlexible(c); if (inicio) break; }
-  if (!inicio) {
-    for (const c of candidatosFin) { const f = parseFechaFlexible(c); if (f) { inicio = new Date(f); inicio.setDate(inicio.getDate() - 6); break; } }
-  }
-  if (!inicio) return dia;
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(inicio);
-    d.setDate(d.getDate() + i);
-    if (sinAcentos(NOMBRES_DIAS_SEMANA[d.getDay()]) === sinAcentos(dia)) return `${dia}, ${d.getDate()} ${MESES_ABREV[d.getMonth()]}`;
-  }
-  return dia;
+  const indiceDia = { "Domingo": 0, "Lunes": 1, "Martes": 2, "Miércoles": 3, "Jueves": 4, "Viernes": 5, "Sábado": 6 };
+  const objetivo = indiceDia[dia];
+  const parsed = parseFechaFlexible(base);
+  if (objetivo === undefined || !parsed) return dia;
+  try {
+    const d = new Date(parsed.getTime());
+    d.setUTCHours(12, 0, 0, 0);
+    d.setUTCDate(d.getUTCDate() + ((objetivo - d.getUTCDay() + 7) % 7));
+    const fecha = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", ...(zona ? { timeZone: zona } : {}) }).format(d);
+    return `${dia}, ${fecha}`;
+  } catch { return dia; }
 }
 function esAprobado(valor) { return ["aprobado", "aprobado_tecnicamente", "aprobados"].includes(valor); }
 function tonoEstado(valor) {
@@ -2170,8 +2166,8 @@ function infoPersonal(datos, pedido) {
                   <details className="rounded-sm border border-borde p-3">
                     <summary className="cursor-pointer text-xs font-medium">Ver contenidos de la semana <ChevronDown size={13} className="inline"/></summary>
                     <div className="mt-3 space-y-2 border-t border-borde pt-3">
-                      {(renovacionReal.redes || []).length > 0 && (<p className="flex flex-wrap items-center gap-4 text-xs font-medium">{["facebook", "instagram"].filter(red => (renovacionReal.redes || []).includes(red)).map(red => (<span key={red} className="inline-flex items-center gap-1.5"><LogoRed red={red} size={16} />{redLabel(red)}</span>))}</p>)}{renovacionReal.resumenContenidos.map(c=><p key={c.numero} className="text-xs">Contenido {c.numero} · {nombreTipo(c.tipo)} · {fechaDeDiaEnSemana(c.dia, typeof semana !== "undefined" ? semana : null, renovacionReal)}, {horaLocalEn12Horas(c.hora)}</p>)}
-                      {Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.length > 0 && (<><p className="flex items-center gap-1.5 pt-2 text-xs font-medium"><Camera size={14} className="text-azul" /> Historias</p>{renovacionReal.resumenHistorias.map(h=><p key={`historia-${h.numero}`} className="text-xs">Historia {h.numero} · {h.tipo === "reel" ? "Video" : "Imagen"} · {fechaDeDiaEnSemana(h.dia, typeof semana !== "undefined" ? semana : null, renovacionReal)}, {horaLocalEn12Horas(h.hora)}</p>)}</>)}
+                      {(renovacionReal.redes || []).length > 0 && (<p className="flex flex-wrap items-center gap-4 text-xs font-medium">{["facebook", "instagram"].filter(red => (renovacionReal.redes || []).includes(red)).map(red => (<span key={red} className="inline-flex items-center gap-1.5"><LogoRed red={red} size={16} />{redLabel(red)}</span>))}</p>)}{renovacionReal.resumenContenidos.map(c=><p key={c.numero} className="text-xs">Contenido {c.numero} · {nombreTipo(c.tipo)} · {fechaDeDiaEnSemana(c.dia, semanasPagadas[semanasPagadas.length - 1]?.fin || p.prueba?.fin || p.fin || null, detalle?.zonaHoraria)}, {horaLocalEn12Horas(c.hora)}</p>)}
+                      {Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.length > 0 && (<><p className="flex items-center gap-1.5 pt-2 text-xs font-medium"><Camera size={14} className="text-azul" /> Historias</p>{renovacionReal.resumenHistorias.map(h=><p key={`historia-${h.numero}`} className="text-xs">Historia {h.numero} · {h.tipo === "reel" ? "Video" : "Imagen"} · {fechaDeDiaEnSemana(h.dia, semanasPagadas[semanasPagadas.length - 1]?.fin || p.prueba?.fin || p.fin || null, detalle?.zonaHoraria)}, {horaLocalEn12Horas(h.hora)}</p>)}</>)}
                     </div>
                   </details>}
               </section>
