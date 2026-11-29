@@ -57,6 +57,18 @@ const ESTADOS = {
 };
 function estado(valor) { return ESTADOS[valor] || String(valor || "Pendiente").replace(/_/g, " "); }
 function redLabel(red) { return red === "instagram" ? "Instagram" : "Facebook"; }
+const NOMBRES_DIAS_SEMANA = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const MESES_ABREV = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function fechaDeDiaEnSemana(dia, fechaDesde, fechaHasta) {
+  if (!dia || !fechaDesde || !fechaHasta) return dia;
+  const sinAcentos = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const inicio = new Date(fechaDesde + "T12:00:00");
+  const fin = new Date(fechaHasta + "T12:00:00");
+  for (let d = new Date(inicio); d <= fin; d.setDate(d.getDate() + 1)) {
+    if (sinAcentos(NOMBRES_DIAS_SEMANA[d.getDay()]) === sinAcentos(dia)) return `${dia}, ${d.getDate()} ${MESES_ABREV[d.getMonth()]}`;
+  }
+  return dia;
+}
 function esAprobado(valor) { return ["aprobado", "aprobado_tecnicamente", "aprobados"].includes(valor); }
 function tonoEstado(valor) {
   if (["sin_activar","pendiente","pendiente_activacion","no_requerido"].includes(valor)) return "border-white/30 bg-white/10 text-white";
@@ -754,7 +766,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
       {item.hashtags.trim() && <p className="mt-2 break-words text-sm text-azul">{item.hashtags}</p>}
     </div>
   );
-  const sinEdicion = !!pedidoCreado || enviando;
+  const sinEdicion = enviando || (modoRenovacion && ["en_revision", "aprobada", "programada"].includes(pedidoRenovacion?.configuracionEstado));
   const TIPOS_EDITOR = {
     reel: { titulo: "Reel", icono: Film },
     carrusel: { titulo: "Carrusel", icono: Images },
@@ -855,11 +867,6 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
                   multiple={esCarrusel} onChange={seleccionarArchivos} />
               </label>
               <p className="mt-2 text-[11px] text-tinta-apagado">{esCarrusel ? "De 2 a 10 imágenes" : item.tipo === "reel" ? "Un video MP4 de hasta 100 MB, hasta 90 segundos, 1080x1920 como máximo" : "Una imagen"}.</p>
-              {modoRenovacion && redes.includes("instagram") && item.tipo !== "reel" && (
-                <p className="mt-1 text-[11px] text-tinta-suave">
-                  Admitimos JPG, PNG y WebP. Durante la revisión, preparamos una copia JPEG antes de programar Instagram.
-                </p>
-              )}
               {item.archivos.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">
                 {item.archivos.map((archivo, indice) => <span key={`${item.id}-${indice}-${archivo.name}`} className="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-borde px-2 py-1 text-xs">
                   <span className="max-w-36 truncate" title={archivo.name}>{archivo.name}</span>
@@ -958,8 +965,8 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
         Historias · 3 por semana (opcional) <ChevronDown size={14} className="transition group-open:rotate-180" />
       </summary>
       <div className="space-y-4 border-t border-borde p-4 text-xs">
-        <p className="leading-5 text-tinta">Las historias son aparte de los 4 contenidos del feed. Podés usar el mismo día para todas, pero no el mismo día y horario. Para maximizar visibilidad, te sugerimos programar una historia por día.</p>
-        <p className="leading-5 text-tinta">Si la historia lleva enlace o sticker, se publica con notificación: te avisamos por email y en el panel a la hora programada para que la publiques a mano desde Instagram. Si no lleva, se publica sola.</p>
+        <p className="leading-5 text-tinta-apagado">Las historias son aparte de los 4 contenidos del feed. Podés usar el mismo día para todas, pero no el mismo día y horario. Para maximizar visibilidad, te sugerimos programar una historia por día.</p>
+        <p className="leading-5 text-tinta-apagado">Si la historia lleva enlace o sticker, se publica con notificación: te avisamos por email y en el panel a la hora programada para que la publiques a mano desde Instagram. Si no lleva, se publica sola.</p>
         <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
           <div className="space-y-3">
             <div className="flex gap-2" role="group" aria-label="Elegir historia">
@@ -1027,7 +1034,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
         {!datosCompletos && <p className="text-amber-700">Revisá tus datos personales y el nombre del emprendimiento en el registro.</p>}
         {subida && <p role="status" className="text-tinta-suave">{(subida?.archivo ?? "")} · {(subida?.porcentaje ?? 0)}%</p>}<div className="mt-1 h-2 overflow-hidden rounded-sm bg-borde"><div className="h-full rounded-sm bg-terracota transition-all" style={{ width: `${(subida?.porcentaje ?? 0)}%` }} /></div>
         {!enviando && <button type="submit" className={BTN_PRIMARIO} disabled={consultando || !habilitada || !datosCompletos || !redes.length}>
-          {pedidoCreado ? "Reintentar subida de archivos" : modoRenovacion ? "Enviar semana pagada para revisión" : "Programar semana gratuita"}
+          {pedidoCreado ? "Reintentar subida de archivos" : modoRenovacion ? "Programar semana" : "Programar semana gratuita"}
         </button>}
         {enviando && <p role="status" className="text-xs leading-5 text-tinta">Por favor, no cierres la pestaña ni cambies de ventana hasta completar el proceso.</p>}
         {modoRenovacion && (pedidoCreado || pedidoRenovacion?.configuracionEstado === "en_preparacion") &&
@@ -2140,15 +2147,15 @@ function infoPersonal(datos, pedido) {
                   <details className="rounded-sm border border-borde p-3">
                     <summary className="cursor-pointer text-xs font-medium">Ver contenidos de la semana <ChevronDown size={13} className="inline"/></summary>
                     <div className="mt-3 space-y-2 border-t border-borde pt-3">
-                      {renovacionReal.resumenContenidos.map(c=><p key={c.numero} className="text-xs">Contenido {c.numero} · {nombreTipo(c.tipo)} · {c.dia} {horaLocalEn12Horas(c.hora)}</p>)}
-                      {Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.map(h=><p key={`historia-${h.numero}`} className="text-xs">Historia {h.numero} · {h.tipo === "reel" ? "Video" : "Imagen"} · {h.dia} {horaLocalEn12Horas(h.hora)}</p>)}
+                      {(renovacionReal.redes || []).length > 0 && (<p className="flex flex-wrap items-center gap-4 text-xs font-medium">{["facebook", "instagram"].filter(red => (renovacionReal.redes || []).includes(red)).map(red => (<span key={red} className="inline-flex items-center gap-1.5"><LogoRed red={red} size={16} />{redLabel(red)}</span>))}</p>)}{renovacionReal.resumenContenidos.map(c=><p key={c.numero} className="text-xs">Contenido {c.numero} · {nombreTipo(c.tipo)} · {fechaDeDiaEnSemana(c.dia, renovacionReal.fechaDesde, renovacionReal.fechaHasta)}, {horaLocalEn12Horas(c.hora)}</p>)}
+                      {Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.length > 0 && (<><p className="flex items-center gap-1.5 pt-2 text-xs font-medium"><Camera size={14} className="text-azul" /> Historias</p>{renovacionReal.resumenHistorias.map(h=><p key={`historia-${h.numero}`} className="text-xs">Historia {h.numero} · {h.tipo === "reel" ? "Video" : "Imagen"} · {fechaDeDiaEnSemana(h.dia, renovacionReal.fechaDesde, renovacionReal.fechaHasta)}, {horaLocalEn12Horas(h.hora)}</p>)}</>)}
                     </div>
                   </details>}
               </section>
             )}
 
             <details className={`${CARD} group p-4 sm:p-5 ${autorizacionLista ? "" : "opacity-60"}`}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden" onClick={e => { if (!autorizacionLista) { e.preventDefault(); setAvisoOtraSemana(v => ({ ...v, [p.pedidoId]: true })); } }}>Configurar otra semana <ChevronDown size={13} className="group-open:rotate-180"/></summary>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden" onClick={e => { if (!autorizacionLista || (renovacionReal && renovacionReal.configuracionEstado !== "programada" && renovacionReal.estadoSemana !== "finalizada")) { e.preventDefault(); setAvisoOtraSemana(v => ({ ...v, [p.pedidoId]: true })); } }}>Configurar otra semana <ChevronDown size={13} className="group-open:rotate-180"/></summary>
               <div className="mt-3 space-y-3 border-t border-borde pt-3">
                 <p className="text-xs text-tinta-apagado">Elegí en cuáles de tus redes vinculadas querés publicar</p>
                 {!autorizacionLista && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional.</p>}
@@ -2175,7 +2182,7 @@ function infoPersonal(datos, pedido) {
                 </div>}
               </div>
             </details>
-            {avisoOtraSemana[p.pedidoId] && !autorizacionLista && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional.</p>}
+            {avisoOtraSemana[p.pedidoId] && (!autorizacionLista || (renovacionReal && renovacionReal.configuracionEstado !== "programada" && renovacionReal.estadoSemana !== "finalizada")) && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">{!autorizacionLista ? "Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional." : `Primero enviá los contenidos de la Semana ${renovacionReal.numeroSemana || 2}. Cuando esa semana quede programada vas a poder configurar la siguiente.`}</p>}
           </article>;
         })}
       </>}

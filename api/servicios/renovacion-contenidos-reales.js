@@ -82,7 +82,14 @@ export async function ejecutarContenidosRenovacionReal(req,env){
       if(![null,undefined,'sin_configurar','en_preparacion'].includes(doc.configuracionEstado))return json({ok:false,error:'Los contenidos ya fueron enviados a revisión.'},409);
       const config=configValida(info,doc);if(!config)return json({ok:false,error:'Revisá los cuatro contenidos, las historias, horarios y archivos (videos hasta 100 MB, imágenes hasta 20 MB).'},400);
       const existentes=await medios.countDocuments({renovacionId:id});
-      if(existentes&&JSON.stringify(config)!==JSON.stringify(doc.configuracion))return json({ok:false,error:'Ya existen archivos cargados: conservá la configuración original del pedido.'},409);
+      if(existentes&&JSON.stringify(config)!==JSON.stringify(doc.configuracion)){
+        // Si la subida anterior quedó COMPLETA, se protege la configuración original.
+        if(await completos(db,doc))return json({ok:false,error:'Ya existen archivos cargados: conservá la configuración original del pedido.'},409);
+        // Si quedó INCOMPLETA, se descartan los archivos parciales y se acepta la configuración nueva (empezar de cero).
+        const viejos=await medios.find({renovacionId:id}).toArray();
+        for(const m of viejos){ if(m.r2Key) await env.SERVICIOS_CONTENIDOS_R2.delete(m.r2Key).catch(()=>{}); }
+        await medios.deleteMany({renovacionId:id});
+      }
       await tabla.updateOne({_id:id,clienteUsuarioId:usuario.id,estado:'activada',configuracionEstado:{$nin:['en_revision','aprobada']}},{$set:{configuracion:config,configuracionEstado:'en_preparacion',actualizadoEn:new Date()}});
       return json({ok:true,id,estado:'en_preparacion'});
     }
@@ -104,7 +111,7 @@ export async function ejecutarContenidosRenovacionReal(req,env){
       catch(e){await env.SERVICIOS_CONTENIDOS_R2.delete(r2Key).catch(()=>{});throw e;}
       return json({ok:true,contenido,pos});
     }
-    if(!await completos(db,doc))return json({ok:false,error:'Faltan archivos de los cuatro contenidos. Reintentá los pendientes.'},409);
+    if(!await completos(db,doc))return json({ok:false,error:'Revisá los archivos faltantes de los contenidos del feed y/o historias.'},409);
     const r=await tabla.updateOne({_id:id,clienteUsuarioId:usuario.id,estado:'activada',configuracionEstado:'en_preparacion'},{$set:{configuracionEstado:'en_revision',enviadoEn:new Date(),actualizadoEn:new Date()}});
     if (r.modifiedCount===1) { await enviarTelegramPedidoNuevaSemana((typeof id !== "undefined" ? id : (typeof pedidoId !== "undefined" ? pedidoId : "")), ""); }
   return r.modifiedCount===1?json({ok:true,estado:'en_revision'}):json({ok:false,error:'La configuración ya cambió de estado.'},409);
