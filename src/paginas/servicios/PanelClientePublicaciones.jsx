@@ -59,12 +59,35 @@ function estado(valor) { return ESTADOS[valor] || String(valor || "Pendiente").r
 function redLabel(red) { return red === "instagram" ? "Instagram" : "Facebook"; }
 const NOMBRES_DIAS_SEMANA = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const MESES_ABREV = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-function fechaDeDiaEnSemana(dia, fechaDesde, fechaHasta) {
-  if (!dia || !fechaDesde || !fechaHasta) return dia;
+function parseFechaFlexible(v) {
+  if (!v) return null;
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  if (typeof v === "number") { const d = new Date(v); return isNaN(d) ? null : d; }
+  if (typeof v === "string") {
+    const s = v.trim();
+    const dm = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (dm) { const d = new Date(+dm[3], +dm[2] - 1, +dm[1], 12, 0, 0); return isNaN(d) ? null : d; }
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) { const d = new Date(+iso[1], +iso[2] - 1, +iso[3], 12, 0, 0); return isNaN(d) ? null : d; }
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+  return null;
+}
+function fechaDeDiaEnSemana(dia, semana, renovacion) {
+  if (!dia) return dia;
   const sinAcentos = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const inicio = new Date(fechaDesde + "T12:00:00");
-  const fin = new Date(fechaHasta + "T12:00:00");
-  for (let d = new Date(inicio); d <= fin; d.setDate(d.getDate() + 1)) {
+  const candidatosInicio = [semana?.inicio, semana?.fechaDesde, semana?.desde, renovacion?.inicio, renovacion?.fechaDesde, renovacion?.desde];
+  const candidatosFin = [semana?.fin, semana?.fechaHasta, semana?.hasta, renovacion?.fin, renovacion?.fechaHasta, renovacion?.hasta];
+  let inicio = null;
+  for (const c of candidatosInicio) { inicio = parseFechaFlexible(c); if (inicio) break; }
+  if (!inicio) {
+    for (const c of candidatosFin) { const f = parseFechaFlexible(c); if (f) { inicio = new Date(f); inicio.setDate(inicio.getDate() - 6); break; } }
+  }
+  if (!inicio) return dia;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(inicio);
+    d.setDate(d.getDate() + i);
     if (sinAcentos(NOMBRES_DIAS_SEMANA[d.getDay()]) === sinAcentos(dia)) return `${dia}, ${d.getDate()} ${MESES_ABREV[d.getMonth()]}`;
   }
   return dia;
@@ -2147,8 +2170,8 @@ function infoPersonal(datos, pedido) {
                   <details className="rounded-sm border border-borde p-3">
                     <summary className="cursor-pointer text-xs font-medium">Ver contenidos de la semana <ChevronDown size={13} className="inline"/></summary>
                     <div className="mt-3 space-y-2 border-t border-borde pt-3">
-                      {(renovacionReal.redes || []).length > 0 && (<p className="flex flex-wrap items-center gap-4 text-xs font-medium">{["facebook", "instagram"].filter(red => (renovacionReal.redes || []).includes(red)).map(red => (<span key={red} className="inline-flex items-center gap-1.5"><LogoRed red={red} size={16} />{redLabel(red)}</span>))}</p>)}{renovacionReal.resumenContenidos.map(c=><p key={c.numero} className="text-xs">Contenido {c.numero} · {nombreTipo(c.tipo)} · {fechaDeDiaEnSemana(c.dia, renovacionReal.fechaDesde, renovacionReal.fechaHasta)}, {horaLocalEn12Horas(c.hora)}</p>)}
-                      {Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.length > 0 && (<><p className="flex items-center gap-1.5 pt-2 text-xs font-medium"><Camera size={14} className="text-azul" /> Historias</p>{renovacionReal.resumenHistorias.map(h=><p key={`historia-${h.numero}`} className="text-xs">Historia {h.numero} · {h.tipo === "reel" ? "Video" : "Imagen"} · {fechaDeDiaEnSemana(h.dia, renovacionReal.fechaDesde, renovacionReal.fechaHasta)}, {horaLocalEn12Horas(h.hora)}</p>)}</>)}
+                      {(renovacionReal.redes || []).length > 0 && (<p className="flex flex-wrap items-center gap-4 text-xs font-medium">{["facebook", "instagram"].filter(red => (renovacionReal.redes || []).includes(red)).map(red => (<span key={red} className="inline-flex items-center gap-1.5"><LogoRed red={red} size={16} />{redLabel(red)}</span>))}</p>)}{renovacionReal.resumenContenidos.map(c=><p key={c.numero} className="text-xs">Contenido {c.numero} · {nombreTipo(c.tipo)} · {fechaDeDiaEnSemana(c.dia, typeof semana !== "undefined" ? semana : null, renovacionReal)}, {horaLocalEn12Horas(c.hora)}</p>)}
+                      {Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.length > 0 && (<><p className="flex items-center gap-1.5 pt-2 text-xs font-medium"><Camera size={14} className="text-azul" /> Historias</p>{renovacionReal.resumenHistorias.map(h=><p key={`historia-${h.numero}`} className="text-xs">Historia {h.numero} · {h.tipo === "reel" ? "Video" : "Imagen"} · {fechaDeDiaEnSemana(h.dia, typeof semana !== "undefined" ? semana : null, renovacionReal)}, {horaLocalEn12Horas(h.hora)}</p>)}</>)}
                     </div>
                   </details>}
               </section>
