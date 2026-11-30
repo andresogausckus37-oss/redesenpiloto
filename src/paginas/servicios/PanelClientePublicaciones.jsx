@@ -5,7 +5,7 @@ import {
   ArrowRight, ChevronDown, ExternalLink, LogOut,
   RefreshCw, ShieldCheck, UserRound, Globe, Send,
   Check, ChevronLeft, ChevronRight, CloudUpload, FileImage, Film, Images, Camera,
-  Heart, MessageCircle, MoreHorizontal, ThumbsUp, Trash2,
+  Heart, MessageCircle, MoreHorizontal, ThumbsUp, Trash2, Landmark,
 } from "lucide-react";
 
 // Diseño del panel de cliente. Las rutas, los contratos de API y las autorizaciones
@@ -2201,21 +2201,23 @@ function infoPersonal(datos, pedido) {
                 <p className="text-xs text-tinta-apagado">Elegí en cuáles de tus redes vinculadas querés publicar</p>
                 {!autorizacionLista && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional.</p>}
                 <div className="grid gap-2 sm:grid-cols-3">
-                  {[{nombre:"Facebook",red:"facebook",precio:"$10.000 · USD 10"},{nombre:"Instagram",red:"instagram",precio:"$10.000 · USD 10"},{nombre:"Ambas",red:"ambas",precio:"$15.000 · USD 15",descuento:"25% de ahorro"}].map(op=><button type="button" key={op.red}
+                  {[{nombre:"Facebook",red:"facebook",publicaciones:"Hasta 4 publicaciones",precioARS:"$10.000",precioUSD:"$10 USD"},{nombre:"Instagram",red:"instagram",publicaciones:"Hasta 7 publicaciones",precioARS:"$10.000",precioUSD:"$10 USD"},{nombre:"Ambas",red:"ambas",publicaciones:"Hasta 11 publicaciones",precioARS:"$15.000",precioUSD:"$15 USD",descuento:"25% de ahorro"}].map(op=><button type="button" key={op.red}
                     disabled={!autorizacionLista || (op.red==="ambas" ? !(redes.includes("instagram")&&redes.includes("facebook")) : !redes.includes(op.red))}
                     title={op.red==="ambas" ? "Necesitás tener ambas redes vinculadas" : "Red no incluida en el pedido inicial"}
                     onClick={()=>setPlanSemanal(v=>({...v,[p.pedidoId]:op.red}))}
-                    className={`rounded-sm border p-3 text-left disabled:cursor-not-allowed disabled:opacity-40 ${planSemanal[p.pedidoId]===op.red?"border-azul bg-azul-suave":"border-borde bg-crema"}`}>
-                    <p className="text-xs font-medium">{op.nombre}</p><p className="mt-1 text-[11px] text-tinta-apagado">{op.red==="ambas"?"Hasta 8 publicaciones":"Hasta 4 publicaciones"}</p>
-                    <p className="mt-1 text-xs font-medium">{op.precio}</p>{op.descuento && <p className="text-[11px] text-emerald-700">{op.descuento}</p>}
+                    className={`relative rounded-sm border px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-40 ${planSemanal[p.pedidoId]===op.red?"border-azul bg-azul-suave":"border-borde bg-crema"}`}>
+                    {op.descuento && <span className="absolute right-2 top-2 rounded-full bg-emerald-800 px-2 py-0.5 text-[11px] font-medium text-white">{op.descuento}</span>}<div className="flex items-center gap-1.5"><span className="flex items-center gap-1">{op.red === "facebook" ? <LogoRed red="facebook" size={18} /> : op.red === "instagram" ? <LogoRed red="instagram" size={18} /> : <><LogoRed red="facebook" size={18} /><LogoRed red="instagram" size={18} /></>}</span><p className="text-sm font-medium">{op.nombre}</p></div><p className="mt-0.5 text-xs text-tinta-apagado">{op.publicaciones}</p>
+                    <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5"><span className="text-lg font-medium">{op.precioARS}</span><span className="text-xs font-medium text-tinta-suave">• {op.precioUSD}</span></p>
                   </button>)}
                 </div>
                 {planSemanal[p.pedidoId] && <div className="space-y-2 border-t border-borde pt-3">
                   <p className="text-sm font-medium">Elegí como abonar</p>
-                  <div className="flex flex-wrap gap-2"><button type="button" className={medioSemanal[p.pedidoId]==="transferencia"?BTN_PRIMARIO:BTN_SECUNDARIO}
-                    onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"transferencia"}))}>Transferencia bancaria</button>
-                    <button type="button" className={medioSemanal[p.pedidoId]==="paypal"?BTN_PRIMARIO:BTN_SECUNDARIO}
-                    onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"paypal"}))}>PayPal</button></div>
+                  <div className="space-y-2"><button type="button" aria-pressed={medioSemanal[p.pedidoId]==="transferencia"}
+                    className={`flex w-full items-center justify-center gap-2 rounded-sm px-4 py-2 text-sm font-medium bg-black text-white transition ${medioSemanal[p.pedidoId]==="transferencia" ? "ring-2 ring-black ring-offset-2 ring-offset-crema" : "opacity-90 hover:opacity-100"}`}
+                    onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"transferencia"}))}><Landmark size={18} className="text-white" />Transferencia bancaria</button>
+                    <button type="button" aria-label="Pagar con PayPal" aria-pressed={medioSemanal[p.pedidoId]==="paypal"}
+                    className={`flex w-full items-center justify-center rounded-sm px-4 py-2 transition ${medioSemanal[p.pedidoId]==="paypal" ? "bg-[#FFC439] ring-2 ring-black ring-offset-2 ring-offset-crema" : "bg-[#FFC439] hover:brightness-95"}`}
+                    onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"paypal"}))}><img src="/paypal-logo.png" alt="PayPal" className="h-4 w-auto" /></button></div>
                   {medioSemanal[p.pedidoId]==="paypal" &&
                     <RenovacionPaypalReal pedidoId={p.pedidoId} seleccion={planSemanal[p.pedidoId]} alActualizar={setRenovacionReal}/>}
                   {medioSemanal[p.pedidoId]==="transferencia" &&
