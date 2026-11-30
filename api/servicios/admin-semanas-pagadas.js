@@ -88,8 +88,34 @@ async function comprobaciones(db,env,doc){
 async function propuesta(db,doc){
   const anteriores=await db.collection(COLA).find({pedidoId:doc.pedidoId,estado:{$in:['activa','finalizada','preparando']}}).project({fin:1}).toArray();
   const ultimos=anteriores.map(x=>Date.parse(x.fin||'')).filter(Number.isFinite);
-  const desde=Math.max(Date.now()+15*60000,...ultimos);
-  const ancla=new Date(desde);
+  let desde=Math.max(Date.now()+15*60000,...ultimos);
+  let ancla=new Date(desde);
+  // Regla ultimo dia semana paga: si el cliente envio el ultimo dia de la semana
+  // en curso despues de las 18:00 (hora Argentina), el primer dia de la semana
+  // siguiente queda bloqueado. Ej: envia 6 ene despues de las 18:00 -> publica desde el 8 ene.
+  // Si envio antes de las 18:00 ese ultimo dia, o cualquier otro dia, no se bloquea.
+  // Se mide con enviadoEn, no con la hora de aprobacion, porque el editor ya mostro
+  // las fechas segun la hora de envio.
+  try{
+    const finAnterior=ultimos.length?Math.max(...ultimos):0;
+    const enviado=doc?.enviadoEn?new Date(doc.enviadoEn):null;
+    if(finAnterior&&enviado&&Number.isFinite(enviado.getTime())){
+      const zona=doc?.configuracion?.zonaHoraria||'America/Argentina/Buenos_Aires';
+      const partes=(f)=>{
+        const ps=new Intl.DateTimeFormat('en-US',{timeZone:zona,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(f);
+        const o=Object.fromEntries(ps.filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
+        return {y:o.year,m:o.month,d:o.day,h:o.hour};
+      };
+      const pe=partes(enviado);
+      const pf=partes(new Date(finAnterior));
+      const ultimoDia=new Date(Date.UTC(pf.y,pf.m-1,pf.d-1));
+      const esUltimoDia=pe.y===ultimoDia.getUTCFullYear()&&pe.m===ultimoDia.getUTCMonth()+1&&pe.d===ultimoDia.getUTCDate();
+      if(esUltimoDia&&pe.h>=18){
+        ancla=new Date(finAnterior+24*3600000);
+        desde=ancla.getTime();
+      }
+    }
+  }catch{}
   const virtual={redes:doc.redes,zonaHoraria:doc.configuracion?.zonaHoraria,publicaciones:doc.configuracion?.publicaciones,historias:doc.configuracion?.historias||[]};
   const resultado=calcularCalendarioSimulado(virtual,ancla);
   // La ventana tiene que cubrir el último evento: si el corrimiento anti-superposición
