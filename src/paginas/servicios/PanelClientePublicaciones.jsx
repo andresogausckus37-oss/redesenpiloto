@@ -1213,6 +1213,8 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
   const [errorRenovacion, setErrorRenovacion] = useState("");
   const [mensajeRenovacion, setMensajeRenovacion] = useState("");
   const [avisoRecibido, setAvisoRecibido] = useState(false);
+  const crearAutomatico = useRef(false);
+  const ultimoAutoCreado = useRef("");
   const API_RENOVACION = "/api/servicios/publicaciones/renovacion-transferencia";
   const consultar = useCallback(async () => {
     const respuesta = await fetch(`${API_RENOVACION}?pedidoId=${encodeURIComponent(pedidoId)}`, {
@@ -1288,6 +1290,13 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
     catch { setErrorRenovacion("Seleccioná el dato y copialo manualmente."); }
   };
   const pedido = datosRenovacion?.pedido;
+  useEffect(() => {
+    if (!datosRenovacion?.habilitada) return;
+    const clave = !pedido ? "sin-pedido" : pedido?.configuracionEstado === "programada" ? `programada-${pedido.numeroSemana || 2}` : "";
+    if (!clave || ultimoAutoCreado.current === clave) return;
+    ultimoAutoCreado.current = clave;
+    crear();
+  }, [datosRenovacion?.habilitada, pedido]);
   if(pedido?.metodoPago==='paypal')return <p className="rounded-sm border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">La semana actual se solicitó por PayPal. Para continuar el pago, seleccioná PayPal en el formulario.</p>;
   const estados = {
     pendiente_comprobante: "Esperando comprobante", en_revision: "Comprobante en revisión",
@@ -1303,23 +1312,19 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
       </div>
     </div>}
     <p className="font-medium text-tinta">Transferencia bancaria · semana adicional de 7 días</p>
-    <p className="text-tinta-suave">Importe: <strong>{pedido ? `$${pedido.importe.toLocaleString("es-AR")}` : seleccion === "ambas" ? "$15.000" : "$10.000"} ARS</strong>. El pago se acredita únicamente después de verificar la transferencia.</p>
-    {datosRenovacion === null && !errorRenovacion && <p className="text-tinta-apagado">Consultando disponibilidad...</p>}
+    {datosRenovacion === null && !errorRenovacion && <p className="text-tinta-apagado">Preparando pedido...</p>}
     {datosRenovacion && !datosRenovacion.habilitada &&
       <p role="status" className="text-amber-700">{datosRenovacion.motivo || "Los pagos reales todavía no están habilitados."}</p>}
-    {datosRenovacion?.habilitada && !pedido &&
-      <button type="button" disabled={ocupadoRenovacion} className={BTN_PRIMARIO} onClick={crear}>
-        {ocupadoRenovacion ? "Preparando pedido..." : "Continuar con transferencia"}
-      </button>}
+    {datosRenovacion?.habilitada && !pedido && <p className="text-tinta-apagado">Preparando pedido...</p>}
     {pedido?.configuracionEstado === "programada" && datosRenovacion?.habilitada &&
       <button type="button" disabled={ocupadoRenovacion} className={BTN_PRIMARIO} onClick={crear}>
         {ocupadoRenovacion ? "Preparando renovación..." : `Solicitar Semana ${(pedido.numeroSemana || 2) + 1}`}
       </button>}
     {pedido && <div className="space-y-3">
       <div className="rounded-sm bg-crema px-3 py-2 text-tinta-suave">
-        <p>Estado: <strong>{estados[pedido.estado] || pedido.estado}</strong></p>
-        <p className="mt-1">Redes: {(pedido.redes || []).map(redLabel).join(" · ")}</p>
-        <p className="mt-1">Importe reservado: <strong>${pedido.importe.toLocaleString("es-AR")} ARS</strong></p>
+        <p>Estado: {estados[pedido.estado] || pedido.estado}</p>
+        <p className="mt-1">Cuentas: {(pedido.redes || []).map(redLabel).join(" · ")}</p>
+        <p className="mt-1">Importe: ${pedido.importe.toLocaleString("es-AR")}</p>
       </div>
       {["pendiente_comprobante", "rechazado"].includes(pedido.estado) && datosRenovacion?.habilitada && <>
         <details open className="rounded-sm border border-borde p-3">
@@ -1334,14 +1339,13 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
               </div>)}
           </div>
         </details>
-        <p className="text-tinta-suave">Transferí exactamente <strong>${pedido.importe.toLocaleString("es-AR")} ARS</strong> y después adjuntá tu comprobante.</p>
         <label className="block font-medium">Comprobante de transferencia (JPG, PNG o PDF, máximo 8 MB)
           <input type="file" accept="image/jpeg,image/png,application/pdf"
             className="mt-2 block w-full rounded-sm border border-dashed border-borde p-3 text-xs"
             onChange={e => setArchivoRenovacion(e.target.files?.[0] || null)}/>
         </label>
         <button type="button" className={BTN_PRIMARIO} disabled={!archivoRenovacion || ocupadoRenovacion} onClick={subir}>
-          {ocupadoRenovacion ? "Enviando comprobante..." : "Ya pagué · enviar comprobante"}
+          {ocupadoRenovacion ? "Enviando comprobante..." : "Enviar comprobante"}
         </button>
       </>}
       {pedido.estado === "en_revision" && <p className="text-tinta-suave">Estamos verificando el comprobante. No hace falta enviarlo otra vez.</p>}
@@ -1349,7 +1353,6 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
     </div>}
     {mensajeRenovacion && <p role="status" className="text-emerald-700">{mensajeRenovacion}</p>}
     {errorRenovacion && <p role="alert" className="text-red-700">{errorRenovacion}</p>}
-    <p className="text-[11px] leading-5 text-tinta-apagado">Tu comprobante se guarda de forma privada. PayPal todavía no está disponible para cobros reales.</p>
   </div>;
 }
 
@@ -2196,7 +2199,7 @@ function infoPersonal(datos, pedido) {
             )}
 
             <details className={`${CARD} group p-4 sm:p-5 ${autorizacionLista ? "" : "opacity-60"}`}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden" onClick={e => { if (!autorizacionLista || (renovacionReal && renovacionReal.configuracionEstado !== "programada" && renovacionReal.estadoSemana !== "finalizada")) { e.preventDefault(); setAvisoOtraSemana(v => ({ ...v, [p.pedidoId]: true })); } }}>Configurar otra semana <ChevronDown size={13} className="group-open:rotate-180"/></summary>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden" onClick={e => { if (!autorizacionLista || (renovacionReal?.estado === "activada" && ["en_preparacion","en_revision","aprobada"].includes(renovacionReal.configuracionEstado))) { e.preventDefault(); setAvisoOtraSemana(v => ({ ...v, [p.pedidoId]: true })); } }}>Configurar otra semana <ChevronDown size={13} className="group-open:rotate-180"/></summary>
               <div className="mt-3 space-y-3 border-t border-borde pt-3">
                 <p className="text-xs text-tinta-apagado">Elegí en cuáles de tus redes vinculadas querés publicar</p>
                 {!autorizacionLista && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional.</p>}
@@ -2225,7 +2228,7 @@ function infoPersonal(datos, pedido) {
                 </div>}
               </div>
             </details>
-            {avisoOtraSemana[p.pedidoId] && (!autorizacionLista || (renovacionReal && renovacionReal.configuracionEstado !== "programada" && renovacionReal.estadoSemana !== "finalizada")) && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">{!autorizacionLista ? "Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional." : `Primero enviá los contenidos de la Semana ${renovacionReal.numeroSemana || 2}. Cuando esa semana quede programada vas a poder configurar la siguiente.`}</p>}
+            {avisoOtraSemana[p.pedidoId] && (!autorizacionLista || (renovacionReal?.estado === "activada" && ["en_preparacion","en_revision","aprobada"].includes(renovacionReal.configuracionEstado))) && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">{!autorizacionLista ? "Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional." : `Primero enviá los contenidos de la Semana ${renovacionReal.numeroSemana || 2}. Cuando esa semana quede programada vas a poder configurar la siguiente.`}</p>}
           </article>;
         })}
       </>}
