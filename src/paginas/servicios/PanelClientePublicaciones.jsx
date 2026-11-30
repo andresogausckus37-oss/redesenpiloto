@@ -50,7 +50,7 @@ const ESTADOS = {
   pendiente_preparacion: "Por preparar", pendiente_vinculacion: "Sin conectar",
   verificando: "En verificación", verificando_comprobante: "Revisando comprobante",
   verificando_pago: "Verificando pago", completando_operacion: "Pago confirmado",
-  pendiente_comprobante: "Esperando comprobante", rechazado: "Requiere corrección",
+  pendiente_comprobante: "Esperando comprobante", pendiente_paypal: "Esperando comprobante", rechazado: "Requiere corrección",
   correccion_solicitada: "Requiere corrección", aprobado: "Aprobado",
   aprobado_tecnicamente: "Aprobado técnicamente", programado: "Programado",
   publicado: "Publicado", error: "Requiere atención",
@@ -1107,6 +1107,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
 
 function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
   const [info,setInfo]=useState(null);
+  const [pedidoTransfer,setPedidoTransfer]=useState(null);
   const [ocupado,setOcupado]=useState(false);
   const [error,setError]=useState("");
   const [mensaje,setMensaje]=useState("");
@@ -1117,7 +1118,19 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
     if(!r.ok||j?.ok!==true)throw Error(j?.error||`No se pudo consultar PayPal (HTTP ${r.status}).`);
     setInfo(j);return j;
   },[pedidoId]);
-  useEffect(()=>{let activo=true;consultar().catch(e=>{if(activo)setError(e.message)});return()=>{activo=false;};},[consultar]);
+  useEffect(()=>{
+  let activo=true;
+  fetch(`/api/servicios/publicaciones/renovacion-transferencia?pedidoId=${encodeURIComponent(pedidoId)}`,{credentials:"same-origin",cache:"no-store"})
+    .then(r=>r.json().catch(()=>null).then(j=>({r,j})))
+    .then(({r,j})=>{
+      if(!activo) return;
+      if(r.ok&&j?.ok) setPedidoTransfer(j.pedido||null);
+      const esBloqueo=j?.pedido&&['en_revision','aprobado','activada'].includes(j.pedido.estado);
+      if(!esBloqueo) consultar().catch(e=>{if(activo) setError(e.message);});
+    })
+    .catch(()=>{ if(activo) consultar().catch(e=>{if(activo) setError(e.message);}); });
+  return()=>{activo=false;};
+},[consultar]);
   const crear=async()=>{
     setOcupado(true);setError("");setMensaje("");
     try {
@@ -1151,16 +1164,23 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
   const finalizada=pedido&&(pedido.configuracionEstado==="programada"||pedido.estadoSemana==="finalizada");
   const pendiente=pedido&&!finalizada;
   const otrasRedes=pendiente&&JSON.stringify([...(pedido.redes||[])].sort())!==JSON.stringify((seleccion==="ambas"?["facebook","instagram"]:[seleccion]).sort());
+  const bloqueoTransfer=pedidoTransfer&&['en_revision','aprobado','activada'].includes(pedidoTransfer.estado);
   return <div className="space-y-3 rounded-sm border border-borde bg-white p-3 text-xs">
     <p className="font-medium text-tinta">PayPal · semana adicional de 7 días</p>
-    {info?.entorno==="sandbox"&&<p className="text-amber-700">Entorno de prueba Sandbox: no se cobran fondos reales.</p>}
+    {info?.entorno==="sandbox"&&<p className="text-amber-700">Entorno de prueba Sandbox: no se cobran fondos reales.</p>
+    }
     {info&&!info.habilitada&&<p className="text-amber-700">{info.motivo||"PayPal todavía no está habilitado."}</p>}
-    {info?.bloqueada&&<p className="text-amber-700">{info.bloqueada}</p>}
+    {!pedido&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
+      <p>Estado: {bloqueoTransfer ? "Pago realizado por transferencia bancaria" : <strong>Esperando pago</strong>}</p>
+      <p className="mt-1">Cuentas: {(seleccion==="ambas"?["face"+"book","insta"+"gram"]:[seleccion]).map(redLabel).join(" · ")}</p>
+      <p className="mt-1">Importe: {bloqueoTransfer ? `$${precio} USD` : <strong>USD {precio}</strong>}</p>
+    </div>}
+      {info?.bloqueada && !bloqueoTransfer && <p className="text-black">{info.bloqueada}</p>}
     {pedido&&!finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Semana {pedido.numeroSemana} · Estado: {pedido.estado}</p>
-      <p className="mt-1">Redes reservadas: {(pedido.redes||[]).map(redLabel).join(" · ")}</p>
+      <p className="mt-1">Cuentas: {(pedido.redes||[]).map(redLabel).join(" · ")}</p>
       <p className="mt-1">Importe: ${Number(pedido.importe).toFixed(0)} USD</p>
-      {pedido.pagoConfirmado&&<p className="mt-1 text-emerald-700">Pago confirmado. Estamos esperando tu contenido para la revisión, aprobación y programación.</p>}
+      
     </div>}
     {pedido&&finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Semana {pedido.numeroSemana} completada.</p>
@@ -1169,7 +1189,8 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
       <p className="mt-1">Importe: ${seleccion==="ambas"?"15":"10"} USD</p>
     </div>}
     {otrasRedes&&<p className="text-amber-700">La semana pendiente tiene otras redes seleccionadas. Terminá ese pago antes de cambiar las redes.</p>}
-    {info?.habilitada&&!info.bloqueada&&(!pendiente||(!pedido?.pagoConfirmado&&!otrasRedes))&&
+    {bloqueoTransfer&&<p className="text-xs text-black">Tu comprobante de transferencia está en revisión. No necesitás hacer otro pago.</p>}
+    {info?.habilitada&&!info.bloqueada&&!bloqueoTransfer&&(!pendiente||(!pedido?.pagoConfirmado&&!otrasRedes))&&
       <button type="button" disabled={ocupado} className={BTN_PRIMARIO} onClick={crear}>
         {ocupado?"Preparando PayPal...":pendiente?"Continuar pago pendiente":finalizada?`Solicitar Semana ${(pedido.numeroSemana||2)+1} con PayPal`:"Pagar con PayPal"}
       </button>}
@@ -1208,7 +1229,7 @@ function RetornoPaypalRenovacion({alActualizar}) {
     })();
   },[alActualizar]);
   if(!resultado&&!error)return null;
-  return <div className={`mb-4 rounded-sm border p-3 text-sm ${error?"border-red-200 bg-red-50 text-red-800":"border-green-200 bg-green-50 text-green-800"}`} role="status">{error||resultado}</div>;
+  return <p className={`mb-4 text-sm ${error?"text-red-700":"text-green-800"}`} role="status">{error||resultado}</p>;
 }
 
 function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
@@ -1302,7 +1323,7 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
     ultimoAutoCreado.current = clave;
     crear();
   }, [datosRenovacion?.habilitada, pedido]);
-  if(pedido?.metodoPago==='paypal')return <p className="rounded-sm border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">La semana actual se solicitó por PayPal. Para continuar el pago, seleccioná PayPal en el formulario.</p>;
+  if(pedido?.metodoPago==='paypal'&&(pedido.pagoConfirmado||['en_revision','aprobado','activada'].includes(pedido.estado)))return <p className="text-xs text-amber-800">La semana actual se solicitó por PayPal. Para continuar el pago, seleccioná PayPal.</p>;
   const estados = {
     pendiente_comprobante: "Esperando comprobante", en_revision: "Comprobante en revisión",
     aprobado: "Pago aprobado", rechazado: "Comprobante rechazado · podés enviar uno nuevo",
@@ -1331,9 +1352,10 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
         <p className="mt-1">Cuentas: {(pedido.redes || []).map(redLabel).join(" · ")}</p>
         <p className="mt-1">Importe: ${pedido.importe.toLocaleString("es-AR")}</p>
       </div>
-      {["pendiente_comprobante", "rechazado"].includes(pedido.estado) && datosRenovacion?.habilitada && <>
+      {["pendiente_comprobante", "rechazado", "pendiente_paypal"].includes(pedido.estado) && datosRenovacion?.habilitada && <>
         <details open className="rounded-sm border border-borde p-3">
-          <summary className="cursor-pointer font-medium">Entidad bancaria y datos de pago <ChevronDown size={13} className="ml-1 inline"/></summary>
+          <summary className="cursor-pointer font-medium">Entidad bancaria y datos de pago <ChevronDown size={13} className="ml-1 inline"/>
+                <p className="text-xs text-tinta-suave">La semana sigue pendiente de activacion. Todavia no podes subir contenidos.</p></summary>
           <div className="mt-3 space-y-3 border-t border-borde pt-3">
             <CampoInfo etiqueta="Entidad bancaria" valor={datosRenovacion.cuenta?.entidad || "—"}/>
             <CampoInfo etiqueta="Titular" valor={datosRenovacion.cuenta?.titular || "—"}/>
@@ -1487,7 +1509,8 @@ function PanelClientePublicaciones() {
       setError(`${e.message || "No se pudo cargar el panel."} Es un error de consulta, no un cierre de sesión. Los datos visibles pueden estar desactualizados. Probá actualizar la pestaña.`);
     } finally { setCargando(false); }
   }, []);
-  useEffect(() => { cargarPanel(); }, [cargarPanel]);
+  useEffect(() => { cargarPanel(); }, [cargarPanel])
+;
   // destrabar-cargando: si cargarPanel queda colgado (ej. despues de un reset,
   // con marcas viejas en el celular), a los 12s apaga el Cargando, borra las
   // marcas viejas y deja probar Actualizar.
@@ -1609,6 +1632,16 @@ function PanelClientePublicaciones() {
       setConsultandoSolicitud(prev => ({ ...prev, [pedidoId]: false }));
     }
   }, []);
+  // PRECARGA_SOLICITUD_PRUEBA: cargar la autorizacion al entrar, no solo al abrir Contenido programado.
+  // Va DESPUES de consultarSolicitud, si va antes rompe con Cannot access before initialization.
+  useEffect(() => {
+    const lista = datos?.pedidos || [];
+    lista.forEach((ped) => {
+      if (ped.modalidad === "prueba_gratuita" && ped.estadoServicio === "sin_activar" && !solicitudes[ped.pedidoId] && !erroresSolicitud[ped.pedidoId]) {
+        consultarSolicitud(ped.pedidoId);
+      }
+    });
+  }, [datos?.pedidos, consultarSolicitud]);
 
   const registrarSolicitud = async pedidoId => {
     const s = solicitudes[pedidoId];
@@ -1868,7 +1901,7 @@ function infoPersonal(datos, pedido) {
 
       {cargando && <div className={`${CARD} p-5 text-xs text-tinta-apagado`}>Cargando tu panel...</div>}
       {error && <div role="alert" className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">{error}</div>}
-      {mensaje && <div role="status" className="rounded-sm border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">{mensaje}</div>}
+      {mensaje && <p role="status" className="text-xs text-emerald-700">{mensaje}</p>}
       {!cargando && !error && (!datos || !datos.autenticado) && <section className={`${CARD} p-5`}>
         <h2 className="text-sm font-medium">Accedé a tu cuenta</h2>
         <p className="mt-1 text-xs leading-5 text-tinta-apagado">Para ingresar a tu panel, solicitá un nuevo código de seis dígitos desde Iniciar sesión.</p>
@@ -1939,7 +1972,7 @@ function infoPersonal(datos, pedido) {
           const contenidosVistos = detalle?.contenidos?.length ? detalle.contenidos : contenidos;
           const solicitud = solicitudes[p.pedidoId];
           const pruebaActiva = tieneEstadoActivo(p);
-          const autorizacionLista = p.modalidad !== "prueba_gratuita" || pruebaActiva || Boolean(solicitud?.vigente && !solicitud?.requiereNuevaConfirmacion);
+
           const prueba = detalle?.prueba || p.prueba;
           const publicados = contenidosVistos.reduce((s, c) => s + redes.filter(red => {
             if (String(c.id||'').startsWith('historia-') && red !== 'instagram') return false;
@@ -1953,6 +1986,7 @@ function infoPersonal(datos, pedido) {
           const programacionConfirmada = total > 0 && programados === total &&
             contenidosVistos.every(c => [c.fechaHoraDefinitiva, c.fechaProgramada, c.programadoPara]
               .some(valor => valor && Number.isFinite(Date.parse(valor))));
+          const autorizacionLista = p.modalidad !== "prueba_gratuita" || pruebaActiva || programacionConfirmada || Boolean(solicitud?.vigente && !solicitud?.requiereNuevaConfirmacion);
           const archivosPorCorregir = p.estadoContenidos === "correccion_solicitada";
           // FIX desfasaje: el mensaje "El contenido 4 tiene una corrección pendiente" viene de solicitud.motivos
           // (se actualiza sin recargar al apretar Actualizar requisitos), y "Corregir archivos observados" venía de
