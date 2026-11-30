@@ -2178,7 +2178,7 @@ function infoPersonal(datos, pedido) {
                     perfil={{...datos.perfil,...detallesPanel.perfil, nombreApellido:personal.nombre, emprendimiento:personal.emprendimiento, whatsapp:personal.whatsapp}}
                     email={datos.email} pedidoRenovacion={renovacionReal} inicioSemana={semanasPagadas[semanasPagadas.length - 1]?.fin || p.prueba?.fin || p.fin || null}
                     alFinalizar={() => {
-                      try { localStorage.setItem("destacar-cuentas", String(Date.now())); } catch {} setConfigurandoSemana2(false);
+                      try { localStorage.removeItem("destacar-cuentas"); } catch {} setConfigurandoSemana2(false);
                       setRenovacionReal(prev => prev && ({...prev,configuracionEstado:"en_revision"}));
                       setMensaje("La semana pagada fue enviada a revisión administrativa."); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch {}
                       cargarRenovacionReal(p.pedidoId).catch(() => {});
