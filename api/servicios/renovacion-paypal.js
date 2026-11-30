@@ -9,7 +9,7 @@ const TABLA='renovaciones_transferencia_reales'; // Compartida para mantener num
 const VERSION='renovacion-real-v1';
 const PEDIDO=/^SER-[a-f0-9-]{36}$/i;
 const SEMANA=/^renovacion-real:SER-[a-f0-9-]{36}(?::(?:[3-9]|[1-9][0-9]{1,2}))?$/i;
-const ORIGEN='https://andreshousesitter.com';
+const ORIGEN='https://redesenpiloto.com.ar';
 const PANEL='/servicios/publicacion-automatica/mi-panel';
 const json=(obj,estado=200)=>Response.json(obj,{status:estado,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const mismoOrigen=r=>r.headers.get('origin')===new URL(r.url).origin;
@@ -181,7 +181,7 @@ export async function ejecutarRenovacionPaypal(request,env){
     if(pathname===BASE){
       return json({ok:true,habilitada:disponible,entorno:c.entorno,
         pedido:ultimo?.metodoPago==='paypal'?resumen(ultimo):null,
-        bloqueada:ultimo&&ultimo.metodoPago!=='paypal'&&ultimo.configuracionEstado!=='programada'&&ultimo.estadoSemana!=='finalizada'
+        bloqueada:ultimo&&ultimo.metodoPago!=='paypal'&&ultimo.configuracionEstado!=='programada'&&ultimo.estadoSemana!=='finalizada'&&(ultimo.comprobante||ultimo.estado!=='pendiente_comprobante'||ultimo.pagoConfirmado)
           ?'Tenés una renovación bancaria sin finalizar. Completala antes de elegir PayPal.':'',
         motivo:disponible?'':'PayPal todavía no está habilitado.'});
     }
@@ -191,11 +191,12 @@ export async function ejecutarRenovacionPaypal(request,env){
       const redes=[...datos.redes].sort();
       if(redes.some(red=>!padre.redes?.includes(red)))return json({ok:false,error:'La red elegida no pertenece a tu pedido original.'},409);
       let doc=ultimo;
-      if(doc&&doc.configuracionEstado!=='programada'&&doc.estadoSemana!=='finalizada'){
+      const esHuerfanoTransferencia=doc&&doc.metodoPago!=='paypal'&&!doc.comprobante&&doc.estado==='pendiente_comprobante'&&!doc.pagoConfirmado;
+    if(doc&&doc.configuracionEstado!=='programada'&&doc.estadoSemana!=='finalizada'&&!esHuerfanoTransferencia){
         if(doc.metodoPago!=='paypal')return json({ok:false,error:'Tenés una transferencia pendiente. Terminá esa semana primero.'},409);
         if(JSON.stringify(doc.redes)!==JSON.stringify(redes))return json({ok:false,error:'Tenés una semana PayPal pendiente con otras redes. Completala primero.'},409);
       }else{
-        const numeroSemana=doc?Math.max(3,(doc.numeroSemana||2)+1):2;
+        const numeroSemana=esHuerfanoTransferencia?doc.numeroSemana:doc?Math.max(3,(doc.numeroSemana||2)+1):2;
         if(numeroSemana>999)return json({ok:false,error:'No es posible crear más semanas automáticamente.'},409);
         const id=numeroSemana===2?`renovacion-real:${pedidoId}`:`renovacion-real:${pedidoId}:${numeroSemana}`;
         const fecha=new Date();

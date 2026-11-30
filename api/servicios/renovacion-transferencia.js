@@ -115,7 +115,8 @@ export async function ejecutarRenovacionTransferencia(request,env){
         pedido:resumen(existente),motivo:habilitada?'': 'Transferencias reales todavía no habilitadas.'});
       if(!habilitada)return resp({ok:false,error:'El cobro real no está habilitado o faltan los datos bancarios y R2.'},503);
       if(ruta===BASE+'/crear'){
-        if(existente?.metodoPago==='paypal'&&existente.configuracionEstado!=='programada'&&existente.estadoSemana!=='finalizada')
+        const esHuerfanoPaypal=existente&&existente.metodoPago==='paypal'&&!existente.pagoConfirmado&&existente.estado==='pendiente_paypal';
+    if(existente?.metodoPago==='paypal'&&!esHuerfanoPaypal&&existente.configuracionEstado!=='programada'&&existente.estadoSemana!=='finalizada')
           return resp({ok:false,error:'Tenés un pago PayPal pendiente o una semana PayPal en preparación. Completala primero.'},409);
         if(!redesValidas(datos?.redes))return resp({ok:false,error:'Elegí una o ambas redes.'},400);
         const redes=[...datos.redes].sort(),importe=redes.length===2?15000:10000;
@@ -123,11 +124,11 @@ export async function ejecutarRenovacionTransferencia(request,env){
         // Ampliar redes requiere primero un flujo de vinculación autorizado.
         if(redes.some(red=>!padre.redes?.includes(red)))return resp({ok:false,
           error:'Para agregar una red nueva, primero debe vincularse con ayuda de Administración. No se creó ningún cobro.'},409);
-        if(existente && existente.configuracionEstado!=='programada' && existente.estadoSemana!=='finalizada'){
+        if(existente&&existente.configuracionEstado!=='programada'&&!esHuerfanoPaypal && existente.estadoSemana!=='finalizada'){
           if(JSON.stringify(existente.redes)!==JSON.stringify(redes))return resp({ok:false,error:'Terminá la renovación actual antes de cambiar las redes de la siguiente semana.'},409);
           return resp({ok:true,pedido:resumen(existente)});
         }
-        const numeroSemana=existente?Math.max(3,(existente.numeroSemana||2)+1):2;
+        const numeroSemana=esHuerfanoPaypal?existente.numeroSemana:existente?Math.max(3,(existente.numeroSemana||2)+1):2;
         if(numeroSemana>999)return resp({ok:false,error:'Contactá con Administración para continuar.'},409);
         const id=numeroSemana===2?`renovacion-real:${pedidoId}`:`renovacion-real:${pedidoId}:${numeroSemana}`;
         const ahora=new Date();

@@ -1153,15 +1153,20 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
   const otrasRedes=pendiente&&JSON.stringify([...(pedido.redes||[])].sort())!==JSON.stringify((seleccion==="ambas"?["facebook","instagram"]:[seleccion]).sort());
   return <div className="space-y-3 rounded-sm border border-borde bg-white p-3 text-xs">
     <p className="font-medium text-tinta">PayPal · semana adicional de 7 días</p>
-    <p className="text-tinta-suave">Importe seleccionado: <strong>USD {precio}</strong>. El importe definitivo se verifica en el servidor antes de enviar a PayPal.</p>
     {info?.entorno==="sandbox"&&<p className="text-amber-700">Entorno de prueba Sandbox: no se cobran fondos reales.</p>}
     {info&&!info.habilitada&&<p className="text-amber-700">{info.motivo||"PayPal todavía no está habilitado."}</p>}
     {info?.bloqueada&&<p className="text-amber-700">{info.bloqueada}</p>}
-    {pedido&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
-      <p>Semana {pedido.numeroSemana} · Estado: <strong>{pedido.estado}</strong></p>
+    {pedido&&!finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
+      <p>Semana {pedido.numeroSemana} · Estado: {pedido.estado}</p>
       <p className="mt-1">Redes reservadas: {(pedido.redes||[]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe reservado: <strong>USD {Number(pedido.importe).toFixed(2)}</strong></p>
-      {pedido.pagoConfirmado&&<p className="mt-1 text-emerald-700">Pago confirmado. Pendiente de la preparación o programación administrativa.</p>}
+      <p className="mt-1">Importe: ${Number(pedido.importe).toFixed(0)} USD</p>
+      {pedido.pagoConfirmado&&<p className="mt-1 text-emerald-700">Pago confirmado. Estamos esperando tu contenido para la revisión, aprobación y programación.</p>}
+    </div>}
+    {pedido&&finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
+      <p>Semana {pedido.numeroSemana} completada.</p>
+      <p className="mt-1">Estás solicitando la Semana {(pedido.numeroSemana||2)+1}.</p>
+      <p className="mt-1">Cuentas: {(seleccion==="ambas"?["facebook","instagram"]:[seleccion]).map(redLabel).join(" · ")}</p>
+      <p className="mt-1">Importe: ${seleccion==="ambas"?"15":"10"} USD</p>
     </div>}
     {otrasRedes&&<p className="text-amber-700">La semana pendiente tiene otras redes seleccionadas. Terminá ese pago antes de cambiar las redes.</p>}
     {info?.habilitada&&!info.bloqueada&&(!pendiente||(!pedido?.pagoConfirmado&&!otrasRedes))&&
