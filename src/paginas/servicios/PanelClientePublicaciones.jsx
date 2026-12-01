@@ -827,12 +827,13 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
               const activa = redes.includes(red);
               return <button type="button" key={red} aria-pressed={activa} disabled={sinEdicion || modoRenovacion}
                 onClick={() => alternarRed(red)}
-                className={`flex min-h-9 items-center justify-center gap-1.5 rounded-sm border px-2 py-1.5 text-xs font-medium transition ${activa ? "border-azul bg-azul-suave text-azul" : "border-borde bg-white text-tinta-suave hover:border-tinta-apagado"}`}>
+                className={`flex min-h-9 items-center justify-center gap-1.5 rounded-sm border px-2 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${activa ? "border-azul bg-azul-suave text-azul" : "border-borde bg-white text-tinta-suave hover:border-tinta-apagado"}`}>
                 <LogoRed red={red} size={19} />{redLabel(red)} {activa && <Check size={13} />}
               </button>;
             })}
           </div>
           <p className="mt-2 text-[11px] text-tinta-apagado">{cantidad} publicaciones · {redes.length} {redes.length === 1 ? "red" : "redes"}</p>
+          {modoRenovacion && <p className="mt-1 text-[11px] leading-5 text-tinta-apagado">Las redes de esta semana son las que elegiste al pagar. Para cambiarlas, elegí otras redes antes de pagar la próxima semana.</p>}
         </div>
         <div>
           <label className="mb-2 block text-xs font-medium" htmlFor="pais-zona">Zona horaria con selección de país</label>
@@ -1198,7 +1199,7 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
       {ocupado?"Verificando...":"Verificar si el pago se completó"}
     </button>}
     {error&&<p role="alert" className="text-red-700">{error}</p>}
-    {mensaje&&<p role="status" className="text-emerald-700">{mensaje}</p>}
+    {mensaje&&<p role="status" className="text-xs text-black">{mensaje}</p>}
   </div>;
 }
 
@@ -1322,7 +1323,7 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
     ultimoAutoCreado.current = clave;
     crear();
   }, [datosRenovacion?.habilitada, pedido, seleccion]);
-  if(pedido?.metodoPago === 'paypal' && (pedido.pagoConfirmado || ['aprobado', 'activada'].includes(pedido.estado))) return <p className="text-xs text-black">Tu pago con PayPal ya fue aprobado. No necesitás enviar comprobante.</p>;
+  if(pedido?.metodoPago === 'paypal' && (pedido.pagoConfirmado || ['aprobado', 'activada'].includes(pedido.estado))) return <p className="mt-3 text-xs leading-5 text-black">Tu pago con PayPal ya fue aprobado. No necesitás enviar comprobante.</p>;
   if(pedido?.metodoPago === 'paypal' && pedido.estado === 'en_revision') return <p className="text-xs text-black">La semana actual se solicitó por PayPal. Para continuar el pago, seleccioná PayPal.</p>;
   const estados = {
     pendiente_comprobante: "Esperando comprobante", en_revision: "Comprobante en revisión",
