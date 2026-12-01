@@ -1173,7 +1173,7 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
     {!pedido&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Estado: {bloqueoTransfer ? "Pago realizado por transferencia bancaria" : <strong>Esperando pago</strong>}</p>
       <p className="mt-1">Cuentas: {(seleccion==="ambas"?["face"+"book","insta"+"gram"]:[seleccion]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: {bloqueoTransfer ? `$${precio} USD` : <strong>USD {precio}</strong>}</p>
+      <p className="mt-1">Importe: {bloqueoTransfer ? `$${Number(precio).toFixed(0)} USD` : <strong>USD {precio}</strong>}</p>
     </div>}
       {info?.bloqueada && !bloqueoTransfer && <p className="text-black">{info.bloqueada}</p>}
     {pedido&&!finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
@@ -1306,7 +1306,6 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
       if (!respuesta.ok || !json.ok) throw new Error(json.error || `No se pudo enviar el comprobante (HTTP ${respuesta.status}).`);
       setArchivoRenovacion(null);
       await consultar();
-      setMensajeRenovacion("Comprobante recibido. Estamos verificando tu transferencia y te avisaremos por correo cuando se apruebe.");
       setAvisoRecibido(true);
     } catch (err) { setErrorRenovacion(err.message || "No pudimos subir el comprobante."); }
     finally { setOcupadoRenovacion(false); }
