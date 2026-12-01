@@ -1164,22 +1164,22 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
   const finalizada=pedido&&(pedido.configuracionEstado==="programada"||pedido.estadoSemana==="finalizada");
   const pendiente=pedido&&!finalizada;
   const otrasRedes=pendiente&&JSON.stringify([...(pedido.redes||[])].sort())!==JSON.stringify((seleccion==="ambas"?["facebook","instagram"]:[seleccion]).sort());
-  const bloqueoTransfer=pedidoTransfer&&['en_revision','aprobado','activada'].includes(pedidoTransfer.estado);
+  const bloqueoTransfer=pedidoTransfer&&pedidoTransfer.metodoPago!=='paypal'&&['en_revision','aprobado','activada'].includes(pedidoTransfer.estado);
   return <div className="space-y-3 rounded-sm border border-borde bg-white p-3 text-xs">
     <p className="font-medium text-tinta">PayPal · semana adicional de 7 días</p>
     {info?.entorno==="sandbox"&&<p className="text-amber-700">Entorno de prueba Sandbox: no se cobran fondos reales.</p>
     }
     {info&&!info.habilitada&&<p className="text-amber-700">{info.motivo||"PayPal todavía no está habilitado."}</p>}
     {!pedido&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
-      <p>Estado: {bloqueoTransfer ? "Pago realizado por transferencia bancaria" : <strong>Esperando pago</strong>}</p>
+      <p>Estado: {bloqueoTransfer ? "Pago realizado por transferencia bancaria" : "Esperando pago"}</p>
       <p className="mt-1">Cuentas: {(seleccion==="ambas"?["face"+"book","insta"+"gram"]:[seleccion]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: {bloqueoTransfer ? `$${Number(precio).toFixed(0)} USD` : <strong>USD {precio}</strong>}</p>
+      <p className="mt-1">Importe: {bloqueoTransfer ? `$${Number(precio).toFixed(0)} USD` : `$${Number(precio).toFixed(0)} USD`}</p>
     </div>}
       {info?.bloqueada && !bloqueoTransfer && <p className="text-black">{info.bloqueada}</p>}
     {pedido&&!finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Semana {pedido.numeroSemana} · Estado: {pedido.estado}</p>
       <p className="mt-1">Cuentas: {(pedido.redes||[]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: ${Number(pedido.importe).toFixed(0)} USD</p>
+      <p className="mt-1">Importe: ${pedido.redes?.length === 2 ? 15 : 10} USD</p>
       
     </div>}
     {pedido&&finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
@@ -1317,12 +1317,13 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
   const pedido = datosRenovacion?.pedido;
   useEffect(() => {
     if (!datosRenovacion?.habilitada) return;
-    const clave = !pedido ? "sin-pedido" : pedido?.configuracionEstado === "programada" ? `programada-${pedido.numeroSemana || 2}` : "";
+    const clave = !pedido ? "sin-pedido" : pedido?.configuracionEstado === "programada" ? `programada-${pedido.numeroSemana || 2}` : pedido?.estado === "pendiente_comprobante" ? `pendiente-${pedido.numeroSemana || 2}-${seleccion}` : "";
     if (!clave || ultimoAutoCreado.current === clave) return;
     ultimoAutoCreado.current = clave;
     crear();
-  }, [datosRenovacion?.habilitada, pedido]);
-  if(pedido?.metodoPago==='paypal'&&(pedido.pagoConfirmado||['en_revision','aprobado','activada'].includes(pedido.estado)))return <p className="text-xs text-amber-800">La semana actual se solicitó por PayPal. Para continuar el pago, seleccioná PayPal.</p>;
+  }, [datosRenovacion?.habilitada, pedido, seleccion]);
+  if(pedido?.metodoPago === 'paypal' && (pedido.pagoConfirmado || ['aprobado', 'activada'].includes(pedido.estado))) return <p className="text-xs text-black">Tu pago con PayPal ya fue aprobado. No necesitás enviar comprobante.</p>;
+  if(pedido?.metodoPago === 'paypal' && pedido.estado === 'en_revision') return <p className="text-xs text-black">La semana actual se solicitó por PayPal. Para continuar el pago, seleccioná PayPal.</p>;
   const estados = {
     pendiente_comprobante: "Esperando comprobante", en_revision: "Comprobante en revisión",
     aprobado: "Pago aprobado", rechazado: "Comprobante rechazado · podés enviar uno nuevo",

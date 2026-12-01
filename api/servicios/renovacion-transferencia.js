@@ -125,7 +125,14 @@ export async function ejecutarRenovacionTransferencia(request,env){
         if(redes.some(red=>!padre.redes?.includes(red)))return resp({ok:false,
           error:'Para agregar una red nueva, primero debe vincularse con ayuda de Administración. No se creó ningún cobro.'},409);
         if(existente&&existente.configuracionEstado!=='programada'&&!esHuerfanoPaypal && existente.estadoSemana!=='finalizada'){
-          if(JSON.stringify(existente.redes)!==JSON.stringify(redes))return resp({ok:false,error:'Terminá la renovación actual antes de cambiar las redes de la siguiente semana.'},409);
+          if(JSON.stringify(existente.redes)!==JSON.stringify(redes)){
+      if(existente.estado==='pendiente_comprobante' && !existente.comprobante && existente.metodoPago!=='paypal'){
+        await tabla.updateOne({_id:existente._id,clienteUsuarioId:usuario.id},{$set:{redes,importe,actualizadoEn:new Date()}});
+        const act=await tabla.findOne({_id:existente._id,clienteUsuarioId:usuario.id});
+        return resp({ok:true,pedido:resumen(act)});
+      }
+      return resp({ok:false,error:'Terminá la renovación actual antes de cambiar las redes de la siguiente semana.'},409);
+    }
           return resp({ok:true,pedido:resumen(existente)});
         }
         const numeroSemana=esHuerfanoPaypal?existente.numeroSemana:existente?Math.max(3,(existente.numeroSemana||2)+1):2;
