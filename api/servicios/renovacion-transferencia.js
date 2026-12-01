@@ -136,6 +136,11 @@ export async function ejecutarRenovacionTransferencia(request,env){
           return resp({ok:true,pedido:resumen(existente)});
         }
         const numeroSemana=esHuerfanoPaypal?existente.numeroSemana:existente?Math.max(3,(existente.numeroSemana||2)+1):2;
+        if(esHuerfanoPaypal){
+          await tabla.updateOne({_id:existente._id,clienteUsuarioId:usuario.id},{$set:{metodoPago:'transferencia',estado:'pendiente_comprobante',moneda:'ARS',redes,importe,paypalOrderId:null,paypalUrl:null,paypalCaptureId:null,paypalEstado:null,comprobante:null,pagoConfirmado:false,actualizadoEn:new Date()}});
+          const act=await tabla.findOne({_id:existente._id,clienteUsuarioId:usuario.id});
+          return resp({ok:true,pedido:resumen(act)});
+        }
         if(numeroSemana>999)return resp({ok:false,error:'Contactá con Administración para continuar.'},409);
         const id=numeroSemana===2?`renovacion-real:${pedidoId}`:`renovacion-real:${pedidoId}:${numeroSemana}`;
         const ahora=new Date();

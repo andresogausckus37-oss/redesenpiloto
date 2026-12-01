@@ -592,7 +592,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
       setErrorEditor("Elegí los archivos de los cuatro contenidos. Cada carrusel necesita al menos dos imágenes."); return;
     }
     // Historias opcionales: vacía se salta; si tiene algo, tiene que estar completa.
-    const historiaParcial = historias.find(h => {
+    const historiaParcial = historiasDeshabilitadas ? undefined : historias.find(h => {
       const tieneAlgo = h.archivos.length > 0 || Boolean(h.dia) || Boolean(h.hora) || h.llevaEnlace || Boolean(h.textoEnlace);
       const completa = h.archivos.length > 0 && Boolean(h.dia) && Boolean(h.hora) && (!h.llevaEnlace || Boolean(h.textoEnlace?.trim()));
       return tieneAlgo && !completa;
@@ -602,7 +602,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
       setErrorEditor(`La historia ${nHistoria} está incompleta: elegí archivo, día y hora${historiaParcial.llevaEnlace ? " y el texto del enlace" : ""}. Si no querés historias esta semana, dejala vacía.`);
       return;
     }
-    const dupH = duplicadoHistoria();
+    const dupH = historiasDeshabilitadas ? null : duplicadoHistoria();
     if (dupH) { setErrorEditor(`La historia ${dupH.primero} y la historia ${dupH.segundo} tienen el mismo día y hora (${dupH.dia} a las ${dupH.hora}). Cambiá el día o la hora de una.`); return; }
     const dup = duplicadoDiaHora();
     if (dup) {
@@ -640,7 +640,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
       setErrorEditor("Elegí los archivos de los cuatro contenidos. Cada carrusel necesita al menos dos imágenes."); return;
     }
     // Historias opcionales: vacía se salta; si tiene algo, tiene que estar completa.
-    const historiaParcial = historias.find(h => {
+    const historiaParcial = historiasDeshabilitadas ? undefined : historias.find(h => {
       const tieneAlgo = h.archivos.length > 0 || Boolean(h.dia) || Boolean(h.hora) || h.llevaEnlace || Boolean(h.textoEnlace);
       const completa = h.archivos.length > 0 && Boolean(h.dia) && Boolean(h.hora) && (!h.llevaEnlace || Boolean(h.textoEnlace?.trim()));
       return tieneAlgo && !completa;
@@ -675,7 +675,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
           const res = await fetch("/api/servicios/publicaciones/renovacion-contenidos/configurar", {
             method: "POST", credentials: "same-origin", cache: "no-store",
             headers: { "Content-Type": "application/json", "X-Comunidad-Panel": "1" },
-            body: JSON.stringify({ id: pedidoRenovacion.id, zonaHoraria, publicaciones, historias: historias.filter(h => h.archivos.length > 0).map(h => ({ id: h.id, tipo: h.tipo, dia: h.dia, hora: h.hora, llevaEnlace: h.llevaEnlace, textoEnlace: h.textoEnlace, archivosSeleccionados: h.archivos.map(a => ({ nombre: a.name, tipo: a.type, tamano: a.size })) })) }),
+            body: JSON.stringify({ id: pedidoRenovacion.id, zonaHoraria, publicaciones, historias: historiasDeshabilitadas ? [] : historias.filter(h => h.archivos.length > 0).map(h => ({ id: h.id, tipo: h.tipo, dia: h.dia, hora: h.hora, llevaEnlace: h.llevaEnlace, textoEnlace: h.textoEnlace, archivosSeleccionados: h.archivos.map(a => ({ nombre: a.name, tipo: a.type, tamano: a.size })) })) }),
           });
           const info = await res.json().catch(() => ({}));
           if (!res.ok || info.ok !== true || info.estado !== "en_preparacion") throw new Error(info.error || "No se pudo guardar la semana 2.");
@@ -684,7 +684,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
         }
         // Tres cargas simultáneas como máximo: reduce las esperas de red/MongoDB
         // sin abrir decenas de conexiones ni saturar un celular.
-        const archivos = [...contenidos, ...historias.filter(h => h.archivos.length > 0)].flatMap(c => c.archivos.map((archivo, pos) => ({
+        const archivos = [...contenidos, ...(historiasDeshabilitadas ? [] : historias.filter(h => h.archivos.length > 0))].flatMap(c => c.archivos.map((archivo, pos) => ({
           contenido: c.id, pos, archivo,
           clave: `${id}:${c.id}:${pos}:${archivo.name}:${archivo.size}:${archivo.lastModified}`,
         })));
@@ -732,7 +732,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
             method: "POST", credentials: "same-origin", cache: "no-store",
             headers: { "Content-Type": "application/json", "X-Comunidad-Panel": "1" },
             body: JSON.stringify({ planId: "comunidad-semanal", moneda: "ARS", redes,
-              historias: historias.filter(h => h.archivos.length > 0).map(h => ({ id: h.id, tipo: h.tipo, dia: h.dia, hora: h.hora, llevaEnlace: h.llevaEnlace, textoEnlace: h.textoEnlace, archivosSeleccionados: h.archivos.map(a => ({ nombre: a.name, tipo: a.type, tamano: a.size })) })),
+              historias: historiasDeshabilitadas ? [] : historias.filter(h => h.archivos.length > 0).map(h => ({ id: h.id, tipo: h.tipo, dia: h.dia, hora: h.hora, llevaEnlace: h.llevaEnlace, textoEnlace: h.textoEnlace, archivosSeleccionados: h.archivos.map(a => ({ nombre: a.name, tipo: a.type, tamano: a.size })) })),
               zonaHoraria, negocio: { nombre, contacto: perfil.nombreApellido, email,
                 whatsapp: perfil.whatsapp, url: perfil.web || "", rubro: "", publico: "", tono: "cercano" },
               publicaciones }),
@@ -808,6 +808,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
     </div>
   );
   const sinEdicion = enviando || (modoRenovacion && ["en_revision", "aprobada", "programada"].includes(pedidoRenovacion?.configuracionEstado));
+  const historiasDeshabilitadas = redes.length === 1 && redes[0] === "facebook";
   const TIPOS_EDITOR = {
     reel: { titulo: "Reel", icono: Film },
     carrusel: { titulo: "Carrusel", icono: Images },
@@ -1009,7 +1010,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
       <div className="space-y-4 border-t border-borde p-4 text-xs">
         <p className="leading-5 text-tinta-apagado">Las historias son aparte de los 4 contenidos del feed. Podés usar el mismo día para todas, pero no el mismo día y horario. Para maximizar visibilidad, te sugerimos programar una historia por día. Podés dejar las 3 vacías: la semana se envía solo con los 4 contenidos del feed, sin reembolso por las historias no usadas.</p>
         <p className="leading-5 text-tinta-apagado">Si la historia lleva enlace o sticker, se publica con notificación: te avisamos por email y en el panel a la hora programada para que la publiques a mano desde Instagram. Si no lleva, se publica sola.</p>
-        <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
+        {historiasDeshabilitadas ? <div className="flex min-h-[220px] items-center justify-center rounded-sm border border-borde bg-crema px-4 py-8 text-center"><p className="max-w-sm leading-5 text-tinta">Las historias son solo para Instagram. Esta semana es solo para Facebook, por eso no necesitás subir historias.</p></div> : <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
           <div className="space-y-3">
             <div className="flex gap-2" role="group" aria-label="Elegir historia">
               {historias.map((h, i) => <button key={h.id} type="button" disabled={sinEdicion} onClick={() => setHistoriaSeleccionada(i)} className={`flex-1 rounded-sm border px-2 py-2 text-xs font-medium ${historiaSeleccionada === i ? "border-azul bg-azul-suave text-azul" : "border-borde text-tinta-suave"}`}>Historia {i + 1} {h.archivos.length ? "✓" : ""}</button>)}
@@ -1055,7 +1056,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
               {historias[historiaSeleccionada].llevaEnlace && <span className="absolute left-3 top-16 rounded-sm bg-amber-400 px-2 py-1 text-[11px] font-medium text-black">Con notificación · Enlace / sticker a mano</span>}
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </details>
     <details open className={`${CARD} group`}>
@@ -1068,7 +1069,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
           <p>Contenido {i + 1} · {(TIPOS_EDITOR[c.tipo] || TIPOS_EDITOR.imagen).titulo}</p>
           <p className="text-tinta-apagado">{etiquetaDiaConFecha(c.dia, zonaHoraria, baseSemana)} · {a12h(c.hora)}</p>
         </div>)}
-        {historias.filter(h => h.archivos.length > 0).length > 0 && <div className="pt-1"><p className="font-medium">Historias · {historias.filter(h => h.archivos.length > 0).length} de 3</p>{historias.filter(h => h.archivos.length > 0).map((h, i) => <p key={h.id} className="mt-0.5 text-tinta-apagado">Historia {i + 1} · {h.tipo === "reel" ? "Video" : "Imagen"} 9:16 · {h.dia ? etiquetaDiaConFecha(h.dia, zonaHoraria, baseSemana) : "Sin día"} · {h.hora ? a12h(h.hora) : "Sin hora"} · {h.llevaEnlace ? "Con notificación" : "Automática"}{h.llevaEnlace && h.textoEnlace ? ` · ${h.textoEnlace}` : ""}</p>)}</div>}
+        {!historiasDeshabilitadas && historias.filter(h => h.archivos.length > 0).length > 0 && <div className="pt-1"><p className="font-medium">Historias · {historias.filter(h => h.archivos.length > 0).length} de 3</p>{historias.filter(h => h.archivos.length > 0).map((h, i) => <p key={h.id} className="mt-0.5 text-tinta-apagado">Historia {i + 1} · {h.tipo === "reel" ? "Video" : "Imagen"} 9:16 · {h.dia ? etiquetaDiaConFecha(h.dia, zonaHoraria, baseSemana) : "Sin día"} · {h.hora ? a12h(h.hora) : "Sin hora"} · {h.llevaEnlace ? "Con notificación" : "Automática"}{h.llevaEnlace && h.textoEnlace ? ` · ${h.textoEnlace}` : ""}</p>)}</div>}
         {subidaInterrumpida && <p role="alert" className="rounded-sm bg-amber-50 p-2 text-amber-900">La subida anterior se interrumpió. Empezá de cero: volvé a elegir los archivos de los cuatro contenidos.</p>}
         {(() => { const dup = duplicadoDiaHora(); return dup ? <p role="alert" className="text-amber-700">Ojo: el contenido {dup.primero} y el contenido {dup.segundo} tienen el mismo día y hora ({dup.dia} a las {dup.hora}). Cambiá uno antes de enviar.</p> : null; })()}
         {errorEditor && <p role="alert" className="text-red-700">{errorEditor}</p>}
@@ -1127,7 +1128,7 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
       if(!activo) return;
       if(r.ok&&j?.ok) setPedidoTransfer(j.pedido||null);
       const esBloqueo=j?.pedido&&['en_revision','aprobado','activada'].includes(j.pedido.estado);
-      if(!esBloqueo) consultar().catch(e=>{if(activo) setError(e.message);});
+      consultar().catch(e=>{if(activo) setError(e.message);});
     })
     .catch(()=>{ if(activo) consultar().catch(e=>{if(activo) setError(e.message);}); });
   return()=>{activo=false;};
@@ -1165,7 +1166,7 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
   const finalizada=pedido&&(pedido.configuracionEstado==="programada"||pedido.estadoSemana==="finalizada");
   const pendiente=pedido&&!finalizada;
   const otrasRedes=pendiente&&JSON.stringify([...(pedido.redes||[])].sort())!==JSON.stringify((seleccion==="ambas"?["facebook","instagram"]:[seleccion]).sort());
-  const bloqueoTransfer=pedidoTransfer&&pedidoTransfer.metodoPago!=='paypal'&&['en_revision','aprobado','activada'].includes(pedidoTransfer.estado);
+  const bloqueoTransfer=pedidoTransfer&&pedidoTransfer.metodoPago!=='【entity-paypal¦canonical_name=PayPal】'&&pedidoTransfer.configuracionEstado!=='programada'&&pedidoTransfer.estadoSemana!=='finalizada'&&['en_revision','aprobado','activada'].includes(pedidoTransfer.estado);
   return <div className="space-y-3 rounded-sm border border-borde bg-white p-3 text-xs">
     <p className="font-medium text-tinta">PayPal · semana adicional de 7 días</p>
     {info?.entorno==="sandbox"&&<p className="text-amber-700">Entorno de prueba Sandbox: no se cobran fondos reales.</p>
@@ -1191,8 +1192,8 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
     </div>}
     {otrasRedes&&<p className="text-amber-700">La semana pendiente tiene otras redes seleccionadas. Terminá ese pago antes de cambiar las redes.</p>}
     {bloqueoTransfer&&<p className="text-xs text-black">Tu comprobante de transferencia está en revisión. No necesitás hacer otro pago.</p>}
-    {info?.habilitada&&!info.bloqueada&&!bloqueoTransfer&&(!pendiente||(!pedido?.pagoConfirmado&&!otrasRedes))&&
-      <button type="button" disabled={ocupado} className={BTN_PRIMARIO} onClick={crear}>
+    {(info===null||(info?.habilitada&&!info.bloqueada))&&!bloqueoTransfer&&(!pendiente||(!pedido?.pagoConfirmado&&!otrasRedes))&&
+      <button type="button" disabled={ocupado||info===null} className={BTN_PRIMARIO} onClick={crear}>
         {ocupado?"Preparando PayPal...":pendiente?"Continuar pago pendiente":finalizada?`Solicitar Semana ${(pedido.numeroSemana||2)+1} con PayPal`:"Pagar con PayPal"}
       </button>}
     {info?.habilitada&&pendiente&&!pedido.pagoConfirmado&&<button type="button" disabled={ocupado} className={BTN_SECUNDARIO} onClick={verificar}>
@@ -1318,13 +1319,13 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
   const pedido = datosRenovacion?.pedido;
   useEffect(() => {
     if (!datosRenovacion?.habilitada) return;
-    const clave = !pedido ? "sin-pedido" : pedido?.configuracionEstado === "programada" ? `programada-${pedido.numeroSemana || 2}` : pedido?.estado === "pendiente_comprobante" ? `pendiente-${pedido.numeroSemana || 2}-${seleccion}` : "";
+    const clave = !pedido ? "sin-pedido" : pedido?.configuracionEstado === "programada" ? `programada-${pedido.numeroSemana || 2}` : pedido?.estado === "pendiente_comprobante" ? `pendiente-${pedido.numeroSemana || 2}-${seleccion}` : pedido?.estado === "pendiente_paypal" ? `huerfano-paypal-${pedido.numeroSemana || 2}-${seleccion}` : "";
     if (!clave || ultimoAutoCreado.current === clave) return;
     ultimoAutoCreado.current = clave;
     crear();
   }, [datosRenovacion?.habilitada, pedido, seleccion]);
-  if(pedido?.metodoPago === 'paypal' && (pedido.pagoConfirmado || ['aprobado', 'activada'].includes(pedido.estado))) return <p className="mt-3 text-xs leading-5 text-black">Tu pago con PayPal ya fue aprobado. No necesitás enviar comprobante.</p>;
-  if(pedido?.metodoPago === 'paypal' && pedido.estado === 'en_revision') return <p className="text-xs text-black">La semana actual se solicitó por PayPal. Para continuar el pago, seleccioná PayPal.</p>;
+  if(pedido?.metodoPago === 'paypal' && pedido?.configuracionEstado!=='programada' && pedido?.estadoSemana!=='finalizada' && (pedido.pagoConfirmado || ['aprobado', 'activada'].includes(pedido.estado))) return <p className="mt-3 text-xs leading-5 text-black">Tu pago con PayPal ya fue aprobado. No necesitás enviar comprobante.</p>;
+  if(pedido?.metodoPago === 'paypal' && pedido?.configuracionEstado!=='programada' && pedido?.estadoSemana!=='finalizada' && pedido.estado === 'en_revision') return <p className="text-xs text-black">La semana actual se solicitó por PayPal. Para continuar el pago, seleccioná PayPal.</p>;
   const estados = {
     pendiente_comprobante: "Esperando comprobante", en_revision: "Comprobante en revisión",
     aprobado: "Pago aprobado", rechazado: "Comprobante rechazado · podés enviar uno nuevo",
