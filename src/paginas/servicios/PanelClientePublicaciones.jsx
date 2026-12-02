@@ -1172,10 +1172,10 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
     {info?.entorno==="sandbox"&&<p className="text-amber-700">Entorno de prueba Sandbox: no se cobran fondos reales.</p>
     }
     {info&&!info.habilitada&&<p className="text-amber-700">{info.motivo||"PayPal todavía no está habilitado."}</p>}
-    {!pedido&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
+    {info!==null&&!pedido&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Estado: {bloqueoTransfer ? "Pago realizado por transferencia bancaria" : "Esperando pago"}</p>
       <p className="mt-1">Cuentas: {(seleccion==="ambas"?["face"+"book","insta"+"gram"]:[seleccion]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: {bloqueoTransfer ? `$${Number(precio).toFixed(0)} USD` : `$${Number(precio).toFixed(0)} USD`}</p>
+      <p className="mt-1">Importe: {bloqueoTransfer ? `$${(Number(precio)*1000).toLocaleString("es-AR")}` : `$${Number(precio).toFixed(0)} USD`}</p>
     </div>}
       {info?.bloqueada && !bloqueoTransfer && <p className="text-black">{info.bloqueada}</p>}
     {pedido&&!finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
@@ -1191,8 +1191,8 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
       <p className="mt-1">Importe: ${seleccion==="ambas"?"15":"10"} USD</p>
     </div>}
     {otrasRedes&&<p className="text-amber-700">La semana pendiente tiene otras redes seleccionadas. Terminá ese pago antes de cambiar las redes.</p>}
-    {bloqueoTransfer&&<p className="text-xs text-black">Tu comprobante de transferencia está en revisión. No necesitás hacer otro pago.</p>}
-    {(info===null||(info?.habilitada&&!info.bloqueada))&&!bloqueoTransfer&&(!pendiente||(!pedido?.pagoConfirmado&&!otrasRedes))&&
+    {info!==null&&bloqueoTransfer&&<p className="text-xs text-black">Tu comprobante de transferencia está en revisión. No necesitás hacer otro pago.</p>}
+    {(info!==null&&(info?.habilitada&&!info.bloqueada))&&!bloqueoTransfer&&(!pendiente||(!pedido?.pagoConfirmado&&!otrasRedes))&&
       <button type="button" disabled={ocupado||info===null} className={BTN_PRIMARIO} onClick={crear}>
         {ocupado?"Preparando PayPal...":pendiente?"Continuar pago pendiente":finalizada?`Solicitar Semana ${(pedido.numeroSemana||2)+1} con PayPal`:"Pagar con PayPal"}
       </button>}
@@ -1217,7 +1217,11 @@ function RetornoPaypalRenovacion({alActualizar}) {
     // No conservar tokens de PayPal ni identificadores de pago en la barra de direcciones.
     url.searchParams.delete("paypal");url.searchParams.delete("pedidoId");url.searchParams.delete("semanaId");url.searchParams.delete("token");url.searchParams.delete("PayerID");
     window.history.replaceState(window.history.state,"",url.pathname+(url.search||"")+url.hash);
-    if(modo==="cancelado"){setResultado("Cancelaste la autorización en PayPal. No se registró ningún cobro nuevo.");return;}
+    if(modo==="cancelado"){
+      setResultado("Cancelaste la autorización en PayPal. No se registró ningún cobro nuevo.");
+      fetch("/api/servicios/renovacion-paypal/cancelar", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pedidoId})}).catch(()=>{});
+      return;
+    }
     (async()=>{
       try{
         const r=await fetch("/api/servicios/publicaciones/renovacion-paypal/capturar",{
@@ -1238,6 +1242,7 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
   const [datosRenovacion, setDatosRenovacion] = useState(null);
   const [archivoRenovacion, setArchivoRenovacion] = useState(null);
   const [ocupadoRenovacion, setOcupadoRenovacion] = useState(false);
+  const [creandoRenovacion, setCreandoRenovacion] = useState(false);
   const [errorRenovacion, setErrorRenovacion] = useState("");
   const [mensajeRenovacion, setMensajeRenovacion] = useState("");
   const [avisoRecibido, setAvisoRecibido] = useState(false);
@@ -1273,7 +1278,7 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
     return () => { activo = false; };
   }, [pedidoId]);
   const crear = async () => {
-    setOcupadoRenovacion(true); setErrorRenovacion(""); setMensajeRenovacion("");
+    setCreandoRenovacion(true); setErrorRenovacion(""); setMensajeRenovacion("");
     const redes = seleccion === "ambas" ? ["facebook", "instagram"] : [seleccion];
     try {
       const respuesta = await fetch(`${API_RENOVACION}/crear`, {
@@ -1287,7 +1292,7 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
       if (!respuesta.ok || !json.ok) throw new Error(json.error || "No se pudo preparar la renovación.");
       await consultar();
     } catch (err) { setErrorRenovacion(err.message || "No se pudo preparar la renovación."); }
-    finally { setOcupadoRenovacion(false); }
+    finally { setCreandoRenovacion(false); }
   };
   const subir = async () => {
     if (!archivoRenovacion || !datosRenovacion?.pedido) return;
@@ -1317,9 +1322,20 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
     catch { setErrorRenovacion("Seleccioná el dato y copialo manualmente."); }
   };
   const pedido = datosRenovacion?.pedido;
+  const redesSelVisible = seleccion === "ambas" ? ["facebook", "instagram"] : [seleccion];
+  const redesPedidoVisible = (pedido?.redes || []).slice().sort().join(",");
+  const redesSelVisibleStr = redesSelVisible.slice().sort().join(",");
+  const estaActualizandoRedes = (pedido?.estado === "pendiente_comprobante" || pedido?.estado === "pendiente_paypal") && redesPedidoVisible !== "" && redesPedidoVisible !== redesSelVisibleStr;
+  const pedidoVisible = (pedido?.configuracionEstado === "programada" && creandoRenovacion) || estaActualizandoRedes
+    ? { estado: "pendiente_comprobante", redes: seleccion === "ambas" ? ["facebook", "instagram"] : [seleccion], importe: seleccion === "ambas" ? 15000 : 10000, configuracionEstado: "en_preparacion" }
+    : pedido;
   useEffect(() => {
     if (!datosRenovacion?.habilitada) return;
-    const clave = !pedido ? "sin-pedido" : pedido?.configuracionEstado === "programada" ? `programada-${pedido.numeroSemana || 2}` : pedido?.estado === "pendiente_comprobante" ? `pendiente-${pedido.numeroSemana || 2}-${seleccion}` : pedido?.estado === "pendiente_paypal" ? `huerfano-paypal-${pedido.numeroSemana || 2}-${seleccion}` : "";
+    const redesSeleccionadas = seleccion === "ambas" ? ["facebook", "instagram"] : [seleccion];
+  const redesPedidoStr = (pedido?.redes || []).slice().sort().join(",");
+  const redesSelStr = redesSeleccionadas.slice().sort().join(",");
+  const hayQueActualizarRedes = pedido?.estado === "pendiente_comprobante" && !pedido?.comprobante && !pedido?.comprobanteUrl && redesPedidoStr !== "" && redesPedidoStr !== redesSelStr;
+  const clave = !pedido ? "sin-pedido" : pedido?.configuracionEstado === "programada" ? `programada-${pedido.numeroSemana || 2}` :  pedido?.estado === "pendiente_paypal" ? `huerfano-paypal-${pedido.numeroSemana || 2}-${seleccion}` : hayQueActualizarRedes ? `actualizar-${pedido.numeroSemana || 2}-${seleccion}` : "";
     if (!clave || ultimoAutoCreado.current === clave) return;
     ultimoAutoCreado.current = clave;
     crear();
@@ -1340,21 +1356,21 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
       </div>
     </div>}
     <p className="font-medium text-tinta">Transferencia bancaria · semana adicional de 7 días</p>
-    {datosRenovacion === null && !errorRenovacion && <p className="text-tinta-apagado">Preparando pedido...</p>}
+    {datosRenovacion === null && !datosRenovacion && !errorRenovacion && <p className="text-tinta-apagado">Preparando pedido...</p>}
     {datosRenovacion && !datosRenovacion.habilitada &&
       <p role="status" className="text-amber-700">{datosRenovacion.motivo || "Los pagos reales todavía no están habilitados."}</p>}
     {datosRenovacion?.habilitada && !pedido && <p className="text-tinta-apagado">Preparando pedido...</p>}
-    {pedido?.configuracionEstado === "programada" && datosRenovacion?.habilitada &&
-      <button type="button" disabled={ocupadoRenovacion} className={BTN_PRIMARIO} onClick={crear}>
-        {ocupadoRenovacion ? "Preparando renovación..." : `Solicitar Semana ${(pedido.numeroSemana || 2) + 1}`}
+    {pedidoVisible?.configuracionEstado === "programada" && datosRenovacion?.habilitada && ultimoAutoCreado.current && !creandoRenovacion && !ocupadoRenovacion &&
+      <button type="button" disabled={creandoRenovacion} className={BTN_PRIMARIO} onClick={crear}>
+        {creandoRenovacion ? "Preparando renovación..." : `Solicitar Semana ${(pedido.numeroSemana || 2) + 1}`}
       </button>}
-    {pedido && <div className="space-y-3">
+    {pedidoVisible && <div className="space-y-3">
       <div className="rounded-sm bg-crema px-3 py-2 text-tinta-suave">
-        <p>Estado: {estados[pedido.estado] || pedido.estado}</p>
-        <p className="mt-1">Cuentas: {(pedido.redes || []).map(redLabel).join(" · ")}</p>
-        <p className="mt-1">Importe: ${pedido.importe.toLocaleString("es-AR")}</p>
+        <p>Estado: {estados[pedidoVisible.estado] || pedidoVisible.estado}</p>
+        <p className="mt-1">Cuentas: {(pedidoVisible.redes || []).map(redLabel).join(" · ")}</p>
+        <p className="mt-1">Importe: ${pedidoVisible.importe.toLocaleString("es-AR")}</p>
       </div>
-      {["pendiente_comprobante", "rechazado", "pendiente_paypal"].includes(pedido.estado) && datosRenovacion?.habilitada && <>
+      {["pendiente_comprobante", "rechazado", "pendiente_paypal"].includes(pedidoVisible.estado) && datosRenovacion?.habilitada && <>
         <details open className="rounded-sm border border-borde p-3">
           <summary className="cursor-pointer font-medium">Entidad bancaria y datos de pago <ChevronDown size={13} className="ml-1 inline"/>
                 <p className="text-xs text-tinta-suave">La semana sigue pendiente de activacion. Todavia no podes subir contenidos.</p></summary>
@@ -1377,14 +1393,13 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
           {ocupadoRenovacion ? "Enviando comprobante..." : "Enviar comprobante"}
         </button>
       </>}
-      {pedido.estado === "en_revision" && <p className="text-tinta-suave">Estamos verificando el comprobante. No hace falta enviarlo otra vez.</p>}
-      {pedido.estado === "aprobado" && <p className="text-emerald-800">Pago aprobado. La programación de los contenidos de la semana adicional requiere una aprobación independiente; no comienza automáticamente por el pago.</p>}
+      {pedidoVisible.estado === "en_revision" && <p className="text-tinta-suave">Estamos verificando el comprobante. No hace falta enviarlo otra vez.</p>}
+      {pedidoVisible.estado === "aprobado" && <p className="text-emerald-800">Pago aprobado. La programación de los contenidos de la semana adicional requiere una aprobación independiente; no comienza automáticamente por el pago.</p>}
     </div>}
     {mensajeRenovacion && <p role="status" className="text-emerald-700">{mensajeRenovacion}</p>}
     {errorRenovacion && <p role="alert" className="text-red-700">{errorRenovacion}</p>}
   </div>;
 }
-
 function PanelClientePublicaciones() {
   const [datos, setDatos] = useState(null);
   const [configurando, setConfigurando] = useState(false);

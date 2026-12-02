@@ -160,7 +160,7 @@ export async function ejecutarRenovacionPaypal(request,env){
   if(pathname===BASE+'/webhook'){
     try{return await ejecutarWebhook(request,env);}catch(e){console.warn('Webhook PayPal:',String(e?.name||'Error'));return json({ok:false,error:'Webhook temporalmente no disponible.'},503);}
   }
-  if(![BASE,BASE+'/crear',BASE+'/capturar'].includes(pathname))return json({ok:false},404);
+  if(![BASE,BASE+'/crear',BASE+'/capturar',BASE+'/cancelar'].includes(pathname))return json({ok:false},404);
   if(request.method!==(pathname===BASE?'GET':'POST'))return json({ok:false},405);
   if(request.method==='POST'&&!mismoOrigen(request))return json({ok:false,error:'Origen no autorizado.'},403);
   if(!env?.MONGODB_URI)return json({ok:false,error:'Base de datos no disponible.'},503);
@@ -186,6 +186,14 @@ export async function ejecutarRenovacionPaypal(request,env){
         motivo:disponible?'':'PayPal todavía no está habilitado.'});
     }
     if(!disponible)return json({ok:false,error:'PayPal no está habilitado o faltan credenciales en Cloudflare.'},503);
+    if(pathname===BASE+'/cancelar'){
+      const docCancelar = ultimo;
+      if(docCancelar && docCancelar.metodoPago==='paypal' && docCancelar.estado==='pendiente_paypal' && !docCancelar.pagoConfirmado){
+        await tabla.deleteOne({_id: docCancelar._id, clienteUsuarioId: usuario.id, estado: 'pendiente_paypal', pagoConfirmado: false});
+        return json({ok:true, liberado:true});
+      }
+      return json({ok:true, liberado:false});
+    }
     if(pathname===BASE+'/crear'){
       if(!redesValidas(datos?.redes))return json({ok:false,error:'Elegí una o ambas redes.'},400);
       const redes=[...datos.redes].sort();
