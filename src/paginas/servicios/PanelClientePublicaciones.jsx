@@ -1162,7 +1162,7 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
     }catch(e){setError(e.message||"No se pudo verificar el pago.");}
     finally{setOcupado(false);}
   };
-  const pedido=info?.pedido,precio=seleccion==="ambas"?"15.00":"10.00";
+  const pedido=info?.pedido,precio=seleccion==="ambas"?"0.50":"0.50";
   const finalizada=pedido&&(pedido.configuracionEstado==="programada"||pedido.estadoSemana==="finalizada");
   const pendiente=pedido&&!finalizada;
   const otrasRedes=pendiente&&JSON.stringify([...(pedido.redes||[])].sort())!==JSON.stringify((seleccion==="ambas"?["facebook","instagram"]:[seleccion]).sort());
@@ -1175,20 +1175,20 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
     {info!==null&&!pedido&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Estado: {bloqueoTransfer ? "Pago realizado por transferencia bancaria" : "Esperando pago"}</p>
       <p className="mt-1">Cuentas: {(seleccion==="ambas"?["face"+"book","insta"+"gram"]:[seleccion]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: {bloqueoTransfer ? `$${(Number(precio)*1000).toLocaleString("es-AR")}` : `$${Number(precio).toFixed(0)} USD`}</p>
+      <p className="mt-1">Importe: {bloqueoTransfer ? `$${(Number(precio)*1000).toLocaleString("es-AR")}` : `$${Number(precio).toFixed(2)} USD`}</p>
     </div>}
       {info?.bloqueada && !bloqueoTransfer && <p className="text-black">{info.bloqueada}</p>}
     {pedido&&!finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Semana {pedido.numeroSemana} · Estado: {pedido.estado}</p>
       <p className="mt-1">Cuentas: {(pedido.redes||[]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: ${pedido.redes?.length === 2 ? 15 : 10} USD</p>
+      <p className="mt-1">Importe: ${pedido.redes?.length === 2 ? 0.50 : 0.50} USD</p>
       
     </div>}
     {pedido&&finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Semana {pedido.numeroSemana} completada.</p>
       <p className="mt-1">Estás solicitando la Semana {(pedido.numeroSemana||2)+1}.</p>
       <p className="mt-1">Cuentas: {(seleccion==="ambas"?["facebook","instagram"]:[seleccion]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: ${seleccion==="ambas"?"15":"10"} USD</p>
+      <p className="mt-1">Importe: ${seleccion==="ambas"?"0.50":"0.50"} USD</p>
     </div>}
     {otrasRedes&&<p className="text-amber-700">La semana pendiente tiene otras redes seleccionadas. Terminá ese pago antes de cambiar las redes.</p>}
     {info!==null&&bloqueoTransfer&&<p className="text-xs text-black">Tu comprobante de transferencia está en revisión. No necesitás hacer otro pago.</p>}
@@ -1911,12 +1911,12 @@ function infoPersonal(datos, pedido) {
           <p className="mt-1 max-w-2xl text-xs leading-5 text-tinta">Aca podes revisar tu email registrado, las cuentas conectadas, tu plan actual, el contenido detallado y programado, y configurar una nueva semana.</p>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          {datos?.autenticado ? <button type="button" disabled={cerrando} onClick={salir} className={BTN_SECUNDARIO}><LogOut size={13}/> Salir</button>
+          {!datos ? null : datos.autenticado ? <button type="button" disabled={cerrando} onClick={salir} className={BTN_SECUNDARIO}><LogOut size={13}/> Salir</button>
             : <Link to={`${BASE}?acceso=ingreso`} className={BTN_PRIMARIO}>Iniciar sesión <ArrowRight size={13}/></Link>}
         </div>
       </header>
 
-      {cargando && <div className={`${CARD} p-5 text-xs text-tinta-apagado`}>Cargando tu panel...</div>}
+      {cargando && <p className="text-xs text-tinta-apagado">Cargando tu panel...</p>}
       {error && <div role="alert" className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">{error}</div>}
       {mensaje && <p role="status" className="text-xs text-emerald-700">{mensaje}</p>}
       {!cargando && !error && (!datos || !datos.autenticado) && <section className={`${CARD} p-5`}>

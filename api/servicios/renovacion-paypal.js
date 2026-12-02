@@ -89,7 +89,7 @@ async function acreditar(db,env,doc,orden){
   const t=db.collection(TABLA),ahora=new Date();
   const r=await t.updateOne({_id:doc._id,metodoPago:'paypal',paypalOrderId:doc.paypalOrderId,pagoConfirmado:false,
     estado:'pendiente_paypal'},
-    {$set:{estado:'aprobado',pagoConfirmado:true,paypalCaptureId:cap.captureId,paypalEstado:'COMPLETED',moneda:'USD',importe:doc.redes?.length===2?15:10,
+    {$set:{estado:'aprobado',pagoConfirmado:true,paypalCaptureId:cap.captureId,paypalEstado:'COMPLETED',moneda:'USD',importe:doc.redes?.length===2?0.50:0.50,
       aprobadoEn:ahora,pagadoEn:ahora,actualizadoEn:ahora,correoAprobacionEstado:'pendiente'}});
   const actualizado=r.modifiedCount?{...doc,estado:'aprobado',pagoConfirmado:true,paypalCaptureId:cap.captureId}:
     await t.findOne({_id:doc._id,metodoPago:'paypal',pagoConfirmado:true,paypalCaptureId:cap.captureId});
@@ -209,10 +209,10 @@ export async function ejecutarRenovacionPaypal(request,env){
         const id=numeroSemana===2?`renovacion-real:${pedidoId}`:`renovacion-real:${pedidoId}:${numeroSemana}`;
         const fecha=new Date();
         const registro={_id:id,numeroSemana,version:VERSION,pedidoId,clienteUsuarioId:usuario.id,
-          email:usuario.email,redes,importe:redes.length===2?15:10,moneda:'USD',metodoPago:'paypal',paypalEntorno:c.entorno,
+          email:usuario.email,redes,importe:redes.length===2?0.50:0.50,moneda:'USD',metodoPago:'paypal',paypalEntorno:c.entorno,
           paypalOrderId:null,paypalUrl:null,paypalCaptureId:null,paypalEstado:'CREATED',estado:'pendiente_paypal',
           pagoConfirmado:false,comprobante:null,creadoEn:fecha,actualizadoEn:fecha};
-        if(esHuerfanoTransferencia){await tabla.updateOne({_id:id,clienteUsuarioId:usuario.id},{$set:{metodoPago:'paypal',estado:'pendiente_paypal',paypalEntorno:c.entorno,paypalOrderId:null,paypalUrl:null,paypalCaptureId:null,paypalEstado:'CREATED',comprobante:null,pagoConfirmado:false,importe:redes.length===2?15:10,moneda:'USD',actualizadoEn:new Date()}});doc=await tabla.findOne({_id:id,clienteUsuarioId:usuario.id});}else{try{await tabla.insertOne(registro);doc=registro;}catch(e){if(e?.code!=11000)throw e;doc=await tabla.findOne({_id:id,clienteUsuarioId:usuario.id,metodoPago:'paypal'});}}
+        if(esHuerfanoTransferencia){await tabla.updateOne({_id:id,clienteUsuarioId:usuario.id},{$set:{metodoPago:'paypal',estado:'pendiente_paypal',paypalEntorno:c.entorno,paypalOrderId:null,paypalUrl:null,paypalCaptureId:null,paypalEstado:'CREATED',comprobante:null,pagoConfirmado:false,importe:redes.length===2?0.50:0.50,moneda:'USD',actualizadoEn:new Date()}});doc=await tabla.findOne({_id:id,clienteUsuarioId:usuario.id});}else{try{await tabla.insertOne(registro);doc=registro;}catch(e){if(e?.code!=11000)throw e;doc=await tabla.findOne({_id:id,clienteUsuarioId:usuario.id,metodoPago:'paypal'});}}
       if(!doc||JSON.stringify(doc.redes)!==JSON.stringify(redes))return json({ok:false,error:'Ya existe otra renovación para esta semana.'},409);}
       const r=await crearOrden(db,env,doc);return json(r,r.ok?200:r.status||503);
     }
