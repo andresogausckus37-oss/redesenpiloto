@@ -167,7 +167,6 @@ const ZONAS_DISPONIBLES = [
   { pais: "Venezuela", zonas: [["America/Caracas", "Caracas"]] },
 ].sort((a, b) => a.pais.localeCompare(b.pais, "es", { sensitivity: "base" }));
 
-
 // Configuración de la semana dentro del panel: no se navega a otra página.
 const DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 const HORAS_SEMANA = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
@@ -1401,6 +1400,80 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
   </div>;
 }
 function PanelClientePublicaciones() {
+  
+
+  const [pasoTutorial, setPasoTutorial] = useState(() => localStorage.getItem("tutorial_paso") || "1");
+  const [mostrarTutorial, setMostrarTutorial] = useState(() => { const v = localStorage.getItem("tutorial_paso"); return !v || v === "1"; });
+  const cerrarTutorialPaso1 = () => {
+    localStorage.setItem("tutorial_paso", "2");
+    setPasoTutorial("2");
+    setMostrarTutorial(false);
+  };
+  const cerrarTutorialPaso2 = () => {
+    localStorage.setItem("tutorial_paso", "3");
+    setPasoTutorial("3");
+    setMostrarTutorial(false);
+  };
+  const [checkModal3, setCheckModal3] = useState(false);
+  const cerrarTutorialPaso3 = () => {
+    localStorage.setItem("tutorial_paso", "terminado");
+    setPasoTutorial("terminado");
+    setMostrarTutorial(false);
+  };
+  // Paso 2: despues de enviar, el panel hace scroll automatico hacia arriba. Ahi mismo mostrar el modal.
+  // No esperar a que Cuentas se vea, porque arriba de todo Cuentas queda abajo del fold.
+  useEffect(() => {
+    if (pasoTutorial !== "2") return;
+    const timer = setInterval(() => {
+      const tienePedido = Boolean(document.querySelector('[id^="contenido-"]')) || document.body.innerText.includes("Semana 1");
+      if (tienePedido) {
+        // Esperar un poco a que termine el scroll automatico hacia arriba
+        setTimeout(() => setMostrarTutorial(true), 600);
+        clearInterval(timer);
+        return;
+      }
+      // Sin limite de intentos: subir los contenidos puede tardar minutos, el polling sigue hasta que aparezca el pedido.
+    }, 500);
+    return () => clearInterval(timer);
+  }, [pasoTutorial]);
+
+  // Paso 3: mientras el modal 3 esta abierto, ocultar check + boton originales de Contenido programado.
+  // Solo queda Revocar autorizacion.
+  useEffect(() => {
+    const auth = document.querySelector('[id^="autorizacion-"]');
+    if (!auth) return;
+    const checkOriginal = auth.querySelector('input[type="checkbox"]');
+    const contCheck = checkOriginal ? (checkOriginal.closest("label") || checkOriginal.parentElement) : null;
+    const btnAutorizar = Array.from(auth.querySelectorAll("button")).find(b => (b.textContent || "").includes("Autorizar publicación"));
+    const visible = mostrarTutorial && pasoTutorial === "3";
+    if (contCheck) contCheck.style.display = visible ? "none" : "";
+    if (btnAutorizar) btnAutorizar.style.display = visible ? "none" : "";
+    return () => {
+      if (contCheck) contCheck.style.display = "";
+      if (btnAutorizar) btnAutorizar.style.display = "";
+    };
+  }, [mostrarTutorial, pasoTutorial]);
+
+  // Paso 3: mostrar ni bien vuelve de conectar cuentas, sin scroll manual ni automatico.
+  // Revocar autorizacion queda adentro de Contenido programado.
+  useEffect(() => {
+    if (pasoTutorial !== "3") return;
+    let intentos = 0;
+    const timer = setInterval(() => {
+      intentos++;
+      const tienePedido = Boolean(document.querySelector('[id^="contenido-"]')) || document.body.innerText.includes("Semana 1");
+      const tieneAutorizacion = Boolean(document.querySelector('[id^="autorizacion-"]'));
+      const cuentasConectadas = document.body.innerText.includes("Conectada") || document.body.innerText.includes("conectada");
+      if (tienePedido && tieneAutorizacion && cuentasConectadas) {
+        setMostrarTutorial(true);
+        clearInterval(timer);
+        return;
+      }
+      // Sin limite: conectar cuentas puede tardar, el polling sigue hasta que vuelva de conectar.
+    }, 500);
+    return () => clearInterval(timer);
+  }, [pasoTutorial]);
+
   const [datos, setDatos] = useState(null);
   const [configurando, setConfigurando] = useState(false);
   const [avisoOtraSemana, setAvisoOtraSemana] = useState({});
@@ -1439,8 +1512,6 @@ function PanelClientePublicaciones() {
     lector.readAsDataURL(archivo);
   };
   const quitarLogo = () => { try { localStorage.removeItem("logo-emprendimiento"); } catch {} setLogoEmprendimiento(""); setErrorLogo(""); try { window.dispatchEvent(new Event("logo-emprendimiento-cambio")); } catch {} };
-
-
 
   const cargarPanel = useCallback(async () => {
     setCargando(true);
@@ -1538,38 +1609,13 @@ function PanelClientePublicaciones() {
       setCargando(false);
       setError("El panel tardó demasiado en cargar. Probá «Actualizar».");
     }, 12000);
-    return () => clearTimeout(timer);
+    
+
+  return () => clearTimeout(timer);
   }, [cargando]);
 
-  const intentoCuentas = useRef("");
-  useEffect(() => {
-    let marca = null;
-    try { marca = localStorage.getItem("destacar-cuentas"); } catch {}
-    if (!marca) return;
-    if (intentoCuentas.current === marca) return;
-    if (!datos?.pedidos?.length) return;
-    const pedido = datos.pedidos[0];
-    if (!pedido?.pedidoId) return;
-    intentoCuentas.current = marca;
-    let intentos = 0;
-    let timer = null;
-    const intentar = () => {
-      intentos++;
-      const el = document.getElementById(`cuentas-${pedido.pedidoId}`) || document.querySelector('[aria-label="Cuentas"]');
-      if (!el) {
-        if (intentos < 6) timer = setTimeout(intentar, 800);
-        return;
-      }
-      const det = el.tagName === "DETAILS" ? el : el.querySelector("details");
-      if (det && !det.open) det.open = true;
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("destacar-autorizacion");
-      setTimeout(() => el.classList.remove("destacar-autorizacion"), 5000);
-      try { localStorage.removeItem("destacar-cuentas"); } catch {}
-    };
-    timer = setTimeout(intentar, 600);
-    return () => { if (timer) clearTimeout(timer); };
-  }, [datos]);
+  // Tutorial paso 2: eliminado scroll automatico a Cuentas y borde azul / animacion.
+  // Cuentas se abre con scroll manual del usuario y ahi aparece el modal Paso 2/3.
   const intentoAutorizacion = useRef("");
   useEffect(() => {
     let marca = null;
@@ -1596,9 +1642,7 @@ function PanelClientePublicaciones() {
       const authEl = document.getElementById(`autorizacion-${marca}`);
       const destino = authEl || detailsEl;
       if (destino) {
-        destino.scrollIntoView({ behavior: "smooth", block: "center" });
-        destino.classList.add("destacar-autorizacion");
-        setTimeout(() => destino.classList.remove("destacar-autorizacion"), 5000);
+        // Tutorial paso 3: sin scroll automatico. Se queda en el mismo lugar y muestra el modal 3.
         try { localStorage.removeItem("volviendo-de-conectar"); } catch {}
         return;
       }
@@ -1805,7 +1849,6 @@ const conectarFacebook = async pedidoId => {
     } catch (e) { setError(e.message || "No se pudo cerrar la sesión."); setCerrando(false); }
   };
 
-
 function fechaLocal(valor, zonaHoraria) {
   if (!valor) return "Por confirmar";
   const d = new Date(valor);
@@ -1884,6 +1927,89 @@ function infoPersonal(datos, pedido) {
     <RetornoPaypalRenovacion alActualizar={setRenovacionReal}/>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap" />
     <style>{`@keyframes pulso-autorizacion { 0%,100% { box-shadow: 0 0 0 1px #2563eb; } 50% { box-shadow: 0 0 0 3px rgba(37,99,235,0.45); } } .destacar-autorizacion { border: 1px solid #2563eb !important; border-radius: 4px; animation: pulso-autorizacion 5s ease-in-out; }`}</style><div className="mx-auto max-w-5xl space-y-5">
+      {mostrarTutorial && pasoTutorial === "1" && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl">
+            <div className="flex items-start justify-between">
+              <span className="text-[11px] font-medium text-slate-500">Paso 1/3</span>
+              <button onClick={cerrarTutorialPaso1} aria-label="Cerrar tutorial" className="text-lg leading-none text-slate-500 hover:text-slate-800">×</button>
+            </div>
+            <h3 className="mt-1.5 text-base font-semibold">Programá tu primer semana</h3>
+            <p className="mt-1.5 text-xs text-slate-600">Comenzá por preparar el contenido que querés programar</p>
+            <div className="mt-3 flex justify-center rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white">
+                Programá tu primera semana
+                <span>⌄</span>
+              </span>
+            </div>
+            <div className="mt-3 flex justify-center"><button onClick={cerrarTutorialPaso1} className="inline-flex rounded-md bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Listo</button></div>
+          </div>
+        </div>
+      )}
+      {mostrarTutorial && pasoTutorial === "2" && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl">
+            <div className="flex items-start justify-between">
+              <span className="text-[11px] font-medium text-slate-500">Paso 2/3</span>
+              <button onClick={cerrarTutorialPaso2} aria-label="Cerrar tutorial" className="text-lg leading-none text-slate-500 hover:text-slate-800">×</button>
+            </div>
+            <h3 className="mt-1.5 text-base font-semibold">Cuentas</h3>
+            <p className="mt-1.5 text-xs text-slate-600">Conectá tus cuentas para publicar automáticamente</p>
+            <div className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2 text-sm font-medium text-slate-900">
+                  <span className="text-blue-600">🌐</span>
+                  Cuentas
+                </span>
+                <span className="text-slate-700">⌄</span>
+              </div>
+            </div>
+            <div className="mt-3 flex justify-center"><button onClick={cerrarTutorialPaso2} className="inline-flex rounded-md bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Listo</button></div>
+          </div>
+        </div>
+      )}
+      {mostrarTutorial && pasoTutorial === "3" && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl">
+            <div className="flex items-start justify-between">
+              <span className="text-[11px] font-medium text-slate-500">Paso 3/3</span>
+              <button onClick={cerrarTutorialPaso3} aria-label="Cerrar tutorial" className="text-lg leading-none text-slate-500 hover:text-slate-800">×</button>
+            </div>
+            <h3 className="mt-1.5 text-base font-semibold">Autorizar y programar</h3>
+            <p className="mt-1.5 text-xs text-slate-600">Finalizá el proceso para autorizar y programar</p>
+            <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+              <input
+                type="checkbox"
+                checked={checkModal3}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+                onChange={(e) => {
+                  setCheckModal3(e.target.checked);
+                  const real = document.querySelector('[id^="autorizacion-"] input[type="checkbox"]');
+                  if (real && real.checked !== e.target.checked) real.click();
+                }}
+              />
+              <span className="text-xs leading-5 text-slate-700">Autorizo la programación y publicación de contenido en las cuentas conectadas.</span>
+            </label>
+            {checkModal3 && (
+              <div className="mt-3 flex justify-center">
+                <button
+                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+                  onClick={() => {
+                    const btn = Array.from(document.querySelectorAll('[id^="autorizacion-"] button')).find(b => (b.textContent || "").includes("Autorizar publicación"));
+                    if (btn) btn.click();
+                    cerrarTutorialPaso3();
+                  }}
+                >
+                  Autorizar publicación
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+
+
       {pedidoConPendientes && !bannerArchivosCerrado && <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
         <p className="font-medium">Te quedaron archivos por subir. Podés continuar donde quedaste.</p>
         <div className="flex items-center gap-2">
@@ -1911,14 +2037,21 @@ function infoPersonal(datos, pedido) {
           <p className="mt-1 max-w-2xl text-xs leading-5 text-tinta">Aca podes revisar tu email registrado, las cuentas conectadas, tu plan actual, el contenido detallado y programado, y configurar una nueva semana.</p>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          {!datos ? null : datos.autenticado ? <button type="button" disabled={cerrando} onClick={salir} className={BTN_SECUNDARIO}><LogOut size={13}/> Salir</button>
-            : <Link to={`${BASE}?acceso=ingreso`} className={BTN_PRIMARIO}>Iniciar sesión <ArrowRight size={13}/></Link>}
+  {datos?.autenticado === false ? <Link to={`${BASE}?acceso=ingreso`} className={BTN_PRIMARIO}>Iniciar sesión <ArrowRight size={13}/></Link>
+  : <button type="button" disabled={cerrando} onClick={salir} className={BTN_SECUNDARIO}><LogOut size={13}/> Salir</button>}
         </div>
       </header>
 
       {cargando && <p className="text-xs text-tinta-apagado">Cargando tu panel...</p>}
       {error && <div role="alert" className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">{error}</div>}
-      {mensaje && <p role="status" className="text-xs text-emerald-700">{mensaje}</p>}
+      {mensaje && (mensaje.includes("La solicitud quedó confirmada") ? (
+        <div role="status" className="flex items-center justify-between gap-2 rounded-sm border border-green-500 bg-white px-3 py-1.5">
+          <p className="text-xs text-emerald-700">{mensaje}</p>
+          <button type="button" aria-label="Cerrar aviso" className="shrink-0 text-sm leading-none text-emerald-700 hover:text-emerald-900" onClick={() => setMensaje("")}>X</button>
+        </div>
+      ) : (
+        <p role="status" className="text-xs text-emerald-700">{mensaje}</p>
+      ))}
       {!cargando && !error && (!datos || !datos.autenticado) && <section className={`${CARD} p-5`}>
         <h2 className="text-sm font-medium">Accedé a tu cuenta</h2>
         <p className="mt-1 text-xs leading-5 text-tinta-apagado">Para ingresar a tu panel, solicitá un nuevo código de seis dígitos desde Iniciar sesión.</p>
@@ -1955,8 +2088,6 @@ function infoPersonal(datos, pedido) {
           </div>
         </details>
 
-
-
         {pedidos.length === 0 ? <>
           <details className={`${CARD} group`} id="cuentas-nuevo" aria-label="Cuentas">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden"><span className="flex items-center gap-2"><Globe size={16} className="text-azul"/><span className="text-sm font-medium">Cuentas</span></span><ChevronDown size={13} className="transition group-open:rotate-180"/></summary>
@@ -1977,7 +2108,7 @@ function infoPersonal(datos, pedido) {
               {configurando ? "Cerrar" : "Programá tu primera semana"} <ChevronDown size={13}/>
             </button>
           </section>
-          {configurando && <ErrorBoundaryEditor onCerrar={() => setConfigurando(false)}><EditorPrimeraSemana perfil={detallesPanel?.perfil || datos?.perfil || {}} email={datos?.email || ""} alFinalizar={() => {try { localStorage.setItem("destacar-cuentas", String(Date.now())); } catch {} setConfigurando(false); cargarPanel(); setMensaje("Estamos revisando tu pedido. Recibirás pronto un correo con la confirmación."); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch {}}} /></ErrorBoundaryEditor>}
+          {configurando && <ErrorBoundaryEditor onCerrar={() => setConfigurando(false)}><EditorPrimeraSemana perfil={detallesPanel?.perfil || datos?.perfil || {}} email={datos?.email || ""} alFinalizar={() => {try { /* tutorial paso 2: sin scroll automatico a Cuentas */; } catch {} setConfigurando(false); cargarPanel(); setMensaje("Estamos revisando tu pedido. Recibirás pronto un correo con la confirmación."); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch {}}} /></ErrorBoundaryEditor>}
         </> : pedidos.map((p) => {
           const redes = Array.isArray(p.redes) ? p.redes : [];
           const contenidos = Array.isArray(p.contenidos) ? p.contenidos : [];
