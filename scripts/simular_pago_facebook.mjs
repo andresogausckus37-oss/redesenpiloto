@@ -10,7 +10,7 @@
 import { MongoClient } from "mongodb";
 
 const ID = "SER-895dfbbc-bb26-44c0-b335-db78ccdd2b0d";
-const BASE = "https://andreshousesitter.com";
+const BASE = "https://redesenpiloto.com.ar";
 const MODO = process.argv[2];
 if (process.argv.length !== 3 || !["--estado", "--habilitar", "--restaurar"].includes(MODO)) {
   console.error("Uso: node simular_pago_facebook.mjs --estado | --habilitar | --restaurar");

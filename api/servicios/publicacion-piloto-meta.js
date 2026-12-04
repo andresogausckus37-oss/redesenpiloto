@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 
 const BASE = "/api/admin/servicios/publicaciones/piloto-meta";
 const MEDIA_BASE = "/api/servicios/piloto-meta/media/";
-const ORIGEN = "https://andreshousesitter.com";
+const ORIGEN = "https://redesenpiloto.com.ar";
 const DB = "andres_imprimibles";
 const PEDIDO = "SER-7ebdd0fa-4795-4cd9-a688-a72a1e26b937";
 const PAGE_ID = "1369462529585300";

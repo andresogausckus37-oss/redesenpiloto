@@ -227,7 +227,7 @@ async function mandarCorreo(env,destino,tipo){
     : tipo==='enlace' ? 'Tu pago de prueba fue aprobado. Ya podés configurar la nueva semana desde tu panel privado. La programación continuará en modo de ensayo, sin publicaciones reales.'
     : 'Esta es una prueba de confirmación de pago. El comprobante ficticio quedó aprobado. No se realizó ningún cobro ni se programaron publicaciones reales.';
   const firma='Saludos,\nEl equipo de Redes en Piloto';
-  const urlPanel='https://andreshousesitter.com/servicios/publicacion-automatica/mi-panel#programar-semana-2';
+  const urlPanel='https://redesenpiloto.com.ar/servicios/publicacion-automatica/mi-panel#programar-semana-2';
   const link=tipo!=='recordatorio'?`\n\nProgramar nueva semana: ${urlPanel}`:'';
   const html=tipo!=='recordatorio'?`<div style="font:14px/1.6 Arial,sans-serif;color:#25313b"><p>${escape(contenido)}</p><p><a href="${urlPanel}" style="display:inline-block;padding:11px 16px;background:#334b5b;color:white;text-decoration:none;border-radius:6px">Programar nueva semana</a></p><p>Saludos,<br>El equipo de Redes en Piloto</p></div>`:undefined;
   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${api}`,'Content-Type':'application/json'},body:JSON.stringify({

@@ -5,7 +5,7 @@
  * Comprobación sin escritura: node probar_pedido_servicio.mjs --verificar
  * Crear pedido de prueba:   node probar_pedido_servicio.mjs
  */
-const BASE = "https://andrestrotamundos.andresogausckus37.workers.dev";
+const BASE = "https://redesenpiloto.andresogausckus37.workers.dev";
 const TOKEN = String(process.env.SERVICIO_PEDIDOS_PRUEBA_TOKEN ?? "").trim();
 
 if (!/^[0-9a-f]{64}$/i.test(TOKEN)) {

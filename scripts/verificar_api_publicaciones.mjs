@@ -3,7 +3,7 @@
  * Uso: node verificar_api_publicaciones.mjs [URL_BASE_DEL_WORKER]
  * No consulta ni altera registros MongoDB. No envía credenciales.
  */
-const URL_BASE_PREDETERMINADA = "https://andrestrotamundos.andresogausckus37.workers.dev";
+const URL_BASE_PREDETERMINADA = "https://redesenpiloto.andresogausckus37.workers.dev";
 const BASE = process.argv[2] || URL_BASE_PREDETERMINADA;
 const ESPERADOS = { ARS: { "1": 15000, "2": 25000 }, USD: { "1": 15, "2": 25 } };
 let url;

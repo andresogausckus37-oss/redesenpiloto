@@ -15,7 +15,7 @@ if (!["--cerrado", "--transferencias"].includes(MODO)) {
   console.error("Uso: node verificar_activacion_ars.mjs --cerrado|--transferencias [URL_WORKER]");
   process.exit(2);
 }
-const ORIGEN_PREDETERMINADO = "https://andrestrotamundos.andresogausckus37.workers.dev";
+const ORIGEN_PREDETERMINADO = "https://redesenpiloto.andresogausckus37.workers.dev";
 let base;
 try {
   base = new URL(process.argv[3] || ORIGEN_PREDETERMINADO);

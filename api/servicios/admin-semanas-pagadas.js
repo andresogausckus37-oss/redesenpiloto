@@ -12,7 +12,7 @@ const BASE_ARCH='/api/admin/servicios/publicaciones/archivos';
 const SEMANA=/^renovacion-real:SER-[a-f0-9-]{36}(?::(?:[3-9]|[1-9][0-9]{1,2}))?$/i;
 const VENCE=15*60*1000;
 const SAFE_MIME=new Set(['image/jpeg','image/png','image/webp','video/mp4']);
-const PUBLICACIONES_URL='https://andreshousesitter.com/servicios/publicacion-automatica/mi-panel';
+const PUBLICACIONES_URL='https://redesenpiloto.com.ar/servicios/publicacion-automatica/mi-panel';
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const numeroSemana=d=>Number.isInteger(d?.numeroSemana)&&d.numeroSemana>=2 ? d.numeroSemana : 2;
 const campoCopy=(etiqueta,valor)=>{const v=String(valor??'').trim();if(!v)return '';if(v.length<=120)return `<p><strong>${etiqueta}:</strong> ${escape(v)}</p>`;return `<div class="copy"><p class="copy-text"><strong>${etiqueta}:</strong> ${escape(v)}</p><button type="button" class="btn-copy">Ver copy completo</button></div>`;};

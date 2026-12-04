@@ -10,7 +10,7 @@
  */
 import crypto from "node:crypto";
 
-const ORIGEN = "https://andreshousesitter.com";
+const ORIGEN = "https://redesenpiloto.com.ar";
 const RUTA = "/servicios/publicacion-automatica";
 const BD = "andres_imprimibles";
 const COLECCION = "pedidos_servicios";

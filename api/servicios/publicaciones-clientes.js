@@ -25,7 +25,7 @@ const firmaSecret = env => {
   return s;
 };
 const baseMedia = env => {
-  const entrada = String(env?.SERVICIO_CLIENTES_MEDIA_BASE_URL || 'https://andreshousesitter.com');
+  const entrada = String(env?.SERVICIO_CLIENTES_MEDIA_BASE_URL || 'https://redesenpiloto.com.ar');
   const u=new URL(entrada);
   if(u.protocol!=='https:' || u.username || u.password || u.pathname!=='/' || u.search || u.hash) throw new Error('MEDIA_BASE_INVALIDA');
   return u.origin;

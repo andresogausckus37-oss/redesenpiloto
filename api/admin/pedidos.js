@@ -955,7 +955,7 @@ const generarSitemap = async (req, res) => {
     .map(
       (id) => `
   <url>
-    <loc>https://andreshousesitter.com/tienda/${encodeURIComponent(
+    <loc>https://redesenpiloto.com.ar/tienda/${encodeURIComponent(
       id
     )}</loc>
     <changefreq>monthly</changefreq>
@@ -967,13 +967,13 @@ const generarSitemap = async (req, res) => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://andreshousesitter.com/</loc>
+    <loc>https://redesenpiloto.com.ar/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://andreshousesitter.com/tienda</loc>
+    <loc>https://redesenpiloto.com.ar/tienda</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -1068,7 +1068,7 @@ const generarPreviewProducto = async (
    * Dominio dinámico.
    *
    * Mientras usamos workers.dev tomará ese dominio.
-   * Cuando conectemos andreshousesitter.com a Cloudflare,
+   * Cuando conectemos redesenpiloto.com.ar a Cloudflare,
    * automáticamente utilizará el dominio real.
    */
   const protocolo =
@@ -1077,7 +1077,7 @@ const generarPreviewProducto = async (
 
   const host =
     req.headers?.host ||
-    "andrestrotamundos.andresogausckus37.workers.dev";
+    "redesenpiloto.andresogausckus37.workers.dev";
 
   const origen =
     `${protocolo}://${host}`;
