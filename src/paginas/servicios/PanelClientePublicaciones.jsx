@@ -2391,7 +2391,7 @@ function infoPersonal(datos, pedido) {
                 <p className="text-xs text-tinta-apagado">Elegí en cuáles de tus redes vinculadas querés publicar</p>
                 {!autorizacionLista && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional.</p>}
                 <div className="grid gap-2 sm:grid-cols-3">
-                  {[{nombre:"Facebook",red:"facebook",publicaciones:"Hasta 4 publicaciones",precioARS:"$10.000",precioUSD:"$10 USD"},{nombre:"Instagram",red:"instagram",publicaciones:"Hasta 7 publicaciones",precioARS:"$10.000",precioUSD:"$10 USD"},{nombre:"Ambas",red:"ambas",publicaciones:"Hasta 11 publicaciones",precioARS:"$15.000",precioUSD:"$15 USD",descuento:"25% de ahorro"}].map(op=><button type="button" key={op.red}
+                  {[{nombre:"Facebook",red:"facebook",publicaciones:"Hasta 4 publicaciones",precioARS:"$10.000",precioUSD:"$0.50 USD"},{nombre:"Instagram",red:"instagram",publicaciones:"Hasta 7 publicaciones",precioARS:"$10.000",precioUSD:"$0.50 USD"},{nombre:"Ambas",red:"ambas",publicaciones:"Hasta 11 publicaciones",precioARS:"$15.000",precioUSD:"$0.50 USD",descuento:"25% de ahorro"}].map(op=><button type="button" key={op.red}
                     disabled={!autorizacionLista || (op.red==="ambas" ? !(redes.includes("instagram")&&redes.includes("facebook")) : !redes.includes(op.red))}
                     title={op.red==="ambas" ? "Necesitás tener ambas redes vinculadas" : "Red no incluida en el pedido inicial"}
                     onClick={()=>setPlanSemanal(v=>({...v,[p.pedidoId]:op.red}))}
