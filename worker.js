@@ -1084,7 +1084,7 @@ if (url.pathname === "/api/diagnostico-facebook") {
 }
     
 
-    if (url.pathname === "/api/prueba-mongodb") return pruebaMongoDB(env);
+    if (url.pathname === "/api/prueba-mongodb") if (!adminAutorizadoWorker(request, env)) return new Response("No autorizado", {status: 401}); return pruebaMongoDB(env);
 
 if (url.pathname === "/api/admin/login") {
   try {
