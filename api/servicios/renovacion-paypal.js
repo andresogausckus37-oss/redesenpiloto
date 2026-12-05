@@ -24,7 +24,7 @@ const credenciales=env=>{
     secret:String(env?.[`PAYPAL_CLIENT_SECRET_${s}`]||''),webhookId:String(env?.[`PAYPAL_WEBHOOK_ID_${s}`]||''),
     api:e==='live'?'https://api-m.paypal.com':'https://api-m.sandbox.paypal.com'};
 };
-const habilitado=env=>{const c=credenciales(env);return permitido(env)&&Boolean(c.clientId&&c.secret&&env?.MONGODB_URI);};
+const habilitado=env=>{const c=credenciales(env);console.log("PAYPAL_DEBUG",JSON.stringify({permitido:permitido(env),hasId:Boolean(c.clientId),hasSecret:Boolean(c.secret),hasMongo:Boolean(env?.MONGODB_URI),modo:modo(env)}));return permitido(env)&&Boolean(c.clientId&&c.secret&&env?.MONGODB_URI);};
 const resumen=doc=>!doc?null:{id:doc._id,pedidoId:doc.pedidoId,numeroSemana:doc.numeroSemana||2,
   redes:doc.redes,moneda:doc.moneda,importe:doc.importe,metodoPago:'paypal',estado:doc.estado,
   estadoSemana:doc.estadoSemana||null,configuracionEstado:doc.configuracionEstado||'sin_configurar',
@@ -183,7 +183,7 @@ export async function ejecutarRenovacionPaypal(request,env){
         pedido:ultimo?.metodoPago==='paypal'?resumen(ultimo):null,
         bloqueada:ultimo&&ultimo.metodoPago!=='paypal'&&ultimo.configuracionEstado!=='programada'&&ultimo.estadoSemana!=='finalizada'&&(ultimo.comprobante||ultimo.estado!=='pendiente_comprobante'||ultimo.pagoConfirmado)
           ?'Tenés una renovación bancaria sin finalizar. Completala antes de elegir PayPal.':'',
-        motivo:disponible?'':'PayPal todavía no está habilitado.'});
+        motivo:disponible?'':'PayPal todavia no esta habilitado. DEBUG permitido='+permitido(env)+' hasId='+Boolean(c.clientId)+' hasSecret='+Boolean(c.secret)+' hasMongo='+Boolean(env?.MONGODB_URI)+' modo='+c.entorno});
     }
     if(!disponible)return json({ok:false,error:'PayPal no está habilitado o faltan credenciales en Cloudflare.'},503);
     if(pathname===BASE+'/cancelar'){

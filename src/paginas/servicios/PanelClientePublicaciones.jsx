@@ -1172,9 +1172,9 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
     }
     {info&&!info.habilitada&&<p className="text-amber-700">{info.motivo||"PayPal todavía no está habilitado."}</p>}
     {info!==null&&!pedido&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
-      <p>Estado: {bloqueoTransfer ? "Pago realizado por transferencia bancaria" : "Esperando pago"}</p>
+      <p>Estado: {pedidoTransfer?.estado === "en_revision" ? "Revisando comprobante de pago" : bloqueoTransfer ? "Pago realizado por transferencia bancaria" : "Esperando pago"}</p>
       <p className="mt-1">Cuentas: {(seleccion==="ambas"?["face"+"book","insta"+"gram"]:[seleccion]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: {bloqueoTransfer ? `$${(Number(precio)*1000).toLocaleString("es-AR")}` : `$${Number(precio).toFixed(2)} USD`}</p>
+      <p className="mt-1">Importe: $0.50 USD</p>
     </div>}
       {info?.bloqueada && !bloqueoTransfer && <p className="text-black">{info.bloqueada}</p>}
     {pedido&&!finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
@@ -1190,7 +1190,7 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
       <p className="mt-1">Importe: ${seleccion==="ambas"?"0.50":"0.50"} USD</p>
     </div>}
     {otrasRedes&&<p className="text-amber-700">La semana pendiente tiene otras redes seleccionadas. Terminá ese pago antes de cambiar las redes.</p>}
-    {info!==null&&bloqueoTransfer&&<p className="text-xs text-black">Tu comprobante de transferencia está en revisión. No necesitás hacer otro pago.</p>}
+    {info!==null&&bloqueoTransfer&&<p className={pedidoTransfer?.estado === "en_revision" ? "text-xs text-tinta-suave" : "text-xs text-black"}>{pedidoTransfer?.estado === "en_revision" ? "Pago pendiente de revisión" : "Pago aprobado · pendiente de activación"}</p>}
     {(info!==null&&(info?.habilitada&&!info.bloqueada))&&!bloqueoTransfer&&(!pendiente||(!pedido?.pagoConfirmado&&!otrasRedes))&&
       <button type="button" disabled={ocupado||info===null} className={BTN_PRIMARIO} onClick={crear}>
         {ocupado?"Preparando PayPal...":pendiente?"Continuar pago pendiente":finalizada?`Solicitar Semana ${(pedido.numeroSemana||2)+1} con PayPal`:"Pagar con PayPal"}
@@ -1217,7 +1217,7 @@ function RetornoPaypalRenovacion({alActualizar}) {
     url.searchParams.delete("paypal");url.searchParams.delete("pedidoId");url.searchParams.delete("semanaId");url.searchParams.delete("token");url.searchParams.delete("PayerID");
     window.history.replaceState(window.history.state,"",url.pathname+(url.search||"")+url.hash);
     if(modo==="cancelado"){
-      setResultado("Cancelaste la autorización en PayPal. No se registró ningún cobro nuevo.");
+      setResultado("Pago cancelado correctamente");
       fetch("/api/servicios/renovacion-paypal/cancelar", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({pedidoId})}).catch(()=>{});
       return;
     }
@@ -1234,6 +1234,7 @@ function RetornoPaypalRenovacion({alActualizar}) {
     })();
   },[alActualizar]);
   if(!resultado&&!error)return null;
+  if(resultado==="Pago cancelado correctamente") return <div role="status" className="mb-4 flex items-center justify-between gap-2 rounded-sm border border-red-300 bg-white px-2 py-1.5"><p className="text-xs text-red-700">Pago cancelado correctamente</p><button type="button" aria-label="Cerrar aviso" onClick={() => setResultado("")} className="shrink-0 text-sm leading-none text-red-700 hover:text-red-900">X</button></div>;
   return <p className={`mb-4 text-sm ${error?"text-red-700":"text-green-800"}`} role="status">{error||resultado}</p>;
 }
 
@@ -1339,7 +1340,7 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
     ultimoAutoCreado.current = clave;
     crear();
   }, [datosRenovacion?.habilitada, pedido, seleccion]);
-  if(pedido?.metodoPago === 'paypal' && pedido?.configuracionEstado!=='programada' && pedido?.estadoSemana!=='finalizada' && (pedido.pagoConfirmado || ['aprobado', 'activada'].includes(pedido.estado))) return <p className="mt-3 text-xs leading-5 text-black">Tu pago con PayPal ya fue aprobado. No necesitás enviar comprobante.</p>;
+  if(pedido?.metodoPago === 'paypal' && pedido?.configuracionEstado!=='programada' && pedido?.estadoSemana!=='finalizada' && (pedido.pagoConfirmado || ['aprobado', 'activada'].includes(pedido.estado))) return <p className="mt-3 text-xs leading-5 text-black">Pago realizado con PayPal aprobado · pendiente de activación</p>;
   if(pedido?.metodoPago === 'paypal' && pedido?.configuracionEstado!=='programada' && pedido?.estadoSemana!=='finalizada' && pedido.estado === 'en_revision') return <p className="text-xs text-black">La semana actual se solicitó por PayPal. Para continuar el pago, seleccioná PayPal.</p>;
   const estados = {
     pendiente_comprobante: "Esperando comprobante", en_revision: "Comprobante en revisión",
@@ -1392,7 +1393,7 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
           {ocupadoRenovacion ? "Enviando comprobante..." : "Enviar comprobante"}
         </button>
       </>}
-      {pedidoVisible.estado === "en_revision" && <p className="text-tinta-suave">Estamos verificando el comprobante. No hace falta enviarlo otra vez.</p>}
+      {pedidoVisible.estado === "en_revision" && <p className="text-tinta-suave">Estamos verificando el comprobante.</p>}
       {pedidoVisible.estado === "aprobado" && <p className="text-emerald-800">Pago aprobado. La programación de los contenidos de la semana adicional requiere una aprobación independiente; no comienza automáticamente por el pago.</p>}
     </div>}
     {mensajeRenovacion && <p role="status" className="text-emerald-700">{mensajeRenovacion}</p>}
@@ -2050,7 +2051,7 @@ function infoPersonal(datos, pedido) {
           <button type="button" aria-label="Cerrar aviso" className="shrink-0 text-sm leading-none text-emerald-700 hover:text-emerald-900" onClick={() => setMensaje("")}>X</button>
         </div>
       ) : (
-        <p role="status" className="text-xs text-emerald-700">{mensaje}</p>
+        <div role="status" className="flex items-center justify-between gap-2 rounded-sm border border-green-500 bg-white px-2 py-1.5"><p className="text-xs text-emerald-700">{mensaje}</p><button type="button" aria-label="Cerrar aviso" onClick={() => setMensaje("")} className="shrink-0 text-sm leading-none text-emerald-700 hover:text-emerald-900">X</button></div>
       ))}
       {!cargando && !error && (!datos || !datos.autenticado) && <section className={`${CARD} p-5`}>
         <h2 className="text-sm font-medium">Accedé a tu cuenta</h2>
@@ -2403,11 +2404,11 @@ function infoPersonal(datos, pedido) {
                 {planSemanal[p.pedidoId] && <div className="space-y-2 border-t border-borde pt-3">
                   <p className="text-sm font-medium">Elegí como abonar</p>
                   <div className="space-y-2"><button type="button" aria-pressed={medioSemanal[p.pedidoId]==="transferencia"}
-                    className={`flex w-full items-center justify-center gap-2 rounded-sm px-4 py-2 text-sm font-medium bg-black text-white transition ${medioSemanal[p.pedidoId]==="transferencia" ? "ring-2 ring-black ring-offset-2 ring-offset-crema" : "opacity-90 hover:opacity-100"}`}
+                    className={`flex w-full items-center justify-center gap-2 rounded-sm px-4 py-3 min-h-[52px] text-sm font-medium bg-black text-white transition ${medioSemanal[p.pedidoId]==="transferencia" ? "ring-2 ring-black ring-offset-2 ring-offset-crema" : "opacity-90 hover:opacity-100"}`}
                     onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"transferencia"}))}><Landmark size={18} className="text-white" />Transferencia bancaria</button>
                     <button type="button" aria-label="Pagar con PayPal" aria-pressed={medioSemanal[p.pedidoId]==="paypal"}
-                    className={`flex w-full items-center justify-center rounded-sm px-4 py-2 transition ${medioSemanal[p.pedidoId]==="paypal" ? "bg-[#FFC439] ring-2 ring-black ring-offset-2 ring-offset-crema" : "bg-[#FFC439] hover:brightness-95"}`}
-                    onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"paypal"}))}><img src="/paypal-logo.png" alt="PayPal" className="h-4 w-auto" /></button></div>
+                    className={`flex w-full items-center justify-center rounded-sm px-4 py-3 min-h-[52px] transition ${medioSemanal[p.pedidoId]==="paypal" ? "bg-[#FFC439] ring-2 ring-black ring-offset-2 ring-offset-crema" : "bg-[#FFC439] hover:brightness-95"}`}
+                    onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"paypal"}))}><img src="/paypal-logo.png" alt="PayPal" className="h-6 w-auto" /></button></div>
                   {medioSemanal[p.pedidoId]==="paypal" &&
                     <RenovacionPaypalReal pedidoId={p.pedidoId} seleccion={planSemanal[p.pedidoId]} alActualizar={setRenovacionReal}/>}
                   {medioSemanal[p.pedidoId]==="transferencia" &&
