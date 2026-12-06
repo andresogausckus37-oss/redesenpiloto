@@ -487,7 +487,7 @@ export default function LandingPublicaciones() {
                   <span className="text-xs font-medium text-exito">● Activo ahora</span>
                 </div>
                 <h3 className="text-lg font-medium leading-tight">Tus primeros 7 días, completamente gratis</h3>
-                <p className="mt-2 text-sm leading-6 text-tinta-suave">Publica hasta <strong className="font-medium text-tinta">4 contenidos</strong> por red. Si usas Facebook e Instagram, son <strong className="font-medium text-tinta">8 publicaciones automáticas</strong> sin costo.</p>
+                <p className="mt-2 text-sm leading-6 text-tinta-suave">Proba una semana completa. Si elegis FB: hasta 4 posts. Si elegis IG: hasta 4 posts + 3 stories. Si elegis ambas: hasta 8 posts + 3 stories.</p>
                 
                 <div className="mt-5 space-y-3">
                   <div className="flex items-center gap-3 rounded-sm border border-borde bg-crema-suave px-3 py-2.5">
@@ -670,16 +670,16 @@ export default function LandingPublicaciones() {
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {/* Plan 1 red */}
                 <div className="group relative rounded-sm border border-borde bg-crema-suave/50 p-5 transition hover:border-slate-300 hover:bg-white hover:shadow-fintech">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="block">
                     <div>
                       <p className="text-sm font-medium text-tinta">1 red social</p>
                       <p className="mt-1 text-xs text-tinta-suave">Ideal para empezar enfocado</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         <span className="rounded-sm bg-white border border-borde px-2 py-0.5 text-[11px]">Instagram <em className="not-italic text-tinta-apagado">o</em> Facebook</span>
-                        <span className="rounded-sm bg-white border border-borde px-2 py-0.5 text-[11px]">【entity-Facebook¦canonical_name=Facebook】: hasta 4 posts / 【entity-Instagram¦canonical_name=Instagram】: hasta 4 posts + 3 stories</span>
+                        <span className="rounded-sm bg-white border border-borde px-2 py-0.5 text-[11px]">FB: hasta 4 posts / IG: hasta 4 posts + 3 stories</span>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="mt-4 text-left">
                       <p className="text-2xl font-medium text-azul">$5.990<span className="text-sm font-normal text-tinta-suave">/semana</span></p><p className="text-xs text-tinta-suave my-1">o</p><p className="text-2xl font-medium text-azul">$5<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
                     </div>
                   </div>
@@ -688,7 +688,7 @@ export default function LandingPublicaciones() {
                 {/* Plan 2 redes - RECOMENDADO */}
                 <div className="group relative rounded-sm border-2 border-azul bg-white p-5 shadow-[0_8px_24px_rgba(29,78,216,0.08)]">
                   <div className="absolute -top-3 left-5 rounded-sm bg-azul px-2.5 py-1 text-[11px] font-medium text-white">MÁS POPULAR · AHORRA 25%</div>
-                  <div className="flex items-start justify-between gap-3 pt-2">
+                  <div className="block pt-2">
                     <div>
                       <p className="text-sm font-medium text-tinta">2 redes sociales</p>
                       <p className="mt-1 text-xs text-tinta-suave">Máximo alcance, mismo esfuerzo</p>
@@ -697,7 +697,7 @@ export default function LandingPublicaciones() {
                         <span className="rounded-sm bg-azul-super-claro border border-azul-claro px-2 py-0.5 text-[11px] text-azul">Hasta 8 posts y 3 stories semanales</span>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="mt-4 text-left">
                       <p className="text-2xl font-medium text-azul">$7.990<span className="text-sm font-normal text-tinta-suave">/semana</span></p><p className="text-xs text-tinta-suave my-1">o</p><p className="text-2xl font-medium text-azul">$7<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
                     </div>
                   </div>
@@ -740,7 +740,7 @@ export default function LandingPublicaciones() {
       {modalRegistro && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-3 py-4" onMouseDown={e => { if (e.target === e.currentTarget) setModalRegistro(false); }}>
           <div role="dialog" aria-modal="true" aria-labelledby="registro-titulo" className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-sm bg-white p-5 shadow-2xl">
-            <div className="mb-4 flex items-start justify-between gap-3">
+            <div className="mb-4 block">
               <div className="flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-sm bg-azul-super-claro"><Mail size={16} className="text-azul" /></div>
                 <h2 id="registro-titulo" className="text-base font-medium">{modoAcceso === "registro" ? "Crea tu cuenta gratis" : "Bienvenido de vuelta"}</h2>
               </div>
