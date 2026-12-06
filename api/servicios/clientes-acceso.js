@@ -266,7 +266,7 @@ async function enviarCorreo(correo, codigo, config) {
     body: JSON.stringify({
       from: config.desde,
       to: [correo],
-      subject: "Código de acceso a Redes en Piloto",
+      subject: "Código de acceso",
       text: mensaje,
       html,
     }),
