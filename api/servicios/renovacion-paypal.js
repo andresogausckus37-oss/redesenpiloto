@@ -70,8 +70,9 @@ function verificarCobro(orden,doc){
 async function enviarCorreo(env,doc){
   if(!env?.RESEND_API_KEY||!env?.SERVICIO_CLIENTES_CORREO_DESDE||!doc.email)return false;
   const txt=`Recibimos y confirmamos tu pago por PayPal.\n\nSemana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.\nImporte: USD ${Number(doc.importe).toFixed(2)}.\n\nIngresá al panel para seguir el estado de la activación administrativa: ${ORIGEN}${PANEL}\n\nLa programación se confirma por separado, después de revisar los contenidos.\n\nSaludos,\nEl equipo de Redes en Piloto`;
+    const html=`<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Pago confirmado</h2><p>Recibimos y confirmamos tu pago por PayPal.</p><p>Semana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.<br>Importe: USD ${Number(doc.importe).toFixed(2)}.</p><p>Ingresá al panel para seguir el estado de la activación administrativa.</p><p><a href="${ORIGEN}${PANEL}" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none">Ir a mi panel</a></p><p>La programación se confirma por separado, después de revisar los contenidos.</p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>`;
   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({from:env.SERVICIO_CLIENTES_CORREO_DESDE,to:[doc.email],subject:'Pago confirmado',text:txt})});
+    body:JSON.stringify({from:env.SERVICIO_CLIENTES_CORREO_DESDE,to:[doc.email],subject:'Pago confirmado',text:txt,html})});
   return r.ok;
 }
 async function despacharCorreo(db,env,id){

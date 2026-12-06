@@ -171,6 +171,7 @@ export async function ejecutarRenovacionTransferencia(request,env){
         if(guardado.modifiedCount!==1){await bucket(env).delete(r2Key).catch(()=>{});
           return resp({ok:false,error:'La renovación cambió de estado; actualizá el panel.'},409);}
       }catch(error){await bucket(env).delete(r2Key).catch(()=>{});throw error;}
+      try{await correoComprobanteRecibido(env,{...existente,email:existente.email||usuario.email});}catch(e){console.error('Correo comprobante recibido:',e?.name||'Error');}
       return resp({ok:true,estado:'en_revision',mensaje:'Comprobante recibido. Administración verificará la transferencia.'},201);
     });
   }catch(error){console.error('Renovación bancaria real:',error?.name||'Error',error?.code||'');
@@ -188,7 +189,29 @@ function tokenValido(env,id,accion,vence,token){
 async function correoAprobado(env,doc){
   if(!env.RESEND_API_KEY||!env.SERVICIO_CLIENTES_CORREO_DESDE)return false;
   const mensaje=`Tu transferencia bancaria para una semana adicional fue aprobada.\n\nPlan: ${doc.redes.join(' e ')}.\nImporte: $${doc.importe.toLocaleString('es-AR')} ARS.\n\nIngresá a tu panel para consultar la siguiente etapa: ${ORIGEN}/servicios/publicacion-automatica/mi-panel\n\nLa programación se confirma por separado, después de revisar los contenidos.\n\nSaludos,\nEl equipo de Redes en Piloto`;
-  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:env.SERVICIO_CLIENTES_CORREO_DESDE,to:[doc.email],subject:'Pago aprobado · Redes en Piloto',text:mensaje})});
+  const html=`<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Pago aprobado</h2><p>Tu transferencia bancaria para una semana adicional fue aprobada.</p><p>Plan: ${doc.redes.join(' e ')}.<br>Importe: $${doc.importe.toLocaleString('es-AR')} ARS.</p><p>Ingresá a tu panel para consultar la siguiente etapa.</p><p><a href="${ORIGEN}/servicios/publicacion-automatica/mi-panel" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none">Ir a mi panel</a></p><p>La programación se confirma por separado, después de revisar los contenidos.</p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>`;
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:env.SERVICIO_CLIENTES_CORREO_DESDE,to:[doc.email],subject:'Pago aprobado · Redes en Piloto',text:mensaje,html})});
+  return r.ok;
+}
+async function correoComprobanteRecibido(env,doc){
+  if(!env.RESEND_API_KEY||!env.SERVICIO_CLIENTES_CORREO_DESDE||!doc.email)return false;
+  const texto=`Recibimos tu comprobante de transferencia.\n\nSemana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.\nImporte: $${doc.importe.toLocaleString('es-AR')} ARS.\n\nLo estamos verificando. No hace falta que lo envíes otra vez.\n\nIngresá a tu panel para seguir el estado: ${ORIGEN}/servicios/publicacion-automatica/mi-panel\n\nSaludos,\nEl equipo de Redes en Piloto`;
+  const html=`<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Comprobante recibido</h2><p>Recibimos tu comprobante de transferencia.</p><p>Semana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.<br>Importe: $${doc.importe.toLocaleString('es-AR')} ARS.</p><p>Lo estamos verificando. No hace falta que lo envíes otra vez.</p><p><a href="${ORIGEN}/servicios/publicacion-automatica/mi-panel" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none">Ir a mi panel</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>`;
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:env.SERVICIO_CLIENTES_CORREO_DESDE,to:[doc.email],subject:'Comprobante recibido · Redes en Piloto',text:texto,html})});
+  return r.ok;
+}
+async function correoComprobanteRechazado(env,doc){
+  if(!env.RESEND_API_KEY||!env.SERVICIO_CLIENTES_CORREO_DESDE||!doc.email)return false;
+  const texto=`Tu comprobante de transferencia no pudo ser aprobado.\n\nSemana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.\nImporte: $${doc.importe.toLocaleString('es-AR')} ARS.\n\nPodés enviar un comprobante nuevo desde tu panel.\n\nIngresá a tu panel: ${ORIGEN}/servicios/publicacion-automatica/mi-panel\n\nSaludos,\nEl equipo de Redes en Piloto`;
+  const html=`<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Comprobante no aprobado</h2><p>Tu comprobante de transferencia no pudo ser aprobado.</p><p>Semana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.<br>Importe: $${doc.importe.toLocaleString('es-AR')} ARS.</p><p>Podés enviar un comprobante nuevo desde tu panel.</p><p><a href="${ORIGEN}/servicios/publicacion-automatica/mi-panel" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none">Ir a mi panel</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>`;
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:env.SERVICIO_CLIENTES_CORREO_DESDE,to:[doc.email],subject:'Comprobante no aprobado · Redes en Piloto',text:texto,html})});
+  return r.ok;
+}
+async function correoSemanaActivada(env,doc){
+  if(!env.RESEND_API_KEY||!env.SERVICIO_CLIENTES_CORREO_DESDE||!doc.email)return false;
+  const texto=`Tu semana quedó activada.\n\nSemana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.\n\nYa podés programar tus contenidos desde tu panel.\n\nIngresá a tu panel: ${ORIGEN}/servicios/publicacion-automatica/mi-panel\n\nSaludos,\nEl equipo de Redes en Piloto`;
+  const html=`<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Semana activada</h2><p>Tu semana quedó activada.</p><p>Semana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.</p><p>Ya podés programar tus contenidos desde tu panel.</p><p><a href="${ORIGEN}/servicios/publicacion-automatica/mi-panel" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none">Ir a mi panel</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>`;
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:env.SERVICIO_CLIENTES_CORREO_DESDE,to:[doc.email],subject:'Semana activada · Redes en Piloto',text:texto,html})});
   return r.ok;
 }
 export async function ejecutarAdminRenovacionesTransferencia(request,env,adminAutorizado){
@@ -222,6 +245,7 @@ export async function ejecutarAdminRenovacionesTransferencia(request,env,adminAu
           const r=await tabla.updateOne({_id:idForm,estado:'aprobado',pagoConfirmado:true},
             {$set:{estado:'activada',activadaEn:new Date(),configuracionEstado:'sin_configurar',actualizadoEn:new Date()}});
           if(r.modifiedCount!==1)return pagina('<section>La renovación ya cambió de estado. Actualizá la página.</section>',409);
+          try{await correoSemanaActivada(env,listo);}catch(e){console.error('Correo semana activada:',e?.name||'Error');}
           return Response.redirect(`${url.origin}${ADMIN}?resultado=activada`,303);
         }
         const doc=await tabla.findOne({_id:idForm,estado:'en_revision',pagoConfirmado:false});
@@ -235,6 +259,9 @@ export async function ejecutarAdminRenovacionesTransferencia(request,env,adminAu
           let enviado=false;
           try {enviado=await correoAprobado(env,doc);}catch(e){console.error('Correo renovación:',e?.name||'Error');}
           await tabla.updateOne({_id:idForm},{$set:{correoAprobacionEstado:enviado?'enviado':'pendiente'}});
+        }
+        if(accion==='rechazar'){
+          try{await correoComprobanteRechazado(env,doc);}catch(e){console.error('Correo comprobante rechazado:',e?.name||'Error');}
         }
         return Response.redirect(`${url.origin}${ADMIN}?resultado=${accion==='aprobar'?'aprobado':'rechazado'}`,303);
       }

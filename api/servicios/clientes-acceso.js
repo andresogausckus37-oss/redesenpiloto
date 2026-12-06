@@ -258,8 +258,8 @@ async function consumirCupo(db, nombre, maximo, ahora) {
 }
 
 async function enviarCorreo(correo, codigo, config) {
-  const mensaje = `Tu codigo de acceso a Redes en Piloto es ${codigo}. Vence en 10 minutos. Si no lo pediste, podes ignorar este mensaje.`;
-  const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#252525"><div style="text-align:center;margin:0 0 20px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="96" height="96" style="display:block;margin:0 auto;width:96px;height:96px;border:0;border-radius:50%;object-fit:cover" /></div><p>Tu código de verificación es:</p><p style="font-size:30px;font-weight:600;letter-spacing:6px">${codigo}</p><p>Vence en 10 minutos y solo puede usarse una vez.</p><p>Si no solicitaste este código, ignorá este mensaje.</p></div>`;
+  const mensaje = `Tu codigo de acceso a Redes en Piloto es ${codigo}. Vence en 10 minutos. Si no lo pediste, podes ignorar este mensaje.\n\nSaludos,\nEl equipo de Redes en Piloto`;
+  const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#252525"><div style="text-align:center;margin:0 0 20px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><p>Tu código de verificación es:</p><p style="font-size:30px;font-weight:600;letter-spacing:6px">${codigo}</p><p>Vence en 10 minutos y solo puede usarse una vez.</p><p>Si no solicitaste este código, ignorá este mensaje.</p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>`;
   const respuesta = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": `Bearer ${config.resend}`, "Content-Type": "application/json" },

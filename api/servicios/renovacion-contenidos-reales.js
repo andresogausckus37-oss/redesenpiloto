@@ -64,6 +64,13 @@ function configValida(data,doc){
 async function leerArchivo(req,max){if(Number(req.headers.get('content-length')||0)>max||!req.body)return null;let n=0;const partes=[],lector=req.body.getReader();while(true){const {done,value}=await lector.read();if(done)break;n+=value.byteLength;if(n>max){await lector.cancel().catch(()=>{});return null;}partes.push(value);}if(n<100)return null;const b=new Uint8Array(n);let o=0;for(const p of partes){b.set(p,o);o+=p.length;}return b;}
 function mime(b){if(b[0]===255&&b[1]===216&&b[2]===255)return 'image/jpeg';if([137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v))return 'image/png';if([82,73,70,70].every((v,i)=>b[i]===v)&&[87,69,66,80].every((v,i)=>b[i+8]===v))return 'image/webp';if([102,116,121,112].every((v,i)=>b[i+4]===v))return 'video/mp4';return null;}
 async function completos(db,doc){const ps=doc.configuracion?.publicaciones;if(!Array.isArray(ps)||ps.length!==4)return false;const hs=doc.configuracion?.historias||[];const recibidos=await db.collection(MEDIOS).find({renovacionId:doc._id}).toArray();const n=ps.reduce((s,p)=>s+p.archivosSeleccionados.length,0)+hs.reduce((s,h)=>s+h.archivosSeleccionados.length,0);if(n!==recibidos.length)return false;return [...ps,...hs].every(p=>p.archivosSeleccionados.every((a,i)=>recibidos.some(m=>m.contenidoId===p.id&&m.posicion===i&&m.nombre===a.nombre&&m.tipo===a.tipo&&m.tamano===a.tamano&&m.r2Key)));}
+async function correoSemanaEnviada(env,doc){
+  if(!env.RESEND_API_KEY||!env.SERVICIO_CLIENTES_CORREO_DESDE||!doc.email)return false;
+  const texto=`Recibimos los contenidos de tu semana.\n\nSemana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.\n\nYa están en revisión. Te avisamos cuando queden programados.\n\nIngresá a tu panel para seguir el estado: https://redesenpiloto.com.ar/servicios/publicacion-automatica/mi-panel\n\nSaludos,\nEl equipo de Redes en Piloto`;
+  const html=`<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Semana en revisión</h2><p>Recibimos los contenidos de tu semana.</p><p>Semana ${doc.numeroSemana}: ${doc.redes.join(' e ')}.</p><p>Ya están en revisión. Te avisamos cuando queden programados.</p><p><a href="https://redesenpiloto.com.ar/servicios/publicacion-automatica/mi-panel" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none">Ir a mi panel</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>`;
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:env.SERVICIO_CLIENTES_CORREO_DESDE,to:[doc.email],subject:'Semana en revisión · Redes en Piloto',text:texto,html})});
+  return r.ok;
+}
 export async function ejecutarContenidosRenovacionReal(req,env){
   const url=new URL(req.url),ruta=url.pathname;
   if(![BASE+'/configurar',BASE+'/medio',BASE+'/enviar'].includes(ruta))return json({ok:false,error:'Ruta no encontrada.'},404);
@@ -113,7 +120,7 @@ export async function ejecutarContenidosRenovacionReal(req,env){
     }
     if(!await completos(db,doc))return json({ok:false,error:'Revisá los archivos faltantes de los contenidos del feed y/o historias.'},409);
     const r=await tabla.updateOne({_id:id,clienteUsuarioId:usuario.id,estado:'activada',configuracionEstado:'en_preparacion'},{$set:{configuracionEstado:'en_revision',enviadoEn:new Date(),actualizadoEn:new Date()}});
-    if (r.modifiedCount===1) { await enviarTelegramPedidoNuevaSemana((typeof id !== "undefined" ? id : (typeof pedidoId !== "undefined" ? pedidoId : "")), ""); }
+    if (r.modifiedCount===1) { try{await correoSemanaEnviada(env,doc);}catch(e){console.error('Correo semana enviada:',e?.name||'Error');} await enviarTelegramPedidoNuevaSemana((typeof id !== "undefined" ? id : (typeof pedidoId !== "undefined" ? pedidoId : "")), ""); }
   return r.modifiedCount===1?json({ok:true,estado:'en_revision'}):json({ok:false,error:'La configuración ya cambió de estado.'},409);
   });}catch(e){console.error('Contenido renovación real:',e?.name||'Error',e?.code||'');return json({ok:false,error:'Error temporal al guardar la semana. Consultá el pedido antes de reintentar.'},503);}
 }
