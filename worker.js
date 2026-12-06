@@ -1140,6 +1140,38 @@ if (url.pathname === "/api/servicios/publicaciones/renovacion-transferencia" ||
   if (exceso) return exceso;
   return ejecutarRenovacionTransferencia(request, env);
 }
+if (url.pathname === "/api/admin/servicios/clientes") {
+  if (!adminAutorizadoWorker(request, env)) return respuestaServicio({ ok: false, error: "No autorizado." }, 401);
+  if (request.method !== "GET") return respuestaServicio({ ok: false, error: "Metodo no permitido." }, 405);
+  if (!env.MONGODB_URI) return respuestaServicio({ ok: false, error: "Servicio no disponible." }, 503);
+  const { MongoClient } = await import("mongodb");
+  const clienteMongo = new MongoClient(env.MONGODB_URI);
+  try {
+    await clienteMongo.connect();
+    const db = clienteMongo.db("andres_imprimibles");
+    const usuarios = await db.collection("clientes_usuarios").find({}).sort({ creadoEn: -1 }).limit(200).toArray();
+    const clientes = [];
+    for (const u of usuarios) {
+      const pedidos = await db.collection("pedidos_servicios").find({ clienteUsuarioId: u._id }).sort({ creadoEn: -1 }).limit(5).toArray();
+      const renov = await db.collection("renovaciones_transferencia_reales").find({ $or: [{ clienteUsuarioId: u._id }, { email: u.email }] }).sort({ creadoEn: -1 }).limit(3).toArray();
+      const ultimo = renov[0] || null;
+      const ultimoPedido = pedidos[0] || null;
+      clientes.push({
+        nombre: u.perfil?.nombre || "",
+        emprendimiento: u.perfil?.emprendimiento || "",
+        email: u.email || "",
+        pais: u.perfil?.pais || "",
+        whatsapp: u.perfil?.whatsapp || "",
+        redes: ultimoPedido?.redes || ultimo?.redes || [],
+        estadoActivo: ultimo ? (ultimo.estado === "activada" || ultimo.estado === "aprobado") : Boolean(ultimoPedido),
+        ultimoPago: ultimo ? { importe: ultimo.importe, moneda: ultimo.moneda || "ARS", metodo: ultimo.metodoPago || "transferencia", estado: ultimo.estado, fecha: ultimo.creadoEn || null, numeroSemana: ultimo.numeroSemana || 2 } : null,
+        pedidos: pedidos.length,
+        creadoEn: u.creadoEn || null,
+      });
+    }
+    return respuestaServicio({ ok: true, clientes });
+  } finally { await clienteMongo.close().catch(() => {}); }
+}
 if (url.pathname === "/api/admin/servicios/publicaciones/renovaciones-transferencia") {
   return ejecutarAdminRenovacionesTransferencia(request, env, adminAutorizadoWorker(request, env));
 }
