@@ -26,7 +26,7 @@ export default function Terminos() {
     <>
       <Helmet>
         <title>Términos y Condiciones | Redes en Piloto</title>
-        <meta name="description" content="Términos claros y en español neutro. Prueba 7 días gratis, planes semanales desde $6.990 ARS, sin letra chica." />
+        <meta name="description" content="Términos claros y en español neutro. Prueba 7 días gratis, planes semanales desde $5.990/semana, sin letra chica." />
         <link rel="canonical" href="https://redesenpiloto.com.ar/terminos" />
       </Helmet>
       <LegalLayout
@@ -36,7 +36,7 @@ export default function Terminos() {
         secciones={secciones}
         resumen={[
           "7 días gratis con 8 publicaciones automáticas. Sin tarjeta al inicio.",
-          "Planes semanales: 1 red $6.990 ARS / 2 redes $10.990 ARS. Sin cobros automáticos ocultos.",
+          "Planes semanales: 1 red $5.990/semana / 2 redes $7.990/semana. Sin cobros automáticos ocultos.",
           "Tú mantienes la propiedad de tu contenido. No hay suscripción: cada semana la contratás vos cuando querés.",
         ]}
       >
@@ -52,7 +52,7 @@ export default function Terminos() {
 
         <Bloque id="planes" titulo="3. Planes y precios">
           <p>Los precios se muestran primero en ARS y luego en USD como referencia para LATAM.</p>
-          <p><strong>1 red social (Instagram o Facebook) por 1 semana: $6.990 ARS (USD 4). 2 redes (Instagram + Facebook) por 1 semana: $10.990 ARS (USD 6).</strong></p>
+          <p><strong>1 red social (Instagram o Facebook) por 1 semana: $5.990/semana ($5 USD). 2 redes (Instagram + Facebook) por 1 semana: $7.990/semana ($7 USD).</strong></p>
           <p>Es un pago por semana de servicio, no mensual. Puedes contratar semanas sueltas.</p>
         </Bloque>
 

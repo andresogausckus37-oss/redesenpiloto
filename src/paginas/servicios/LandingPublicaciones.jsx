@@ -680,7 +680,7 @@ export default function LandingPublicaciones() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-medium text-azul">$4<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
+                      <p className="text-2xl font-medium text-azul">$5<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
                       <p className="text-xs text-tinta-apagado line-through">$10.000 ARS</p>
                       <p className="mt-1 text-[11px] font-medium text-exito">por semana</p>
                     </div>
@@ -700,7 +700,7 @@ export default function LandingPublicaciones() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-medium text-azul">$6<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
+                      <p className="text-2xl font-medium text-azul">$7<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
                       <p className="text-xs text-tinta-apagado line-through">$15.000 ARS</p>
                       <p className="mt-1 text-[11px] font-medium text-exito">por semana</p>
                     </div>

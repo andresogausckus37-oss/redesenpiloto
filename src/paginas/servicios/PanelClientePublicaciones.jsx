@@ -1161,7 +1161,7 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
     }catch(e){setError(e.message||"No se pudo verificar el pago.");}
     finally{setOcupado(false);}
   };
-  const pedido=info?.pedido,precio=seleccion==="ambas"?"0.50":"0.50";
+  const pedido=info?.pedido,precio=seleccion==="ambas"?"7":"5";
   const finalizada=pedido&&(pedido.configuracionEstado==="programada"||pedido.estadoSemana==="finalizada");
   const pendiente=pedido&&!finalizada;
   const otrasRedes=pendiente&&JSON.stringify([...(pedido.redes||[])].sort())!==JSON.stringify((seleccion==="ambas"?["facebook","instagram"]:[seleccion]).sort());
@@ -1174,20 +1174,20 @@ function RenovacionPaypalReal({pedidoId,seleccion,alActualizar}) {
     {info!==null&&!pedido&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Estado: {pedidoTransfer?.estado === "en_revision" ? "Revisando comprobante de pago" : bloqueoTransfer ? "Pago realizado por transferencia bancaria" : "Esperando pago"}</p>
       <p className="mt-1">Cuentas: {(seleccion==="ambas"?["face"+"book","insta"+"gram"]:[seleccion]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: $0.50 USD</p>
+      <p className="mt-1">Importe: ${seleccion==="ambas"?"7":"5"} USD</p>
     </div>}
       {info?.bloqueada && !bloqueoTransfer && <p className="text-black">{info.bloqueada}</p>}
     {pedido&&!finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Semana {pedido.numeroSemana} · Estado: {pedido.estado}</p>
       <p className="mt-1">Cuentas: {(pedido.redes||[]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: ${pedido.redes?.length === 2 ? 0.50 : 0.50} USD</p>
+      <p className="mt-1">Importe: ${pedido.redes?.length === 2 ? 7 : 5} USD</p>
       
     </div>}
     {pedido&&finalizada&&<div className="rounded-sm bg-crema p-3 text-tinta-suave">
       <p>Semana {pedido.numeroSemana} completada.</p>
       <p className="mt-1">Estás solicitando la Semana {(pedido.numeroSemana||2)+1}.</p>
       <p className="mt-1">Cuentas: {(seleccion==="ambas"?["facebook","instagram"]:[seleccion]).map(redLabel).join(" · ")}</p>
-      <p className="mt-1">Importe: ${seleccion==="ambas"?"0.50":"0.50"} USD</p>
+      <p className="mt-1">Importe: ${seleccion==="ambas"?"7":"5"} USD</p>
     </div>}
     {otrasRedes&&<p className="text-amber-700">La semana pendiente tiene otras redes seleccionadas. Terminá ese pago antes de cambiar las redes.</p>}
     {info!==null&&bloqueoTransfer&&<p className={pedidoTransfer?.estado === "en_revision" ? "text-xs text-tinta-suave" : "text-xs text-black"}>{pedidoTransfer?.estado === "en_revision" ? "Pago pendiente de revisión" : "Pago aprobado · pendiente de activación"}</p>}
@@ -2392,7 +2392,7 @@ function infoPersonal(datos, pedido) {
                 <p className="text-xs text-tinta-apagado">Elegí en cuáles de tus redes vinculadas querés publicar</p>
                 {!autorizacionLista && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional.</p>}
                 <div className="grid gap-2 sm:grid-cols-3">
-                  {[{nombre:"Facebook",red:"facebook",publicaciones:"Hasta 4 publicaciones",precioARS:"$10.000",precioUSD:"$0.50 USD"},{nombre:"Instagram",red:"instagram",publicaciones:"Hasta 7 publicaciones",precioARS:"$10.000",precioUSD:"$0.50 USD"},{nombre:"Ambas",red:"ambas",publicaciones:"Hasta 11 publicaciones",precioARS:"$15.000",precioUSD:"$0.50 USD",descuento:"25% de ahorro"}].map(op=><button type="button" key={op.red}
+                  {[{nombre:"Facebook",red:"facebook",publicaciones:"Hasta 4 publicaciones",precioARS:"$5.990/semana",precioUSD:"$5 USD"},{nombre:"Instagram",red:"instagram",publicaciones:"Hasta 7 publicaciones",precioARS:"$5.990/semana",precioUSD:"$5 USD"},{nombre:"Ambas",red:"ambas",publicaciones:"Hasta 11 publicaciones",precioARS:"$7.990/semana",precioUSD:"$7 USD",descuento:"25% de ahorro"}].map(op=><button type="button" key={op.red}
                     disabled={!autorizacionLista || (op.red==="ambas" ? !(redes.includes("instagram")&&redes.includes("facebook")) : !redes.includes(op.red))}
                     title={op.red==="ambas" ? "Necesitás tener ambas redes vinculadas" : "Red no incluida en el pedido inicial"}
                     onClick={()=>setPlanSemanal(v=>({...v,[p.pedidoId]:op.red}))}
