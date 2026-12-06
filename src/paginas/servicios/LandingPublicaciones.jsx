@@ -665,7 +665,7 @@ export default function LandingPublicaciones() {
 
             <div className="p-6 sm:p-8">
               <h4 className="text-sm font-medium text-tinta">Planes semanales después de la prueba</h4>
-              <p className="mt-1 text-xs text-tinta-apagado">Precios transparentes en dólares. Facturación semanal, cancela cuando quieras.</p>
+              <p className="mt-1 text-xs text-tinta-apagado">Precios transparentes en pesos argentinos. Facturación semanal, cancelá cuando quieras.</p>
               
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {/* Plan 1 red */}
@@ -676,13 +676,11 @@ export default function LandingPublicaciones() {
                       <p className="mt-1 text-xs text-tinta-suave">Ideal para empezar enfocado</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         <span className="rounded-sm bg-white border border-borde px-2 py-0.5 text-[11px]">Instagram <em className="not-italic text-tinta-apagado">o</em> Facebook</span>
-                        <span className="rounded-sm bg-white border border-borde px-2 py-0.5 text-[11px]">4 contenidos/sem</span>
+                        <span className="rounded-sm bg-white border border-borde px-2 py-0.5 text-[11px]">【entity-Facebook¦canonical_name=Facebook】: hasta 4 posts / 【entity-Instagram¦canonical_name=Instagram】: hasta 4 posts + 3 stories</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-medium text-azul">$5<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
-                      <p className="text-xs text-tinta-apagado line-through">$10.000 ARS</p>
-                      <p className="mt-1 text-[11px] font-medium text-exito">por semana</p>
+                      <p className="text-2xl font-medium text-azul">$5.990<span className="text-sm font-normal text-tinta-suave">/semana</span></p><p className="text-xs text-tinta-suave my-1">o</p><p className="text-2xl font-medium text-azul">$5<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
                     </div>
                   </div>
                 </div>
@@ -696,13 +694,11 @@ export default function LandingPublicaciones() {
                       <p className="mt-1 text-xs text-tinta-suave">Máximo alcance, mismo esfuerzo</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         <span className="rounded-sm bg-azul-super-claro border border-azul-claro px-2 py-0.5 text-[11px] text-azul">Instagram + Facebook</span>
-                        <span className="rounded-sm bg-azul-super-claro border border-azul-claro px-2 py-0.5 text-[11px] text-azul">8 publicaciones/sem</span>
+                        <span className="rounded-sm bg-azul-super-claro border border-azul-claro px-2 py-0.5 text-[11px] text-azul">Hasta 8 posts y 3 stories semanales</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-medium text-azul">$7<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
-                      <p className="text-xs text-tinta-apagado line-through">$15.000 ARS</p>
-                      <p className="mt-1 text-[11px] font-medium text-exito">por semana</p>
+                      <p className="text-2xl font-medium text-azul">$7.990<span className="text-sm font-normal text-tinta-suave">/semana</span></p><p className="text-xs text-tinta-suave my-1">o</p><p className="text-2xl font-medium text-azul">$7<span className="text-sm font-normal text-tinta-suave"> USD</span></p>
                     </div>
                   </div>
                 </div>
