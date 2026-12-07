@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 Allow: /publicacion-automatica
-Allow: /publicacion-automatica/mi-panel
+Disallow: /publicacion-automatica/mi-panel
 Disallow: /admin/
 Disallow: /api/
 
