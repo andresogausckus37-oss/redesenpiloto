@@ -57,7 +57,6 @@ export default function AdminPanel() {
           </div>
         ))}
       </section>
-      <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginTop: 16 }}>
         <h2>Resetear prueba</h2>
         <p>Borra solo todo lo del correo de prueba: <strong>{CORREO_PRUEBA}</strong>. Nunca borra otro cliente.</p>
         <button type="button" onClick={resetear} disabled={cargando}>
