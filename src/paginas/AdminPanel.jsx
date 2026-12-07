@@ -15,6 +15,17 @@ export default function AdminPanel() {
       .finally(() => setCargandoClientes(false));
   }, []);
   const clientesFiltrados = clientes.filter((c) => (c.email || "").toLowerCase().includes(busqueda.trim().toLowerCase()));
+  const [clientes, setClientes] = useState([]);
+  const [busqueda, setBusqueda] = useState("");
+  const [cargandoClientes, setCargandoClientes] = useState(true);
+  useEffect(() => {
+    fetch("/api/admin/servicios/clientes", { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((d) => { if (d.ok) setClientes(d.clientes || []); })
+      .catch(() => {})
+      .finally(() => setCargandoClientes(false));
+  }, []);
+  const clientesFiltrados = clientes.filter((c) => (c.email || "").toLowerCase().includes(busqueda.trim().toLowerCase()));
   const resetear = async () => {
     setCargando(true); setError(""); setResultado(null);
     try {
@@ -57,6 +68,20 @@ export default function AdminPanel() {
           </div>
         ))}
       </section>
+        <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginTop: 16 }}>
+        <h2>Clientes</h2>
+        <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por email..." style={{ width: "100%", padding: 8, marginTop: 8 }} />
+        {cargandoClientes ? <p>Cargando clientes...</p> : clientesFiltrados.length === 0 ? <p>Todavia no hay clientes registrados.</p> : clientesFiltrados.map((c) => (
+          <div key={c.email} style={{ borderTop: "1px solid #eee", padding: "12px 0" }}>
+            <strong>{c.emprendimiento || c.nombre || c.email}</strong>
+            <div>{c.nombre} - {c.email} - {c.pais || "Pais sin cargar"}</div>
+            <div>Redes: {(c.redes || []).join(", ") || "Sin pedido"} - Pedidos: {c.pedidos} - {c.estadoActivo ? "Activo" : "Sin semana activa"}</div>
+            {c.ultimoPago && <div>Ultimo pago: ${c.ultimoPago.importe} {c.ultimoPago.moneda} - {c.ultimoPago.metodo} - {c.ultimoPago.estado} - Semana {c.ultimoPago.numeroSemana}</div>}
+            <a href="/api/admin/servicios/publicaciones/renovaciones-transferencia">Ver comprobantes / aprobar - rechazar</a>
+          </div>
+        ))}
+      </section>
+      <section style={{ border: "1px solid #ddd", borderRadius: 8, padding: 16, marginTop: 16 }}>
         <h2>Resetear prueba</h2>
         <p>Borra solo todo lo del correo de prueba: <strong>{CORREO_PRUEBA}</strong>. Nunca borra otro cliente.</p>
         <button type="button" onClick={resetear} disabled={cargando}>
