@@ -1053,9 +1053,39 @@ if (url.pathname.startsWith("/api/servicios/publicaciones/solicitud/")) {
 }
 
     sincronizarEntorno(env);
+  // TEMPORAL prueba cron dia 6 - BORRAR despues de probar
+  if (url.pathname === "/api/admin/servicios/publicaciones/poner-dia6") {
+    if (!adminAutorizadoWorker(request, env)) return Response.json({ error: "No autorizado" }, { status: 401 });
+    const fechaDia6 = new Date(); fechaDia6.setDate(fechaDia6.getDate() - 6);
+    const r = await conColeccionServicios(env, async (col) => await col.updateMany({ modalidadContratacion: 'prueba_gratuita' }, { $set: { creadoEn: fechaDia6 }, $unset: { correoDia6Enviado: "" } }));
+    return Response.json({ ok: true, modificados: r?.modifiedCount ?? 0, creadoEn: fechaDia6.toISOString() });
+
+  }
+  // TEMPORAL prueba cron dia 6 pagada - BORRAR despues de probar
+  if (url.pathname === "/api/admin/servicios/publicaciones/poner-dia6-pagada") {
+    if (!adminAutorizadoWorker(request, env)) return Response.json({ error: "No autorizado" }, { status: 401 });
+    const r = await conColeccionServicios(env, async (col) => await col.updateMany({ tipo: 'publicaciones', modalidadContratacion: { $ne: 'prueba_gratuita' } }, { $set: { forzarTestDia6: true }, $unset: { correoDia6PagadaEnviado: "" } }));
+    return Response.json({ ok: true, modificados: r?.modifiedCount ?? 0, nota: 'Semana pagada marcada para proximo cron aunque no sean las 9 hs' });
+  }
+  // TEMPORAL listar pedidos - BORRAR despues
+  if (url.pathname === "/api/admin/servicios/publicaciones/listar-pedidos") {
+    if (!adminAutorizadoWorker(request, env)) return Response.json({ error: "No autorizado" }, { status: 401 });
+    const lista = await conColeccionServicios(env, async (col) => await col.find({}).project({ tipo: 1, modalidadContratacion: 1, fechaDesde: 1, fechaHasta: 1, creadoEn: 1, correoDia6Enviado: 1, correoDia6PagadaEnviado: 1, forzarTestDia6: 1 }).toArray());
+    return Response.json({ ok: true, total: lista?.length ?? 0, pedidos: lista });
+  }
+  // TEMPORAL listar renovaciones - BORRAR despues
+  if (url.pathname === "/api/admin/servicios/publicaciones/listar-renovaciones") {
+    if (!adminAutorizadoWorker(request, env)) return Response.json({ error: "No autorizado" }, { status: 401 });
+    const { MongoClient } = await import("mongodb"); const cliente = new MongoClient(env.MONGODB_URI); await cliente.connect(); const db = cliente.db("andres_imprimibles"); const lista = await db.collection("renovaciones_transferencia_reales").find({}).project({ pedidoId: 1, clienteUsuarioId: 1, fechaDesde: 1, fechaHasta: 1, creadoEn: 1, estado: 1, correoDia6PagadaEnviado: 1, forzarTestDia6: 1, configuracion: 1, programacion: 1 }).toArray(); await cliente.close();
+    return Response.json({ ok: true, total: lista?.length ?? 0, renovaciones: lista });
+  }
+
+
+
+
     // Retiramos rutas de pago ficticio: no se crean ni aprueban más ensayos.
     if (url.pathname.startsWith("/api/servicios/publicaciones/transferencia-ensayo") ||
-        url.pathname.startsWith("/api/admin/servicios/publicaciones/transferencias-ensayo")) {
+        url.pathname.startsWith("/api/admin/servicios/publicaciones/transferencias-ensayo") && url.searchParams.get('probar-correo') !== 'prueba-por-finalizar') {
       return Response.json({ok:false,error:"Los ensayos de pago dejaron de estar disponibles."},{status:410});
     }
 

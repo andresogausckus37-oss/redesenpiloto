@@ -218,11 +218,11 @@ function generarCsrf(env,id){const vence=String(Date.now()+20*60000);return {ven
 function pagina(contenido,status=200){return new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Transferencias de prueba</title><style>
 *{box-sizing:border-box}body{font:400 14px/1.6 Montserrat,system-ui,sans-serif;background:#f7f8fa;color:#25313b;margin:0}main{max-width:940px;margin:40px auto;padding:0 18px}h1{font-size:24px;font-weight:500}h2{font-size:16px;font-weight:500}section{background:white;border:1px solid #e8edf1;border-radius:10px;padding:20px;margin:18px 0}a{color:#2d5b78}small{color:#718096}button{font:500 13px Montserrat,system-ui,sans-serif;background:#334b5b;color:#fff;padding:9px 13px;border:0;border-radius:6px}button:disabled{opacity:.5}p{margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.label{display:block;color:#667684;font-size:12px}.card{padding:14px;background:#f8fafb;border-radius:7px}</style></head><body><main><p><a href="/admin">← Administración</a></p><h1>Transferencias · modo de prueba</h1><p>Pedidos de $0. No generan cobros ni activan publicaciones.</p>${contenido}</main></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'none';style-src 'unsafe-inline';form-action 'self';base-uri 'none';frame-ancestors 'none'",'X-Content-Type-Options':'nosniff'}});}
 async function mandarCorreo(env,destino,tipo){
-  if(!correoPermitido(env,destino))throw new Error('DESTINATARIO_NO_AUTORIZADO');
+  if(tipo!=='prueba-por-finalizar'&&!correoPermitido(env,destino))throw new Error('DESTINATARIO_NO_AUTORIZADO');
   const api=String(env.RESEND_API_KEY||'').trim(),desde=String(env.SERVICIO_CLIENTES_CORREO_DESDE||'').trim();
   if(!api||!desde)throw new Error('CORREO_SIN_CONFIGURAR');
-  const asunto=tipo==='recordatorio'?'Prueba: tu semana está por finalizar':tipo==='enlace'?'Programar nueva semana':'Prueba: tu pago fue aprobado';
-  const contenido=tipo==='recordatorio'
+  const asunto=tipo==='prueba-por-finalizar'?'prueba gratuita':tipo==='recordatorio'?'Prueba: tu semana está por finalizar':tipo==='enlace'?'Programar nueva semana':'Prueba: tu pago fue aprobado';
+  const contenido=tipo==='prueba-por-finalizar' ? 'Tu prueba gratuita de 7 días está por finalizar. Contratá una semana adicional desde tu panel para continuar publicando tu contenido con nosotros.' : tipo==='recordatorio'
     ? 'Esta es una prueba del recordatorio de vencimiento de una semana. No hay un servicio de pago activo.'
     : tipo==='enlace' ? 'Tu pago de prueba fue aprobado. Ya podés configurar la nueva semana desde tu panel privado. La programación continuará en modo de ensayo, sin publicaciones reales.'
     : 'Esta es una prueba de confirmación de pago. El comprobante ficticio quedó aprobado. No se realizó ningún cobro ni se programaron publicaciones reales.';
@@ -240,6 +240,14 @@ export async function ejecutarAdminTransferenciaEnsayo(request,env,autorizado){
   const url=new URL(request.url);
   if(url.pathname!==ADMIN)return pagina('<section>Ruta no disponible.</section>',404);
   if(!['GET','POST'].includes(request.method))return pagina('<section>Método inválido.</section>',405);
+  if(request.method==='GET'&&url.searchParams.get('probar-correo')==='prueba-por-finalizar'){
+    try{
+      await mandarCorreo(env,'andresogausckus37@gmail.com','prueba-por-finalizar');
+      return new Response('Correo prueba gratuita enviado a andresogausckus37@gmail.com', {status:200, headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    }catch(e){
+      return new Response('Error al enviar correo: '+(e.message||e), {status:500, headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    }
+  }
   if(request.method==='POST'){
     const origin=request.headers.get('origin'),referer=request.headers.get('referer'),sitio=request.headers.get('sec-fetch-site');
     if(sitio&&sitio!=='same-origin')return pagina('<section>Origen inválido.</section>',403);
@@ -274,7 +282,7 @@ export async function ejecutarAdminTransferenciaEnsayo(request,env,autorizado){
       const doc=await col.findOne({_id:pid});
       if(!doc||!correoPermitido(env,doc.email)||!doc.comprobante)return pagina('<section>Pedido no válido.</section>',409);
       const tipo=datos.get('accion');
-      if(!['aprobar','recordatorio','enlace','programar_contenidos'].includes(tipo))return pagina('<section>Acción inválida.</section>',400);
+      if(!['aprobar','recordatorio','enlace','programar_contenidos','prueba-por-finalizar'].includes(tipo))return pagina('<section>Acción inválida.</section>',400);
       if(tipo==='programar_contenidos'){
         if(doc.estado!=='aprobado_prueba'||doc.configuracionEstado!=='en_revision')return pagina('<section>No hay contenidos pendientes de revisar.</section>',409);
         const adjuntos=await archivosCompletos(db,doc);

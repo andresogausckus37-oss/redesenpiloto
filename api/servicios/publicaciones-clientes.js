@@ -421,6 +421,55 @@ export async function ejecutarCronClientes(env){
         }catch(error){console.warn('Recuperación permalink IG:',error?.name||'Error');}
       }
     }
+    // --- Correo dia 6 prueba gratuita (cron cada 5 min, sin depender de que entre al panel) ---
+    try {
+      const ahoraDia6 = new Date();
+      const inicioDia6 = new Date(ahoraDia6); inicioDia6.setDate(inicioDia6.getDate() - 6); inicioDia6.setHours(0,0,0,0);
+      const finDia6 = new Date(inicioDia6); finDia6.setDate(finDia6.getDate() + 1);
+      const ahoraArgPrueba = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }));
+      const esHora9Prueba = ahoraArgPrueba.getHours() === 9;
+      const pendientesDia6 = await db.collection('pedidos_servicios').find({ tipo: 'publicaciones', modalidadContratacion: 'prueba_gratuita', correoDia6Enviado: { $ne: true }, $or: [ { creadoEn: { $gte: inicioDia6, $lt: finDia6 } }, { forzarTestDia6: true } ] }).toArray().catch(() => []);
+      for (const ped of pendientesDia6) {
+        try {
+          const cuenta = await db.collection('clientes_usuarios').findOne({ _id: ped.clienteUsuarioId }, { projection: { email: 1 } }).catch(() => null);
+          if (!ped.forzarTestDia6 && !esHora9Prueba) continue;
+          const destino = cuenta?.email || ped.email;
+          if (!destino) continue;
+          const desde = env.SERVICIO_CLIENTES_CORREO_DESDE || 'Redes en Piloto <acceso@redesenpiloto.com.ar>';
+          const urlPanel = 'https://redesenpiloto.com.ar/publicacion-automatica/mi-panel#programar-semana-2';
+          const htmlDia6 = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Tu prueba gratuita está por finalizar</h2><p>Tu prueba gratuita de 7 días está por finalizar. Contratá una semana adicional desde tu panel para continuar publicando tu contenido con nosotros.</p><p style="text-align:center"><a href="' + urlPanel + '" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none;font-weight:600">Programar nueva semana</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>';
+          const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: desde, to: destino, subject: 'prueba gratuita', html: htmlDia6 }) });
+          if (!r.ok) continue;
+          await db.collection('pedidos_servicios').updateOne({ _id: ped._id }, { $set: { correoDia6Enviado: true, correoDia6EnviadoEn: new Date() }, $unset: { forzarTestDia6: "" } });
+        } catch (e) { console.log('correo dia6 pedido error', e?.message); }
+      }
+    } catch (e) { console.log('correo dia6 error', e?.message); }
+    // --- Correo dia 6 semana pagada (mismo horario 9 hs Argentina) ---
+    try {
+      const ahoraArg = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }));
+      const esHora9 = ahoraArg.getHours() === 9;
+      const inicioDia6P = new Date(ahoraArg); inicioDia6P.setDate(inicioDia6P.getDate() - 6); inicioDia6P.setHours(0,0,0,0);
+      const finDia6P = new Date(inicioDia6P); finDia6P.setDate(finDia6P.getDate() + 1);
+      // Para prueba: si el pedido tiene forzarTestDia6, lo manda aunque no sean las 9 hs
+      const pagadas = await db.collection('pedidos_servicios').find({ tipo: 'publicaciones', modalidadContratacion: { $ne: 'prueba_gratuita' }, correoDia6PagadaEnviado: { $ne: true }, $or: [ { fechaDesde: { $gte: inicioDia6P, $lt: finDia6P } }, { forzarTestDia6: true } ] }).toArray().catch(() => []);
+      for (const ped of pagadas) {
+        try {
+          if (!ped.forzarTestDia6 && !esHora9) continue;
+          // Si ya tiene otra semana programada despues, no molestar
+          const siguiente = await db.collection('pedidos_servicios').findOne({ clienteUsuarioId: ped.clienteUsuarioId, tipo: 'publicaciones', fechaDesde: { $gt: ped.fechaHasta || ped.fechaDesde } }).catch(() => null);
+          if (siguiente && !ped.forzarTestDia6) continue;
+          const cuenta = await db.collection('clientes_usuarios').findOne({ _id: ped.clienteUsuarioId }, { projection: { email: 1 } }).catch(() => null);
+          const destino = cuenta?.email || ped.email;
+          if (!destino) continue;
+          const desde = env.SERVICIO_CLIENTES_CORREO_DESDE || 'Redes en Piloto <acceso@redesenpiloto.com.ar>';
+          const urlPanel = 'https://redesenpiloto.com.ar/publicacion-automatica/mi-panel#programar-semana-2';
+          const htmlPagada = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Tu semana está por finalizar</h2><p>Tu semana está por finalizar. Programá tu próxima semana para no interrumpir tus publicaciones.</p><p style="text-align:center"><a href="' + urlPanel + '" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none;font-weight:600">Programar nueva semana</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>';
+          const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: desde, to: destino, subject: 'semana por finalizar', html: htmlPagada }) });
+          if (!r.ok) continue;
+          await db.collection('pedidos_servicios').updateOne({ _id: ped._id }, { $set: { correoDia6PagadaEnviado: true, correoDia6PagadaEnviadoEn: new Date() }, $unset: { forzarTestDia6: "" } });
+        } catch (e) { console.log('correo dia6 pagada pedido error', e?.message); }
+      }
+    } catch (e) { console.log('correo dia6 pagada error', e?.message); }
     return {ok:true,procesados,pruebasFinalizadas:vencidas.filter(p=>!String(p._id).startsWith('renovacion-real:')).length};
   });
 }
