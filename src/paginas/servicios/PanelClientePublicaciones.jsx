@@ -2330,16 +2330,22 @@ function infoPersonal(datos, pedido) {
                         </div>;
                       })}
                       {red === "instagram" && Array.isArray(semana.historias) && semana.historias.length > 0 && (<>
-                      <div className="mt-2 flex items-center gap-2 border-t border-borde pt-3 pb-1"><Camera size={14} className="shrink-0 text-azul"/><h4 className="text-xs font-medium">Historias</h4></div>
-                      {semana.historias.map((h,i) => {
-                        const estadoRed = h.estadoPorRed?.[red] || "programado";
-                        return <div key={`${red}-${h.id||i}`} className="flex flex-wrap items-center justify-between gap-3 border-t border-borde py-3 text-xs">
-                          <div><p className="font-medium">Historia {i+1} · {h.tipo === "reel" ? "Video" : "Imagen"}</p>
-                            <p className="text-[11px] text-tinta-apagado">{fechaContenido(h,semana.zonaHoraria)}{h.llevaEnlace ? " · con notificación" : ""}</p></div>
-                          <div className="flex flex-wrap items-center gap-2"><Etiqueta valor={estadoRed}/></div>
-                        </div>;
-                      })}
-                    </>)}
+{( (semana.historias || []).filter(h => h.soloAviso && h.fechaHoraDefinitiva && new Date(h.fechaHoraDefinitiva) <= new Date() && !JSON.stringify(h.estadoPorRed || '').includes('publicada') && h.estado !== 'publicada' && !h.publicadaManualEn).length > 0 ) && (
+  <div style={{ border: '1px solid #f59e0b', background: '#fffbeb', borderRadius: 8, padding: 12, marginBottom: 12 }}>
+    <h3 style={{ margin: '0 0 8px 0' }}>Historias por publicar</h3>
+    <p style={{ margin: '0 0 12px 0' }}>Publicalas a mano desde tu app. Descarga el archivo, subilo a tu historia y agrega el enlace / sticker que indicaste.</p>
+    {(semana.historias || []).filter(h => h.soloAviso && h.fechaHoraDefinitiva && new Date(h.fechaHoraDefinitiva) <= new Date() && !JSON.stringify(h.estadoPorRed || '').includes('publicada')).map(h => (
+      <div key={h.id} style={{ borderTop: '1px solid #fde68a', paddingTop: 10, marginTop: 10 }}>
+        <div><strong>{h.etiqueta || ('Historia ' + (h.numero || ''))}</strong>{h.textoEnlace ? (' - ' + h.textoEnlace) : ''}</div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+          {(h.archivoUrl || (h.archivos && h.archivos[0])) ? (<a href={h.archivoUrl || h.archivos[0]} target="_blank" rel="noreferrer" style={{ padding: '8px 12px', background: '#2563eb', color: 'white', borderRadius: 6, textDecoration: 'none' }}>Descargar</a>) : null}
+          <button onClick={async () => { try { const r = await fetch('/api/servicios/publicaciones/marcar-historia-publicada', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedidoId: (typeof p !== 'undefined' && p?.pedidoId) || semana.pedidoId || semana._id || semana.id, contenidoId: h.contenidoId || h.id || ('historia-' + (h.numero || '')), semanaId: semana.id || semana._id, numeroSemana: semana.numeroSemana }) }); const j = await r.json().catch(() => ({})); if (j.ok) window.location.reload(); else alert((j.error||'No se pudo marcar') + ' | ' + JSON.stringify(j.debug||{})); } catch (e) { alert('No se pudo marcar'); } }} style={{ padding: '8px 12px', background: '#16a34a', color: 'white', border: 0, borderRadius: 6, cursor: 'pointer' }}>Marcar como publicada</button>
+      </div>
+      </div>
+    ))}
+  </div>
+)}
+</>)}
                     </div>)}
                   </div>
                 </details>
@@ -2377,10 +2383,10 @@ function infoPersonal(datos, pedido) {
                 }
                 {renovacionReal.configuracionEstado === "en_revision" && Array.isArray(renovacionReal.resumenContenidos) &&
                   <details className="rounded-sm border border-borde p-3">
-                    <summary className="cursor-pointer text-xs font-medium">Ver contenidos de la semana <ChevronDown size={13} className="inline"/></summary>
+<summary className="cursor-pointer text-xs font-medium">Ver contenidos de la semana <ChevronDown size={13} className="inline"/></summary>
                     <div className="mt-3 space-y-2 border-t border-borde pt-3">
                       {(renovacionReal.redes || []).length > 0 && (<p className="flex flex-wrap items-center gap-4 text-xs font-medium">{["facebook", "instagram"].filter(red => (renovacionReal.redes || []).includes(red)).map(red => (<span key={red} className="inline-flex items-center gap-1.5"><LogoRed red={red} size={16} />{redLabel(red)}</span>))}</p>)}{renovacionReal.resumenContenidos.map(c=><p key={c.numero} className="text-xs">Contenido {c.numero} · {nombreTipo(c.tipo)} · {fechaDeDiaEnSemana(c.dia, semanasPagadas[semanasPagadas.length - 1]?.fin || p.prueba?.fin || p.fin || null, detalle?.zonaHoraria)}, {horaLocalEn12Horas(c.hora)}</p>)}
-                      {Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.length > 0 && (<><p className="flex items-center gap-1.5 pt-2 text-xs font-medium"><Camera size={14} className="text-azul" /> Historias</p>{renovacionReal.resumenHistorias.map(h=><p key={`historia-${h.numero}`} className="text-xs">Historia {h.numero} · {h.tipo === "reel" ? "Video" : "Imagen"} · {fechaDeDiaEnSemana(h.dia, semanasPagadas[semanasPagadas.length - 1]?.fin || p.prueba?.fin || p.fin || null, detalle?.zonaHoraria)}, {horaLocalEn12Horas(h.hora)}</p>)}</>)}
+                      {(Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.length > 0) || (Array.isArray(semana.historias) && semana.historias.length > 0) && (<><p className="flex items-center gap-1.5 pt-2 text-xs font-medium"><Camera size={14} className="text-azul" /> Historias</p>{(renovacionReal.resumenHistorias?.length ? renovacionReal.resumenHistorias : semana.historias).map(h=><p key={`historia-${h.numero}`} className="text-xs">Historia {h.numero} · {h.tipo === "reel" ? "Video" : "Imagen"} · {((semana.historias||[]).find(x => x.numero === h.numero)?.estado === 'publicada' || (semana.historias||[]).find(x => x.numero === h.numero)?.publicadaManualEn) ? 'Publicada' : 'Programado'} · {((semana.historias||[]).find(x => x.numero === h.numero)?.estado === 'publicada' || (semana.historias||[]).find(x => x.numero === h.numero)?.publicadaManualEn) ? 'Publicada' : 'Programado'} · {fechaDeDiaEnSemana(h.dia, semanasPagadas[semanasPagadas.length - 1]?.fin || p.prueba?.fin || p.fin || null, detalle?.zonaHoraria)}, {horaLocalEn12Horas(h.hora)}</p>)}</>)}
                     </div>
                   </details>}
               </section>

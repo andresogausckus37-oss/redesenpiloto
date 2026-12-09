@@ -448,15 +448,15 @@ export async function ejecutarCronClientes(env){
     try {
       const ahoraArg = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }));
       const esHora9 = ahoraArg.getHours() === 9;
-      const inicioDia6P = new Date(ahoraArg); inicioDia6P.setDate(inicioDia6P.getDate() - 6); inicioDia6P.setHours(0,0,0,0);
-      const finDia6P = new Date(inicioDia6P); finDia6P.setDate(finDia6P.getDate() + 1);
+      const inicioFinManana = new Date(); inicioFinManana.setDate(inicioFinManana.getDate() + 1); inicioFinManana.setUTCHours(3,0,0,0);
+      const finFinManana = new Date(inicioFinManana); finFinManana.setDate(finFinManana.getDate() + 1);
       // Para prueba: si el pedido tiene forzarTestDia6, lo manda aunque no sean las 9 hs
-      const pagadas = await db.collection('pedidos_servicios').find({ tipo: 'publicaciones', modalidadContratacion: { $ne: 'prueba_gratuita' }, correoDia6PagadaEnviado: { $ne: true }, $or: [ { fechaDesde: { $gte: inicioDia6P, $lt: finDia6P } }, { forzarTestDia6: true } ] }).toArray().catch(() => []);
+      const pagadas = await db.collection('calendarios_clientes_activos').find({ tipoSemana: 'pagada', estado: 'activa', correoDia6PagadaEnviado: { $ne: true }, $or: [ { fin: { $gte: inicioFinManana, $lt: finFinManana } }, { forzarTestDia6: true } ] }).toArray().catch(() => []);
       for (const ped of pagadas) {
         try {
           if (!ped.forzarTestDia6 && !esHora9) continue;
           // Si ya tiene otra semana programada despues, no molestar
-          const siguiente = await db.collection('pedidos_servicios').findOne({ clienteUsuarioId: ped.clienteUsuarioId, tipo: 'publicaciones', fechaDesde: { $gt: ped.fechaHasta || ped.fechaDesde } }).catch(() => null);
+          const siguiente = await db.collection('calendarios_clientes_activos').findOne({ pedidoId: ped.pedidoId, inicio: { $gte: ped.fin }, _id: { $ne: ped._id } }).catch(() => null);
           if (siguiente && !ped.forzarTestDia6) continue;
           const cuenta = await db.collection('clientes_usuarios').findOne({ _id: ped.clienteUsuarioId }, { projection: { email: 1 } }).catch(() => null);
           const destino = cuenta?.email || ped.email;
@@ -466,10 +466,49 @@ export async function ejecutarCronClientes(env){
           const htmlPagada = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Tu semana está por finalizar</h2><p>Tu semana está por finalizar. Programá tu próxima semana para no interrumpir tus publicaciones.</p><p style="text-align:center"><a href="' + urlPanel + '" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none;font-weight:600">Programar nueva semana</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>';
           const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: desde, to: destino, subject: 'semana por finalizar', html: htmlPagada }) });
           if (!r.ok) continue;
-          await db.collection('pedidos_servicios').updateOne({ _id: ped._id }, { $set: { correoDia6PagadaEnviado: true, correoDia6PagadaEnviadoEn: new Date() }, $unset: { forzarTestDia6: "" } });
+          await db.collection('calendarios_clientes_activos').updateOne({ _id: ped._id }, { $set: { correoDia6PagadaEnviado: true, correoDia6PagadaEnviadoEn: new Date() }, $unset: { forzarTestDia6: "" } });
         } catch (e) { console.log('correo dia6 pagada pedido error', e?.message); }
       }
     } catch (e) { console.log('correo dia6 pagada error', e?.message); }
-    return {ok:true,procesados,pruebasFinalizadas:vencidas.filter(p=>!String(p._id).startsWith('renovacion-real:')).length};
+    // --- Aviso historia manual (soloAviso) a la hora programada ---
+  try {
+    const ahoraMs = Date.now();
+    const ventanaDesde = new Date(ahoraMs - 5 * 60 * 1000);
+    const ventanaHasta = new Date(ahoraMs + 60 * 1000);
+    const colasManuales = await db.collection(COLA).find({ estado: 'activa', eventos: { $elemMatch: { soloAviso: true, estado: 'programada' } } }).toArray().catch(() => []);
+    for (const cola of colasManuales) {
+      for (const [indice, ev] of (cola.eventos || []).entries()) {
+        if (!ev.soloAviso) continue;
+        if (ev.estado !== 'programada') continue;
+        if (ev.avisoManualEnviado) continue;
+        if (ev.red && ev.red !== 'insta' + 'gram') continue;
+        const fh = new Date(ev.fechaHoraUTC);
+        if (!(fh >= ventanaDesde && fh <= ventanaHasta)) continue;
+        try {
+          const cuenta = await db.collection('clientes_usuarios').findOne({ _id: cola.clienteUsuarioId }, { projection: { email: 1 } }).catch(() => null);
+          const ped = await db.collection('pedidos_servicios').findOne({ $or: [{ _id: cola.pedidoId }, { pedidoId: cola.pedidoId }] }).catch(() => null);
+          const destino = cuenta?.email || ped?.email;
+          console.log('manual encontrado', ev.id, 'destino', destino ? 'si' : 'no', 'cuenta', !!cuenta, 'ped', !!ped);
+          if (!destino) continue;
+          const desde = env.SERVICIO_CLIENTES_CORREO_DESDE || 'Redes en Piloto <acceso@redesenpiloto.com.ar>';
+          const urlPanel = 'https://redesenpiloto.com.ar/publicacion-automatica/mi-panel';
+          const historiasPed = ped?.historias || ped?.programacion?.historias || ped?.contenidos?.historias || [];
+          const hPed = historiasPed.find(h => h.contenidoId === ev.contenidoId || h.id === ev.contenidoId) || {};
+          const textoHistoria = ev.texto || ev.descripcion || hPed.texto || hPed.descripcion || '';
+          const textoEnlace = ev.textoEnlace || hPed.textoEnlace || '';
+          const fArg = new Date(fh.getTime() - 3 * 60 * 60 * 1000);
+          const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+          const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+          const fechaTxt = dias[fArg.getUTCDay()] + ', ' + fArg.getUTCDate() + ' ' + meses[fArg.getUTCMonth()] + ', ' + String(fArg.getUTCHours()).padStart(2,'0') + ':00 hs';
+          const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+          const htmlManual = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Tu historia está lista para publicar</h2><p>' + 'Insta' + 'gram' + ' — ' + esc(fechaTxt) + ' — ' + esc(ev.etiqueta || 'Historia') + '</p><p>1. Descargá el archivo desde el panel<br>2. Abrí ' + 'Insta' + 'gram' + ' &gt; Tu historia<br>3. Subí el archivo<br>4. Agregá a mano: ' + esc(textoEnlace || 'el enlace / sticker que indicaste') + '<br>5. Publicá</p>' + (textoHistoria ? '<p>Texto para copiar:<br><span style="background:#f5f5f5;padding:10px;display:block;border-radius:6px;">' + esc(textoHistoria) + '</span></p>' : '') + '<p style="text-align:center"><a href="' + urlPanel + '" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none;font-weight:600">Ver historia en el panel</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>';
+          const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: desde, to: destino, subject: 'historia por publicar', html: htmlManual }) });
+          if (!r.ok) continue;
+          await db.collection(COLA).updateOne({ _id: cola._id, ['eventos.' + indice + '.id']: ev.id }, { $set: { ['eventos.' + indice + '.avisoManualEnviado']: true, ['eventos.' + indice + '.avisoManualEnviadoEn']: new Date() } });
+        } catch (e) { console.log('aviso historia manual evento error', e?.message); }
+      }
+    }
+  } catch (e) { console.log('aviso historia manual error', e?.message); }
+  return {ok:true,procesados,pruebasFinalizadas:vencidas.filter(p=>!String(p._id).startsWith('renovacion-real:')).length};
   });
 }

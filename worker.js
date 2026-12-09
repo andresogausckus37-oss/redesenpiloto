@@ -1053,33 +1053,6 @@ if (url.pathname.startsWith("/api/servicios/publicaciones/solicitud/")) {
 }
 
     sincronizarEntorno(env);
-  // TEMPORAL prueba cron dia 6 - BORRAR despues de probar
-  if (url.pathname === "/api/admin/servicios/publicaciones/poner-dia6") {
-    if (!adminAutorizadoWorker(request, env)) return Response.json({ error: "No autorizado" }, { status: 401 });
-    const fechaDia6 = new Date(); fechaDia6.setDate(fechaDia6.getDate() - 6);
-    const r = await conColeccionServicios(env, async (col) => await col.updateMany({ modalidadContratacion: 'prueba_gratuita' }, { $set: { creadoEn: fechaDia6 }, $unset: { correoDia6Enviado: "" } }));
-    return Response.json({ ok: true, modificados: r?.modifiedCount ?? 0, creadoEn: fechaDia6.toISOString() });
-
-  }
-  // TEMPORAL prueba cron dia 6 pagada - BORRAR despues de probar
-  if (url.pathname === "/api/admin/servicios/publicaciones/poner-dia6-pagada") {
-    if (!adminAutorizadoWorker(request, env)) return Response.json({ error: "No autorizado" }, { status: 401 });
-    const r = await conColeccionServicios(env, async (col) => await col.updateMany({ tipo: 'publicaciones', modalidadContratacion: { $ne: 'prueba_gratuita' } }, { $set: { forzarTestDia6: true }, $unset: { correoDia6PagadaEnviado: "" } }));
-    return Response.json({ ok: true, modificados: r?.modifiedCount ?? 0, nota: 'Semana pagada marcada para proximo cron aunque no sean las 9 hs' });
-  }
-  // TEMPORAL listar pedidos - BORRAR despues
-  if (url.pathname === "/api/admin/servicios/publicaciones/listar-pedidos") {
-    if (!adminAutorizadoWorker(request, env)) return Response.json({ error: "No autorizado" }, { status: 401 });
-    const lista = await conColeccionServicios(env, async (col) => await col.find({}).project({ tipo: 1, modalidadContratacion: 1, fechaDesde: 1, fechaHasta: 1, creadoEn: 1, correoDia6Enviado: 1, correoDia6PagadaEnviado: 1, forzarTestDia6: 1 }).toArray());
-    return Response.json({ ok: true, total: lista?.length ?? 0, pedidos: lista });
-  }
-  // TEMPORAL listar renovaciones - BORRAR despues
-  if (url.pathname === "/api/admin/servicios/publicaciones/listar-renovaciones") {
-    if (!adminAutorizadoWorker(request, env)) return Response.json({ error: "No autorizado" }, { status: 401 });
-    const { MongoClient } = await import("mongodb"); const cliente = new MongoClient(env.MONGODB_URI); await cliente.connect(); const db = cliente.db("andres_imprimibles"); const lista = await db.collection("renovaciones_transferencia_reales").find({}).project({ pedidoId: 1, clienteUsuarioId: 1, fechaDesde: 1, fechaHasta: 1, creadoEn: 1, estado: 1, correoDia6PagadaEnviado: 1, forzarTestDia6: 1, configuracion: 1, programacion: 1 }).toArray(); await cliente.close();
-    return Response.json({ ok: true, total: lista?.length ?? 0, renovaciones: lista });
-  }
-
 
 
 
@@ -1235,7 +1208,56 @@ if (url.pathname.startsWith("/api/servicios/publicaciones/archivos/")) {
   }
   return ejecutarArchivosPedido(request, env);
 }
-if (url.pathname === "/api/admin/servicios/publicaciones/reset-pruebas") {
+if (url.pathname === "/api/admin/servicios/publicaciones/poner-historia-manual") {
+    if (!adminAutorizadoWorker(request, env)) return Response.json({ error: "No autorizado" }, { status: 401 });
+    const { MongoClient } = await import("mongodb"); const cliente = new MongoClient(env.MONGODB_URI); await cliente.connect(); const db = cliente.db("andres_imprimibles");
+    const cola = await db.collection("calendarios_clientes_activos").findOne({ estado: 'activa', eventos: { $elemMatch: { soloAviso: true, estado: 'programada' } } });
+    if (!cola) { await cliente.close(); return Response.json({ ok: false, error: "No hay historias manuales programadas" }); }
+    const idx = cola.eventos.findIndex(e => e.soloAviso && e.estado === 'programada');
+    const ev = cola.eventos[idx];
+    const r = await db.collection("calendarios_clientes_activos").updateOne({ _id: cola._id, ['eventos.' + idx + '.id']: ev.id }, { $set: { ['eventos.' + idx + '.fechaHoraUTC']: new Date(), ['eventos.' + idx + '.avisoManualEnviado']: false }, $unset: { ['eventos.' + idx + '.avisoManualEnviadoEn']: "" } });
+    await cliente.close();
+    return Response.json({ ok: true, modificados: r?.modifiedCount ?? 0, evento: ev.id, contenidoId: ev.contenidoId, etiqueta: ev.etiqueta || null });
+  }
+  if (url.pathname === "/api/servicios/publicaciones/marcar-historia-publicada" && request.method === "POST") {
+    try {
+      const body = await request.json().catch(() => ({}));
+      const pedidoId = body.pedidoId || body.pedido_id || "";
+      const contenidoId = body.contenidoId || body.contenido_id || "";
+      const semanaId = body.semanaId || body.semana_id || "";
+      const numeroSemana = body.numeroSemana || body.numero_semana || null;
+      if (!pedidoId || !contenidoId) return Response.json({ ok: false, error: "Faltan pedidoId y contenidoId" }, { status: 400 });
+      const { MongoClient } = await import("mongodb"); const cliente = new MongoClient(env.MONGODB_URI); await cliente.connect(); const db = cliente.db("andres_imprimibles");
+      const cola = await db.collection("calendarios_clientes_activos").findOne({ $or: [{ pedidoId }, { _id: pedidoId }] });
+      if (!cola) { await cliente.close(); return Response.json({ ok: false, error: "No se encontro la semana" }, { status: 404 }); }
+      const listaEventos = cola.eventos || cola.calendario?.eventos || [];
+      const rutaEventos = cola.eventos ? 'eventos' : 'calendario.eventos';
+      const idx = listaEventos.findIndex(e => e.contenidoId === contenidoId || e.id === contenidoId || e.id === contenidoId + ':instagram' || e.id === contenidoId + ':facebook');
+      if (idx < 0) {
+        // Historias no viven en eventos, viven en configuracion.historias
+        let docSemana = null; if (semanaId) { try { docSemana = await db.collection("renovaciones_transferencia_reales").findOne({ _id: new ObjectId(semanaId) }); } catch(e){} if (!docSemana) docSemana = await db.collection("renovaciones_transferencia_reales").findOne({ _id: semanaId }); }
+      const listaRen = semanaId ? [docSemana].filter(Boolean) : await db.collection("renovaciones_transferencia_reales").find({ $or: [{ pedidoId }, { _id: pedidoId }] }).toArray();
+        let ped = null; let hist = -1; let coleccionHist = "renovaciones_transferencia_reales";
+        for (const doc of listaRen) { const i = (doc?.configuracion?.historias || []).findIndex(h => (h.contenidoId || h.id) === contenidoId || h.id === contenidoId); if (i >= 0) { ped = doc; hist = i; break; } }
+        if (!ped) { const listaPed = await db.collection("pedidos_servicios").find({ $or: [{ pedidoId }, { _id: pedidoId }] }).toArray(); for (const doc of listaPed) { const i = (doc?.configuracion?.historias || []).findIndex(h => (h.contenidoId || h.id) === contenidoId || h.id === contenidoId); if (i >= 0) { ped = doc; hist = i; coleccionHist = "pedidos_servicios"; break; } } }
+        if (hist < 0) {
+        // La historia vive en calendarios_clientes_activos.configuracion.historias, no en eventos ni en renovaciones
+        const listaCal = await db.collection("calendarios_clientes_activos").find({ $or: [{ pedidoId }, { _id: pedidoId }] }).toArray();
+        for (const doc of listaCal) { const arr = doc?.configuracion?.historias || doc?.calendario?.configuracion?.historias || []; const i = arr.findIndex(h => (h.contenidoId || h.id) === contenidoId || h.id === contenidoId); if (i >= 0) { const ruta = doc?.configuracion?.historias ? 'configuracion.historias' : 'calendario.configuracion.historias'; await db.collection("calendarios_clientes_activos").updateOne({ _id: doc._id }, { $set: { [ruta + '.' + i + '.publicadaManualEn']: new Date().toISOString(), [ruta + '.' + i + '.estado']: 'publicada', [ruta + '.' + i + '.soloAviso']: false } }); await cliente.close(); return Response.json({ ok: true, historia: contenidoId, desde: 'calendarios-configuracion' }); } }
+        const dbgRen = listaRen.map(d => (d._id||'') + '|num:' + (d.numero||d.semana||'') + '|hist:' + (d.configuracion?.historias||[]).map(h=>h.id||h.contenidoId).join(',')).join(' ; '); const dbgPed = (await db.collection("pedidos_servicios").find({ $or: [{ pedidoId }, { _id: pedidoId }] }).toArray()).map(d => (d._id||'') + '|hist:' + (d.configuracion?.historias||[]).map(h=>h.id||h.contenidoId).join(',')).join(' ; '); await cliente.close(); return Response.json({ ok: false, error: 'No se encontro la historia', debug: { pedidoId, contenidoId, colaId: cola._id, ren: dbgRen, ped: dbgPed, eventos: listaEventos.map(e => e.id + '|' + (e.contenidoId||'')) } }, { status: 404 }); }
+        
+        await db.collection(coleccionHist).updateOne({ _id: ped._id }, { $set: { ['configuracion.historias.' + hist + '.publicadaManualEn']: new Date().toISOString(), ['configuracion.historias.' + hist + '.estado']: 'publicada', ['configuracion.historias.' + hist + '.soloAviso']: false } });
+        let listaCal2 = await db.collection("calendarios_clientes_activos").find({ $or: [{ pedidoId }, { _id: pedidoId }] }).toArray(); if (numeroSemana != null) { const filtrada = listaCal2.filter(d => String(d.numeroSemana||d.numero||d.semana||'') === String(numeroSemana)); if (filtrada.length) listaCal2 = filtrada; } for (const docCal of listaCal2) { const arrCal = docCal?.configuracion?.historias || docCal?.calendario?.configuracion?.historias || []; const iCal = arrCal.findIndex(h => (h.contenidoId || h.id) === contenidoId || h.id === contenidoId); if (iCal >= 0) { const rutaCal = docCal?.configuracion?.historias ? 'configuracion.historias' : 'calendario.configuracion.historias'; await db.collection("calendarios_clientes_activos").updateOne({ _id: docCal._id }, { $set: { [rutaCal + '.' + iCal + '.publicadaManualEn']: new Date().toISOString(), [rutaCal + '.' + iCal + '.estado']: 'publicada', [rutaCal + '.' + iCal + '.soloAviso']: false } }); } }
+        await cliente.close();
+        return Response.json({ ok: true, historia: contenidoId, desde: 'configuracion', debugActualizado: { coleccion: coleccionHist, docId: String(ped._id), indice: hist, semanaId, numeroSemana } });
+      }
+      
+      await db.collection("calendarios_clientes_activos").updateOne({ _id: cola._id, [rutaEventos + '.' + idx + '.id']: listaEventos[idx].id }, { $set: { [rutaEventos + '.' + idx + '.estado']: 'publicada_manual', [rutaEventos + '.' + idx + '.publicadaManualEn']: new Date() } });
+      await cliente.close();
+      return Response.json({ ok: true });
+    } catch (e) { return Response.json({ ok: false, error: e?.message || "Error" }, { status: 500 }); }
+  }
+  if (url.pathname === "/api/admin/servicios/publicaciones/reset-pruebas") {
     return ejecutarAdminResetPruebas(request, env, adminAutorizadoWorker(request, env));
   }
   if (url.pathname === "/api/admin/servicios/publicaciones/programacion") {
