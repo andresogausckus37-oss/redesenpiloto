@@ -2201,8 +2201,8 @@ function infoPersonal(datos, pedido) {
                 <CampoInfo etiqueta="Estado" valor={pruebaActiva ? "En curso" : estado(prueba?.estado || p.estadoServicio)}/>
                 <CampoInfo etiqueta="Publicaciones programadas" valor={pruebaActiva ? `${programados}/${total}` : "Aún sin activar"}/>
                 <CampoInfo etiqueta="Publicaciones realizadas" valor={pruebaActiva ? `${publicados}/${total}` : "Sin publicaciones"}/>
-                {pruebaActiva && prueba?.inicioEn && <CampoInfo etiqueta="Desde" valor={fechaLocal(prueba.inicioEn, detalle?.zonaHoraria)}/>}
-                {pruebaActiva && prueba?.finEn && <CampoInfo etiqueta="Hasta" valor={fechaLocal(prueba.finEn, detalle?.zonaHoraria)}/>}
+                {pruebaActiva && prueba?.inicioEn && <CampoInfo etiqueta="Desde" valor={fechaLocal(prueba.inicioEn, detalle?.zonaHoraria).replace(/\d{1,2}:\d{2}/,'00:00')}/>}
+                {pruebaActiva && prueba?.finEn && <CampoInfo etiqueta="Hasta" valor={fechaLocal(prueba.finEn, detalle?.zonaHoraria).replace(/\d{1,2}:\d{2}/,'00:00')}/>}
               </div>
               {pruebaActiva && prueba?.finEn && <p className="border-t border-borde px-4 py-3 text-xs text-tinta sm:px-5">{textoQuedan(prueba.finEn, detalle?.zonaHoraria)}</p>}{pruebaActiva && textoProximoContenido(contenidosVistos, detalle?.zonaHoraria) && <p className="border-t border-borde px-4 py-3 text-xs text-tinta-suave sm:px-5">{textoProximoContenido(contenidosVistos, detalle?.zonaHoraria)}</p>}{total > 0 && publicados === total && <p className="border-t border-borde px-4 py-3 text-xs text-emerald-700 sm:px-5">Todos tus contenidos se publicaron correctamente.</p>}
               {p.modalidad === "prueba_gratuita" && <p className="border-t border-borde px-4 py-3 text-xs leading-5 text-tinta-suave sm:px-5">Te notificaremos por correo cuando tu prueba gratuita esté por finalizar.</p>}
@@ -2307,8 +2307,8 @@ function infoPersonal(datos, pedido) {
                     <CampoInfo etiqueta="Estado" valor={finalizada ? "Finalizada" : futura ? "Próxima" : "En curso"}/>
                     <CampoInfo etiqueta="Publicaciones programadas" valor={`${semana.programadas}/${semana.total}`}/>
                     <CampoInfo etiqueta="Publicaciones realizadas" valor={`${semana.realizadas}/${semana.total}`}/>
-                    <CampoInfo etiqueta="Desde" valor={fechaLocal(semana.inicio,semana.zonaHoraria)}/>
-                    <CampoInfo etiqueta="Hasta" valor={fechaLocal(semana.fin,semana.zonaHoraria)}/>
+                    <CampoInfo etiqueta="Desde" valor={fechaLocal(semana.inicio,semana.zonaHoraria).replace(/\d{1,2}:\d{2}/,'00:00')}/>
+                    <CampoInfo etiqueta="Hasta" valor={fechaLocal(semana.fin,semana.zonaHoraria).replace(/\d{1,2}:\d{2}/,'00:00')}/>
                   </div>
                   {!finalizada && semana.fin && <p className="border-t border-borde px-4 py-3 text-xs text-tinta-suave sm:px-5">{textoQuedan(semana.fin, semana.zonaHoraria)}</p>}{!finalizada && textoProximoContenido(semana.contenidos, semana.zonaHoraria) && <p className="border-t border-borde px-4 py-3 text-xs text-tinta-suave sm:px-5">{textoProximoContenido(semana.contenidos, semana.zonaHoraria)}</p>}<p className="border-t border-borde px-4 py-3 text-xs text-tinta-apagado sm:px-5">Podés consultar el avance de tu semana contratada desde este panel.</p>
                 </section>
@@ -2332,7 +2332,7 @@ function infoPersonal(datos, pedido) {
                       {red === "instagram" && Array.isArray(semana.historias) && semana.historias.length > 0 && semana.historias.map((h, hi) => {
         const estadoHist = (h.estadoPorRed?.instagram === 'publicada' || h.estadoPorRed?.facebook === 'publicada' || h.estado === 'publicada' || h.publicadaManualEn) ? 'publicada' : 'programado';
         const fechaHistRaw = (estadoHist === 'publicada' && h.publicadaManualEn) ? h.publicadaManualEn : (h.fechaHoraDefinitiva || h.publicadaManualEn || '');
-        const fechaHist = fechaHistRaw ? new Date(fechaHistRaw).toLocaleString('es-AR', { timeZone: semana.zonaHoraria || 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', ',') + ' hs' : 'Horario pendiente';
+        const fechaHist = fechaHistRaw ? new Date(fechaHistRaw).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', ',') + ' hs' : 'Horario pendiente';
         return (<div key={'hist-' + (h.contenidoId || h.id || hi)} className="flex flex-wrap items-center justify-between gap-3 border-t border-borde py-3 text-xs"><div><p className="font-medium">Historia {(h.numero || (hi + 1))} · {(h.tipo === 'reel' ? 'Video' : 'Imagen')}</p><p className="text-[11px] text-tinta-apagado">{fechaHist}</p></div><div className="flex flex-wrap items-center gap-2"><Etiqueta valor={estadoHist === 'publicada' ? 'publicado' : 'programado'} /></div></div>);
       })}
       {red === "instagram" && Array.isArray(semana.historias) && semana.historias.length > 0 && (<>
