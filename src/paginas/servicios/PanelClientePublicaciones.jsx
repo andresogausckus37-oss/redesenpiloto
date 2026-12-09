@@ -2329,7 +2329,13 @@ function infoPersonal(datos, pedido) {
                           </div>
                         </div>;
                       })}
-                      {red === "instagram" && Array.isArray(semana.historias) && semana.historias.length > 0 && (<>
+                      {red === "instagram" && Array.isArray(semana.historias) && semana.historias.length > 0 && semana.historias.map((h, hi) => {
+        const estadoHist = (h.estadoPorRed?.instagram === 'publicada' || h.estadoPorRed?.facebook === 'publicada' || h.estado === 'publicada' || h.publicadaManualEn) ? 'publicada' : 'programado';
+        const fechaHistRaw = (estadoHist === 'publicada' && h.publicadaManualEn) ? h.publicadaManualEn : (h.fechaHoraDefinitiva || h.publicadaManualEn || '');
+        const fechaHist = fechaHistRaw ? new Date(fechaHistRaw).toLocaleString('es-AR', { timeZone: semana.zonaHoraria || 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', ',') + ' hs' : 'Horario pendiente';
+        return (<div key={'hist-' + (h.contenidoId || h.id || hi)} className="flex flex-wrap items-center justify-between gap-3 border-t border-borde py-3 text-xs"><div><p className="font-medium">Historia {(h.numero || (hi + 1))} · {(h.tipo === 'reel' ? 'Video' : 'Imagen')}</p><p className="text-[11px] text-tinta-apagado">{fechaHist}</p></div><div className="flex flex-wrap items-center gap-2"><Etiqueta valor={estadoHist === 'publicada' ? 'publicado' : 'programado'} /></div></div>);
+      })}
+      {red === "instagram" && Array.isArray(semana.historias) && semana.historias.length > 0 && (<>
 {( (semana.historias || []).filter(h => h.soloAviso && h.fechaHoraDefinitiva && new Date(h.fechaHoraDefinitiva) <= new Date() && !JSON.stringify(h.estadoPorRed || '').includes('publicada') && h.estado !== 'publicada' && !h.publicadaManualEn).length > 0 ) && (
   <div style={{ border: '1px solid #f59e0b', background: '#fffbeb', borderRadius: 8, padding: 12, marginBottom: 12 }}>
     <h3 style={{ margin: '0 0 8px 0' }}>Historias por publicar</h3>
