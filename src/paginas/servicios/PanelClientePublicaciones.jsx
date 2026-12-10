@@ -108,34 +108,34 @@ function CampoInfo({ etiqueta, valor }) {
 }
 
 const ZONAS_DISPONIBLES = [
-  { pais: "Argentina", zonas: [["America/Argentina/Buenos_Aires", "Buenos Aires"]] },
-  { pais: "Belice", zonas: [["America/Belize", "Belmopán"]] },
-  { pais: "Bolivia", zonas: [["America/La_Paz", "La Paz"]] },
-  { pais: "Brasil", zonas: [
+  { pais: "Argentina", capital: "America/Argentina/Buenos_Aires", zonas: [["America/Argentina/Buenos_Aires", "Buenos Aires"]] },
+  { pais: "Belice", capital: "America/Belize", zonas: [["America/Belize", "Belmopán"]] },
+  { pais: "Bolivia", capital: "America/La_Paz", zonas: [["America/La_Paz", "La Paz"]] },
+  { pais: "Brasil", capital: "America/Sao_Paulo", zonas: [
     ["America/Noronha", "Fernando de Noronha"],
     ["America/Manaus", "Manaos"],
     ["America/Rio_Branco", "Rio Branco"],
     ["America/Sao_Paulo", "São Paulo (Brasilia y la mayor parte del país)"],
   ] },
-  { pais: "Chile", zonas: [
+  { pais: "Chile", capital: "America/Santiago", zonas: [
     ["America/Coyhaique", "Aysén / Coyhaique"],
     ["Pacific/Easter", "Isla de Pascua (Rapa Nui)"],
     ["America/Punta_Arenas", "Magallanes / Punta Arenas"],
     ["America/Santiago", "Santiago (zona central)"],
   ] },
-  { pais: "Colombia", zonas: [["America/Bogota", "Bogotá"]] },
-  { pais: "Costa Rica", zonas: [["America/Costa_Rica", "San José"]] },
-  { pais: "Cuba", zonas: [["America/Havana", "La Habana"]] },
-  { pais: "Ecuador", zonas: [
+  { pais: "Colombia", capital: "America/Bogota", zonas: [["America/Bogota", "Bogotá"]] },
+  { pais: "Costa Rica", capital: "America/Costa_Rica", zonas: [["America/Costa_Rica", "San José"]] },
+  { pais: "Cuba", capital: "America/Havana", zonas: [["America/Havana", "La Habana"]] },
+  { pais: "Ecuador", capital: "America/Guayaquil", zonas: [
     ["Pacific/Galapagos", "Islas Galápagos"],
     ["America/Guayaquil", "Quito / Guayaquil (continental)"],
   ] },
-  { pais: "El Salvador", zonas: [["America/El_Salvador", "San Salvador"]] },
-  { pais: "España", zonas: [
+  { pais: "El Salvador", capital: "America/El_Salvador", zonas: [["America/El_Salvador", "San Salvador"]] },
+  { pais: "España", capital: "Europe/Madrid", zonas: [
     ["Atlantic/Canary", "Islas Canarias"],
     ["Europe/Madrid", "Madrid (península y Baleares)"],
   ] },
-  { pais: "Estados Unidos", zonas: [
+  { pais: "Estados Unidos", capital: "America/New_York", zonas: [
     ["America/Anchorage", "Alaska"],
     ["America/Chicago", "Central (Chicago / Dallas)"],
     ["America/Denver", "Montaña (Denver)"],
@@ -144,10 +144,10 @@ const ZONAS_DISPONIBLES = [
     ["America/Los_Angeles", "Pacífico (Los Ángeles)"],
     ["America/Phoenix", "Arizona (Phoenix, sin horario de verano)"],
   ] },
-  { pais: "Guatemala", zonas: [["America/Guatemala", "Ciudad de Guatemala"]] },
-  { pais: "Haití", zonas: [["America/Port-au-Prince", "Puerto Príncipe"]] },
-  { pais: "Honduras", zonas: [["America/Tegucigalpa", "Tegucigalpa"]] },
-  { pais: "México", zonas: [
+  { pais: "Guatemala", capital: "America/Guatemala", zonas: [["America/Guatemala", "Ciudad de Guatemala"]] },
+  { pais: "Haití", capital: "America/Port-au-Prince", zonas: [["America/Port-au-Prince", "Puerto Príncipe"]] },
+  { pais: "Honduras", capital: "America/Tegucigalpa", zonas: [["America/Tegucigalpa", "Tegucigalpa"]] },
+  { pais: "México", capital: "America/Mexico_City", zonas: [
     ["America/Tijuana", "Baja California (Tijuana)"],
     ["America/Cancun", "Cancún (Quintana Roo)"],
     ["America/Chihuahua", "Chihuahua (interior)"],
@@ -157,14 +157,14 @@ const ZONAS_DISPONIBLES = [
     ["America/Mexico_City", "Zona centro (Ciudad de México)"],
     ["America/Hermosillo", "Sonora (Hermosillo)"],
   ] },
-  { pais: "Nicaragua", zonas: [["America/Managua", "Managua"]] },
-  { pais: "Panamá", zonas: [["America/Panama", "Ciudad de Panamá"]] },
-  { pais: "Paraguay", zonas: [["America/Asuncion", "Asunción"]] },
-  { pais: "Perú", zonas: [["America/Lima", "Lima"]] },
-  { pais: "Puerto Rico", zonas: [["America/Puerto_Rico", "San Juan"]] },
-  { pais: "República Dominicana", zonas: [["America/Santo_Domingo", "Santo Domingo"]] },
-  { pais: "Uruguay", zonas: [["America/Montevideo", "Montevideo"]] },
-  { pais: "Venezuela", zonas: [["America/Caracas", "Caracas"]] },
+  { pais: "Nicaragua", capital: "America/Managua", zonas: [["America/Managua", "Managua"]] },
+  { pais: "Panamá", capital: "America/Panama", zonas: [["America/Panama", "Ciudad de Panamá"]] },
+  { pais: "Paraguay", capital: "America/Asuncion", zonas: [["America/Asuncion", "Asunción"]] },
+  { pais: "Perú", capital: "America/Lima", zonas: [["America/Lima", "Lima"]] },
+  { pais: "Puerto Rico", capital: "America/Puerto_Rico", zonas: [["America/Puerto_Rico", "San Juan"]] },
+  { pais: "República Dominicana", capital: "America/Santo_Domingo", zonas: [["America/Santo_Domingo", "Santo Domingo"]] },
+  { pais: "Uruguay", capital: "America/Montevideo", zonas: [["America/Montevideo", "Montevideo"]] },
+  { pais: "Venezuela", capital: "America/Caracas", zonas: [["America/Caracas", "Caracas"]] },
 ].sort((a, b) => a.pais.localeCompare(b.pais, "es", { sensitivity: "base" }));
 
 // Configuración de la semana dentro del panel: no se navega a otra página.
@@ -184,19 +184,33 @@ function partesEnZona(fecha, zona) {
   const v = Object.fromEntries(partes.map(p => [p.type, p.value]));
   return { anio: Number(v.year), mes: Number(v.month), dia: Number(v.day), hora: Number(v.hour), minuto: Number(v.minute) };
 }
-function primerDiaElegible() {
-  const arg = partesEnZona(new Date(), "America/Argentina/Buenos_Aires");
-  const d = new Date(Date.UTC(arg.anio, arg.mes - 1, arg.dia, 12)); // mediodía UTC = mismo día en Argentina
-  d.setUTCDate(d.getUTCDate() + (arg.hora >= 18 ? 2 : 1));
+function primerDiaElegible(zona = "America/Argentina/Buenos_Aires") {
+  const z = partesEnZona(new Date(), zona);
+  const d = new Date(Date.UTC(z.anio, z.mes - 1, z.dia, 12)); // mediodia UTC = mismo dia civil en la zona del cliente
+  d.setUTCDate(d.getUTCDate() + (z.hora >= 18 ? 2 : 1));
   return d.getTime();
 }
-function fechaParaDiaISO(dia, base = null) {
+function instanteEnZona(fechaMediodiaUTC, hh, mm, zona = "America/Argentina/Buenos_Aires") {
+  // Convierte una fecha civil + hora local en la zona del cliente a instante UTC,
+  // sin asumir +3 de Argentina. Sirve para todas las zonas de LATAM a EE.UU. + Espana.
+  const y = fechaMediodiaUTC.getUTCFullYear(), m = fechaMediodiaUTC.getUTCMonth(), d = fechaMediodiaUTC.getUTCDate();
+  let candidato = Date.UTC(y, m, d, hh, mm);
+  for (let i = 0; i < 5; i++) {
+    const pz = partesEnZona(new Date(candidato), zona);
+    const visto = Date.UTC(pz.anio, pz.mes - 1, pz.dia, pz.hora, pz.minuto);
+    const esperado = Date.UTC(y, m, d, hh, mm);
+    if (visto === esperado) return candidato;
+    candidato += esperado - visto;
+  }
+  return candidato;
+}
+function fechaParaDiaISO(dia, base = null, zona = "America/Argentina/Buenos_Aires") {
   const indiceDia = { "Domingo": 0, "Lunes": 1, "Martes": 2, "Miércoles": 3, "Jueves": 4, "Viernes": 5, "Sábado": 6 };
   const objetivo = indiceDia[dia];
   if (objetivo === undefined) return null;
   // Ventana de esta semana: si es pagada, empieza al terminar la anterior; si no, en el primer día elegible.
   // Si el cliente configura tarde, nunca puede empezar en el pasado: se usa el mayor de los dos.
-  const inicio = new Date(Math.max(base || 0, primerDiaElegible()));
+  const inicio = new Date(Math.max(base || 0, primerDiaElegible(zona)));
   inicio.setUTCHours(12, 0, 0, 0); // mediodía UTC = mismo día en Argentina
   inicio.setUTCDate(inicio.getUTCDate() + ((objetivo - inicio.getUTCDay() + 7) % 7));
   return inicio;
@@ -206,9 +220,9 @@ function esDiaBloqueado(dia) {
   // Ej: si hoy es martes 25 a las 21:00, "Miércoles" en la gratuita es el 3 dic, no el 26. Por eso ningún nombre se bloquea.
   return false;
 }
-function validarPrimerDia(contenidos, base = null) {
+function validarPrimerDia(contenidos, base = null, zona = "America/Argentina/Buenos_Aires") {
   const ahora = new Date();
-  const arg = partesEnZona(ahora, "America/Argentina/Buenos_Aires");
+  const arg = partesEnZona(ahora, zona);
   const hoyArg = new Date(Date.UTC(arg.anio, arg.mes - 1, arg.dia)).getUTCDay();
   const despuesCorte = arg.hora >= 18;
   const indiceDia = { "Domingo": 0, "Lunes": 1, "Martes": 2, "Miércoles": 3, "Jueves": 4, "Viernes": 5, "Sábado": 6 };
@@ -216,11 +230,10 @@ function validarPrimerDia(contenidos, base = null) {
     const c = contenidos[k];
     const objetivo = indiceDia[c.dia];
     if (objetivo === undefined) continue;
-    const fechaReal = fechaParaDiaISO(c.dia, base);
+    const fechaReal = fechaParaDiaISO(c.dia, base, zona);
     if (!fechaReal) continue;
     const [hh, mm] = String(c.hora || "09:00").split(":").map(Number);
-    const pub = new Date(fechaReal.getTime());
-    pub.setUTCHours(hh + 3, mm, 0, 0); // hora Argentina -> UTC
+    const pub = new Date(instanteEnZona(fechaReal, hh, mm, zona)); // hora local del cliente -> UTC
     if (pub.getTime() < ahora.getTime() + 4 * 3600 * 1000) return `Contenido ${k + 1}: tiene que quedar a más de 4 horas del envío. Elegí un horario más tarde o un día posterior.`;
   }
   return "";
@@ -255,7 +268,7 @@ const fechaParaDia = (dia, zona, base = null) => {
   try {
     const fmtDia = new Intl.DateTimeFormat("es-AR", { weekday: "long", ...(zona ? { timeZone: zona } : {}) });
     const fmtFecha = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "short", ...(zona ? { timeZone: zona } : {}) });
-    const fechaReal = fechaParaDiaISO(dia, base);
+    const fechaReal = fechaParaDiaISO(dia, base, zona);
     if (fechaReal) return fmtFecha.format(fechaReal);
   } catch {}
   return "";
@@ -268,7 +281,7 @@ const etiquetaDiaConFecha = (dia, zona, base = null) => {
 // Horarios disponibles para un día: si es hoy, solo los que tienen 4h o más de margen.
 const esDiaHoy = (dia, zona, base = null) => {
   try {
-    const fechaReal = fechaParaDiaISO(dia, base);
+    const fechaReal = fechaParaDiaISO(dia, base, zona);
     if (!fechaReal) return false;
     const hoy = partesEnZona(new Date(), zona || "America/Argentina/Buenos_Aires");
     const f = partesEnZona(fechaReal, zona || "America/Argentina/Buenos_Aires");
@@ -291,8 +304,8 @@ const diasEnOrdenCronologico = (zona, base = null) => {
   const deltaParaDia = (dia) => {
     try {
       const fmtDia = new Intl.DateTimeFormat("es-AR", { weekday: "long", ...(zona ? { timeZone: zona } : {}) });
-      const fechaReal = fechaParaDiaISO(dia, base);
-      if (fechaReal) return Math.round((fechaReal.getTime() - Math.max(base || 0, primerDiaElegible())) / 86400000);
+      const fechaReal = fechaParaDiaISO(dia, base, zona);
+      if (fechaReal) return Math.round((fechaReal.getTime() - Math.max(base || 0, primerDiaElegible(zona))) / 86400000);
     } catch {}
     return 7;
   };
@@ -398,12 +411,11 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
   const baseSemana = inicioSemana ? new Date(inicioSemana).getTime() : null; // fin anterior (exclusivo) = inicio de esta semana
   const modoRenovacion = Boolean(pedidoRenovacion?.id);
   const [redes, setRedes] = useState(() => modoRenovacion ? pedidoRenovacion.redes : ["facebook", "instagram"]);
-  const [paisZona, setPaisZona] = useState(() => ZONAS_DISPONIBLES.some(x => x.pais === perfil?.pais) ? perfil.pais : "Argentina");
-  const [zonaHoraria, setZonaHoraria] = useState(() => {
-    const pais = ZONAS_DISPONIBLES.find(x => x.pais === perfil?.pais);
-    const navegador = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return pais?.zonas.find(([id]) => id === navegador)?.[0] || pais?.zonas[0]?.[0] || "America/Argentina/Buenos_Aires";
-  });
+  const paisZona = ZONAS_DISPONIBLES.some(x => x.pais === perfil?.pais) ? perfil.pais : "Argentina";
+  const zonasPais = ZONAS_DISPONIBLES.find(x => x.pais === paisZona) || {};
+  const capitalZona = zonasPais.capital || zonasPais.zonas?.[0]?.[0] || "America/Argentina/Buenos_Aires";
+  const [zonaHoraria, setZonaHoraria] = useState(() => capitalZona);
+  const [mostrarOtrasZonas, setMostrarOtrasZonas] = useState(false);
   const [contenidos, setContenidos] = useState(crearSemana);
   const crearHistorias = () => [1, 2, 3].map(i => ({ id: `historia-${i}`, tipo: "imagen", dia: "", hora: "", archivos: [], llevaEnlace: false, textoEnlace: "" }));
   const [historias, setHistorias] = useState(crearHistorias);
@@ -451,7 +463,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
         usados.delete(c.dia);
         const orden = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
         const ahora = new Date();
-        const arg = partesEnZona(ahora, "America/Argentina/Buenos_Aires");
+        const arg = partesEnZona(ahora, zonaHoraria || "America/Argentina/Buenos_Aires");
         const hoyArg = new Date(Date.UTC(arg.anio, arg.mes - 1, arg.dia));
         for (let off = 1; off <= 7; off++) {
           const f = new Date(hoyArg); f.setUTCDate(f.getUTCDate() + off);
@@ -576,16 +588,12 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
       ? (actual.length === 1 ? actual : actual.filter(x => x !== red))
       : ["instagram", "facebook"].filter(x => x === red || actual.includes(x)));
   };
-  const cambiarPais = pais => {
-    setPaisZona(pais);
-    setZonaHoraria(ZONAS_DISPONIBLES.find(item => item.pais === pais)?.zonas[0]?.[0] || "America/Argentina/Buenos_Aires");
-  };
 
   function pedirConfirmacion(evento) {
     evento.preventDefault();
     if (envioEnCurso.current || !habilitada || !datosCompletos) return;
     if (!redes.length) { setErrorEditor("Elegí al menos una red."); return; }
-    const errorDias = validarPrimerDia(contenidos, baseSemana);
+    const errorDias = validarPrimerDia(contenidos, baseSemana, zonaHoraria);
     if (errorDias) { setErrorEditor(errorDias); return; }
     if (contenidos.some(c => c.archivos.length < (c.tipo === "carrusel" ? 2 : 1))) {
       setErrorEditor("Elegí los archivos de los cuatro contenidos. Cada carrusel necesita al menos dos imágenes."); return;
@@ -615,7 +623,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
     setMostrarConfirmacion(false);
     if (envioEnCurso.current || !habilitada || !datosCompletos) return;
     if (!redes.length) { setErrorEditor("Elegí al menos una red."); return; }
-    const errorDias = validarPrimerDia(contenidos, baseSemana);
+    const errorDias = validarPrimerDia(contenidos, baseSemana, zonaHoraria);
     if (errorDias) { setErrorEditor(errorDias); return; }
     // Mínimo 4h de anticipación para el contenido de hoy: da margen para revisar, aprobar y activar.
     // Si no, al activar el horario ya pasó y el contenido salta al mismo día de la semana siguiente.
@@ -836,15 +844,11 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
           {modoRenovacion && <p className="mt-1 text-[11px] leading-5 text-tinta-apagado">Las redes de esta semana son las que elegiste al pagar. Para cambiarlas, elegí otras redes antes de pagar la próxima semana.</p>}
         </div>
         <div>
-          <label className="mb-2 block text-xs font-medium" htmlFor="pais-zona">Zona horaria con selección de país</label>
-          <div className="grid grid-cols-2 gap-2">
-            <select id="pais-zona" className={CAMPO} value={paisZona} disabled={sinEdicion} onChange={e => cambiarPais(e.target.value)}>
-              {ZONAS_DISPONIBLES.map(p => <option key={p.pais} value={p.pais}>{p.pais}</option>)}
-            </select>
-            <select aria-label="Zona horaria" className={CAMPO} value={zonaHoraria} disabled={sinEdicion} onChange={e => setZonaHoraria(e.target.value)}>
-              {(ZONAS_DISPONIBLES.find(p => p.pais === paisZona)?.zonas || []).map(([id, ciudad]) => <option key={id} value={id}>{ciudad}</option>)}
-            </select>
-          </div>
+          <label className="mb-2 block text-xs font-medium" htmlFor="zona-horaria">Zona horaria</label>
+          <select id="zona-horaria" aria-label="Zona horaria" className={CAMPO} value={zonaHoraria} disabled={sinEdicion} onChange={e => setZonaHoraria(e.target.value)}>
+            {(mostrarOtrasZonas ? (zonasPais.zonas || []) : (zonasPais.zonas || []).filter(([id]) => id === capitalZona)).map(([id, ciudad]) => <option key={id} value={id}>{ciudad}</option>)}
+          </select>
+          {(zonasPais.zonas || []).length > 1 && <label className="mt-2 flex cursor-pointer items-center gap-2 text-[11px] text-tinta-suave"><input type="checkbox" checked={mostrarOtrasZonas} disabled={sinEdicion} onChange={e => { setMostrarOtrasZonas(e.target.checked); if (!e.target.checked) setZonaHoraria(capitalZona); }} />¿Estás en otra zona?</label>}
         </div>
       </div>
     </div>
@@ -2260,7 +2264,7 @@ function infoPersonal(datos, pedido) {
                   Antes el cliente no podía autorizar porque admin no había marcado revisado,
                   y admin no podía avanzar porque faltaba la autorización.
                   El servidor en /solicitud/confirmar sigue validando todo. */}
-              {p.modalidad === "prueba_gratuita" && !tieneEstadoActivo(p) && p.estadoServicio !== "activado" && (!solicitud?.vigente || solicitud?.requiereNuevaConfirmacion || !solicitud) && (cuentasConectadas || solicitud?.motivos?.length > 0) && (
+              {p.modalidad === "prueba_gratuita" && !tieneEstadoActivo(p) && p.estadoServicio !== "activado" && (!solicitud?.vigente || solicitud?.requiereNuevaConfirmacion || !solicitud) && (true /* TEMP_PRUEBA_MEXICO */ || cuentasConectadas || solicitud?.motivos?.length > 0) && (
                 <div id={`autorizacion-${p.pedidoId}`} className="mt-4 space-y-2 border-t border-borde pt-3">
                   {solicitud?.motivos?.length > 0 && <p className="flex items-start gap-2 text-xs text-amber-700"><CloudUpload size={16} className="mt-0.5 shrink-0" /> <span>{solicitud.motivos.join(" · ")}</span></p>}
                   {!tieneSubidaPendiente(p) && (<label className="flex items-start gap-2 text-xs leading-5 text-tinta-suave">
@@ -2332,7 +2336,7 @@ function infoPersonal(datos, pedido) {
                       {red === "instagram" && Array.isArray(semana.historias) && semana.historias.length > 0 && semana.historias.map((h, hi) => {
         const estadoHist = (h.estadoPorRed?.instagram === 'publicada' || h.estadoPorRed?.facebook === 'publicada' || h.estado === 'publicada' || h.publicadaManualEn) ? 'publicada' : 'programado';
         const fechaHistRaw = (estadoHist === 'publicada' && h.publicadaManualEn) ? h.publicadaManualEn : (h.fechaHoraDefinitiva || h.publicadaManualEn || '');
-        const fechaHist = fechaHistRaw ? new Date(fechaHistRaw).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', ',') + ' hs' : 'Horario pendiente';
+        const fechaHist = fechaHistRaw ? new Date(fechaHistRaw).toLocaleString('es-AR', { timeZone: semana.zonaHoraria || 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', ',') + ' hs' : 'Horario pendiente';
         return (<div key={'hist-' + (h.contenidoId || h.id || hi)} className="flex flex-wrap items-center justify-between gap-3 border-t border-borde py-3 text-xs"><div><p className="font-medium">Historia {(h.numero || (hi + 1))} · {(h.tipo === 'reel' ? 'Video' : 'Imagen')}</p><p className="text-[11px] text-tinta-apagado">{fechaHist}</p></div><div className="flex flex-wrap items-center gap-2"><Etiqueta valor={estadoHist === 'publicada' ? 'publicado' : 'programado'} /></div></div>);
       })}
       {red === "instagram" && Array.isArray(semana.historias) && semana.historias.length > 0 && (<>

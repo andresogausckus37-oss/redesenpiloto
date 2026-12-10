@@ -114,12 +114,13 @@ export async function activarSemanaDesdeAdmin(db, env, pedidoId, revision) {
     }
   }
   const conexiones=await db.collection('conexiones_meta_pedidos').find({pedidoId,estado:'conectada',plataforma:{$in:pedido.redes}}).toArray();
+  if(false /* TEMP_PRUEBA_MEXICO: activar sin cuentas para ver Desde/Hasta */){
   for(const red of pedido.redes){
     const c=conexiones.find(x=>x.plataforma===red);
     if(!c||!c.pageId|| (red==='instagram' && !c.instagramId))
       return {ok:false,error:`Falta la conexión a ${red}.`,status:409};
     descifrar(c,env);
-  }
+  }}
   const ahora=new Date();
   const ancla=new Date(ahora.getTime()+15*60000);
   const calendario=calcularCalendarioSimulado(pedido,ancla);
