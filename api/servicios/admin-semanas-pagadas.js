@@ -90,6 +90,7 @@ async function propuesta(db,doc){
   const ultimos=anteriores.map(x=>Date.parse(x.fin||'')).filter(Number.isFinite);
   let desde=Math.max(Date.now()+15*60000,...ultimos);
   let ancla=new Date(desde);
+  if(ultimos.length&&new Date(Math.max(...ultimos)).getUTCHours()===0){const f=new Date(Math.max(...ultimos));const y=f.getUTCFullYear(),m=f.getUTCMonth(),d=f.getUTCDate();const base=new Date(Date.UTC(y,m,d,3,0,0));if(base.getTime()>=desde){ancla=base;desde=base.getTime();}}
   // Regla ultimo dia semana paga: si el cliente envio el ultimo dia de la semana
   // en curso despues de las 18:00 (hora Argentina), el primer dia de la semana
   // siguiente queda bloqueado. Ej: envia 6 ene despues de las 18:00 -> publica desde el 8 ene.
@@ -264,7 +265,9 @@ export async function ejecutarAdminSemanaPagada(request,env,autorizado,tipo){
         }).join('');
         return `<section><h2>Contenido ${i+1} · ${escape(p.tipo)}</h2><p class="muted">${escape(p.diaPreferido)} · ${escape(p.horaLocalPreferida)} · hora local</p>${campoCopy('Descripción',p.descripcion)}${campoCopy('Instagram',p.ctaInstagram)}${campoCopy('Facebook',`${p.ctaFacebook||''} · ${p.urlFacebook||''}`.trim())}${campoCopy('Hashtags',p.hashtags)}<div class="archivos">${filas}</div></section>`;
       }).join('');
-      const tarjetasHistorias=(doc.configuracion?.historias||[]).map((p,i)=>{
+      const historiasCalendario=(doc.calendario?.configuracion?.historias?.length ? doc.calendario.configuracion.historias : (doc.calendario?.historias?.length ? doc.calendario.historias : []));
+      const historiasAdmin=((doc.configuracion?.historias?.length ? doc.configuracion.historias : historiasCalendario).length ? (doc.configuracion?.historias?.length ? doc.configuracion.historias : historiasCalendario).map(h=>({...h,diaPreferido:h.diaPreferido||h.dia||'',horaLocalPreferida:h.horaLocalPreferida||h.hora||'',archivosSeleccionados:h.archivosSeleccionados?.length ? h.archivosSeleccionados : (h.archivos?.length ? h.archivos.map(a=>({nombre:a.nombre||a.name||'',tipo:a.tipo||a.type||'',tamano:a.tamano||a.size||0})) : archivos.filter(b=>b.contenidoId===h.id).map(b=>({nombre:b.nombre,tipo:b.tipo,tamano:b.tamano})))})) : [...new Map(archivos.filter(a=>String(a.contenidoId||'').startsWith('historia-')).map(a=>[a.contenidoId,{id:a.contenidoId,tipo:String(a.tipo||'').startsWith('video/')?'reel':'imagen',diaPreferido:'',horaLocalPreferida:'',llevaEnlace:false,textoEnlace:'',archivosSeleccionados:archivos.filter(b=>b.contenidoId===a.contenidoId).map(b=>({nombre:b.nombre,tipo:b.tipo,tamano:b.tamano}))}])).values()]);
+      const tarjetasHistorias=historiasAdmin.map((p,i)=>{
         const filas=p.archivosSeleccionados.map((meta,pos)=>{
           const a=archivos.find(a=>a.contenidoId===p.id&&a.posicion===pos);
           const ver=`${BASE_ARCH}?semanaId=${encodeURIComponent(id)}&accion=ver&contenido=${encodeURIComponent(p.id)}&pos=${pos}`;
