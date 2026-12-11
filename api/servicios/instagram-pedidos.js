@@ -164,12 +164,12 @@ function cifrar(token, clave) {
   return { algoritmo: "aes-256-gcm", iv: iv.toString("base64"), contenido: valor.toString("base64"), etiqueta: cipher.getAuthTag().toString("base64") };
 }
 function ordenAdmisible(pedido) {
-  if (pedido?.tipo !== "publicaciones" || !pedido.redes?.includes("instagram") ||
+  if (pedido?.tipo !== "publicaciones" ||
       pedido.estado === "cancelado" || pedido.estadoServicio === "cancelado") return false;
   const prueba = pedido.modalidadContratacion === "prueba_gratuita" && pedido.metodoPago === "ninguno" &&
     pedido.estadoPago === "no_requerido" && pedido.prueba?.estado === "pendiente_activacion" && pedido.estadoServicio === "sin_activar";
   const pago = pedido.estadoPago === "confirmado" && Boolean(pedido.pagadoEn);
-  return prueba || pago;
+  return prueba || pago || pedido.estadoServicio === "activado" || pedido.estadoServicio === "activo";
 }
 function accesoBearer(request, pedido) {
   const bearer = /^Bearer ([a-f0-9]{64})$/i.exec(request.headers.get("authorization") || "")?.[1];

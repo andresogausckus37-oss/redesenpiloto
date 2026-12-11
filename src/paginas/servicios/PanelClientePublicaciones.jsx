@@ -2122,6 +2122,8 @@ function infoPersonal(datos, pedido) {
           const ig = detalle?.cuentas?.instagram || instagramPorPedido[p.pedidoId];
           const facebook = detalle?.cuentas?.facebook !== undefined ? detalle.cuentas.facebook : p.facebook;
           const cuentasConectadas = redes.length > 0 && redes.every(red => red === "facebook" ? Boolean(facebook) : Boolean(ig));
+          const redesCuentas = ["facebook", "instagram"];
+          const redesConectadas = ["facebook", "instagram"].filter(red => red === "facebook" ? Boolean(facebook) : Boolean(ig));
           const contenidosVistos = detalle?.contenidos?.length ? detalle.contenidos : contenidos;
           const solicitud = solicitudes[p.pedidoId];
           const pruebaActiva = tieneEstadoActivo(p);
@@ -2152,8 +2154,8 @@ function infoPersonal(datos, pedido) {
             <details className={`${CARD} group`} aria-label="Cuentas">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden"><span className="flex items-center gap-2"><Globe size={16} className="text-azul"/><span className="text-sm font-medium">Cuentas</span></span><ChevronDown size={13} className="transition group-open:rotate-180"/></summary>
               <div className="space-y-3 border-t border-borde p-4 sm:p-5">
-              <p className="text-xs leading-5 text-tinta-apagado">{redes.length > 0 && redes.every(red => red === "facebook" ? Boolean(facebook) : Boolean(ig)) ? "Tus cuentas están conectadas. Ahora podemos publicar automáticamente tu contenido programado." : "Conectá las cuentas seleccionadas después de preparar tu primera semana."}</p>
-              {redes.length ? redes.map((red) => {
+              <p className="text-xs leading-5 text-tinta-apagado">{redesConectadas.length === 2 ? "Tus cuentas están conectadas. Ahora podemos publicar automáticamente tu contenido programado." : "Conectá Facebook e Instagram. Podés usar en la próxima semana cualquier red que tengas conectada, aunque no la hayas usado en la Semana 1."}</p>
+              {redesCuentas.map((red) => {
                 const conexion = red === "facebook" ? facebook : ig;
                 const conectada = Boolean(conexion);
                 return <div key={red} className="flex flex-wrap items-center justify-between gap-3 border-t border-borde py-3 first:border-t-0">
@@ -2180,7 +2182,7 @@ function infoPersonal(datos, pedido) {
                     </button>}
                   </div>
                 </div>;
-              }) : <p className="text-xs text-tinta-apagado">Todavía no hay redes elegidas para este pedido.</p>}
+              })}
               {/* Threads: proximo. No se conecta todavia. */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde py-3 opacity-60">
                 <div className="flex min-w-0 items-center gap-3">
@@ -2189,7 +2191,7 @@ function infoPersonal(datos, pedido) {
                     <p className="text-[11px] text-tinta-apagado">Próximamente</p></div>
                 </div>
               </div>
-              {instagramError && redes.includes("instagram") && <p className="mt-2 text-[11px] text-amber-700">Estado de Instagram temporalmente no disponible: {instagramError}</p>}
+              {instagramError && <p className="mt-2 text-[11px] text-amber-700">Estado de Instagram temporalmente no disponible: {instagramError}</p>}
               </div>
             </details>
 
@@ -2424,18 +2426,22 @@ function infoPersonal(datos, pedido) {
                 {!autorizacionLista && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional.</p>}
                 <div className="grid gap-2 sm:grid-cols-3">
                   {[{nombre:"Facebook",red:"facebook",publicaciones:"Hasta 4 publicaciones",precioARS:"$5.990/semana",precioUSD:"$5 USD"},{nombre:"Instagram",red:"instagram",publicaciones:"Hasta 7 publicaciones",precioARS:"$5.990/semana",precioUSD:"$5 USD"},{nombre:"Ambas",red:"ambas",publicaciones:"Hasta 11 publicaciones",precioARS:"$7.990/semana",precioUSD:"$7 USD",descuento:"25% de ahorro"}].map(op=><button type="button" key={op.red}
-                    disabled={!autorizacionLista || (op.red==="ambas" ? !(redes.includes("instagram")&&redes.includes("facebook")) : !redes.includes(op.red))}
-                    title={op.red==="ambas" ? "Necesitás tener ambas redes vinculadas" : "Red no incluida en el pedido inicial"}
+                    disabled={!autorizacionLista || (op.red==="ambas" ? !(redesConectadas.includes("instagram")&&redesConectadas.includes("facebook")) : !redesConectadas.includes(op.red))}
+                    title={op.red==="ambas" ? "Conectá Facebook e Instagram en Cuentas para elegir Ambas" : "Conectá esta red en Cuentas para elegirla en la próxima semana"}
                     onClick={()=>setPlanSemanal(v=>({...v,[p.pedidoId]:op.red}))}
                     className={`relative rounded-sm border px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-40 ${planSemanal[p.pedidoId]===op.red?"border-azul bg-azul-suave":"border-borde bg-crema"}`}>
                     {op.descuento && <span className="absolute right-2 top-2 rounded-full bg-emerald-800 px-2 py-0.5 text-[11px] font-medium text-white">{op.descuento}</span>}<div className="flex items-center gap-1.5"><span className="flex items-center gap-1">{op.red === "facebook" ? <LogoRed red="facebook" size={18} /> : op.red === "instagram" ? <LogoRed red="instagram" size={18} /> : <><LogoRed red="facebook" size={18} /><LogoRed red="instagram" size={18} /></>}</span><p className="text-sm font-medium">{op.nombre}</p></div><p className="mt-0.5 text-xs text-tinta-apagado">{op.publicaciones}</p>
-                    <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5"><span className="text-lg font-medium">{op.precioARS}</span><span className="text-xs font-medium text-tinta-suave">• {op.precioUSD}</span></p>
+                    {(personal?.pais && personal.pais !== "No informado" && personal.pais !== "Argentina") ? (
+  <p className="mt-1"><span className="text-xl font-medium">{op.precioUSD.split(" ")[0]}</span><span className="text-xs font-medium text-tinta-suave"> USD/semana</span></p>
+) : (
+  <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5"><span className="text-xl font-medium">{op.precioARS.split("/")[0]}</span><span className="text-xs font-medium text-tinta-suave">/semana</span><span className="text-xs font-medium text-tinta-suave">• {op.precioUSD}/semana</span></p>
+)}
                   </button>)}
                 </div>
                 {planSemanal[p.pedidoId] && <div className="space-y-2 border-t border-borde pt-3">
                   <p className="text-sm font-medium">Elegí como abonar</p>
                   <div className="space-y-2"><button type="button" aria-pressed={medioSemanal[p.pedidoId]==="transferencia"} data-metodo="transferencia"
- className={`flex w-full items-center justify-center gap-2 rounded-sm px-4 py-2 min-h-[40px] text-sm font-medium bg-black ${perfil?.pais && perfil.pais !== "Argentina" ? " hidden" : ""} text-white transition ${medioSemanal[p.pedidoId]==="transferencia" ? " scale-[1.03] shadow-[0_12px_28px_rgba(0,0,0,0.28)]" : "opacity-90 hover:opacity-100 scale-100 shadow-none"}`}
+ className={`flex w-full items-center justify-center gap-2 rounded-sm px-4 py-2 min-h-[40px] text-sm font-medium bg-black ${personal?.pais && personal.pais !== "No informado" && personal.pais !== "Argentina" ? " hidden" : ""} text-white transition ${medioSemanal[p.pedidoId]==="transferencia" ? " scale-[1.03] shadow-[0_12px_28px_rgba(0,0,0,0.28)]" : "opacity-90 hover:opacity-100 scale-100 shadow-none"}`}
                     onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"transferencia"}))}><Landmark size={18} className="text-white" />Transferencia bancaria</button>
                     <button type="button" aria-label="Pagar con PayPal" aria-pressed={medioSemanal[p.pedidoId]==="paypal"}
  className={`flex w-full items-center justify-center rounded-sm px-4 py-2 min-h-[40px] transition ${medioSemanal[p.pedidoId]==="paypal" ? "bg-[#FFC439] scale-[1.03] shadow-[0_12px_28px_rgba(0,0,0,0.28)]" : "bg-[#FFC439] hover:brightness-95 scale-100 shadow-none"}`}
