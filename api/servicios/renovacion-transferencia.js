@@ -102,6 +102,9 @@ export async function ejecutarRenovacionTransferencia(request,env){
     return await conDB(env,async db=>{
       // FASE7_UNA_CONEXION_DB_20261024: verificar sesion y pedido con una conexion.
       const usuario=await obtenerClienteRegistrado(request,env,db);
+  // Solo Argentina puede usar transferencia
+  const paisCliente = usuario?.pais || usuario?.perfil?.pais || usuario?.cliente?.pais || "";
+  if (paisCliente && paisCliente !== "Argentina") { return resp({ ok: false, error: "La transferencia en pesos argentinos solo está disponible en Argentina." }, 403); }
       if(!usuario)return resp({ok:false,error:'Iniciá sesión para administrar tus renovaciones.'},401);
       if(!PEDIDO.test(pedidoId||''))return resp({ok:false,error:'Pedido inválido.'},400);
       const padre=await buscarPedidoPadre(db,usuario,pedidoId);

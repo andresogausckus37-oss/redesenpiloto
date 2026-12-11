@@ -2434,11 +2434,11 @@ function infoPersonal(datos, pedido) {
                 </div>
                 {planSemanal[p.pedidoId] && <div className="space-y-2 border-t border-borde pt-3">
                   <p className="text-sm font-medium">Elegí como abonar</p>
-                  <div className="space-y-2"><button type="button" aria-pressed={medioSemanal[p.pedidoId]==="transferencia"}
- className={`flex w-full items-center justify-center gap-2 rounded-sm px-4 py-3 min-h-[48px] text-sm font-medium bg-black text-white transition ${medioSemanal[p.pedidoId]==="transferencia" ? " scale-[1.03] shadow-lg" : "opacity-90 hover:opacity-100 scale-100 shadow-sm"}`}
+                  <div className="space-y-2"><button type="button" aria-pressed={medioSemanal[p.pedidoId]==="transferencia"} data-metodo="transferencia"
+ className={`flex w-full items-center justify-center gap-2 rounded-sm px-4 py-2 min-h-[40px] text-sm font-medium bg-black ${perfil?.pais && perfil.pais !== "Argentina" ? " hidden" : ""} text-white transition ${medioSemanal[p.pedidoId]==="transferencia" ? " scale-[1.03] shadow-[0_12px_28px_rgba(0,0,0,0.28)]" : "opacity-90 hover:opacity-100 scale-100 shadow-none"}`}
                     onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"transferencia"}))}><Landmark size={18} className="text-white" />Transferencia bancaria</button>
                     <button type="button" aria-label="Pagar con PayPal" aria-pressed={medioSemanal[p.pedidoId]==="paypal"}
- className={`flex w-full items-center justify-center rounded-sm px-4 py-3 min-h-[48px] transition ${medioSemanal[p.pedidoId]==="paypal" ? "bg-[#FFC439] scale-[1.03] shadow-lg" : "bg-[#FFC439] hover:brightness-95 scale-100 shadow-sm"}`}
+ className={`flex w-full items-center justify-center rounded-sm px-4 py-2 min-h-[40px] transition ${medioSemanal[p.pedidoId]==="paypal" ? "bg-[#FFC439] scale-[1.03] shadow-[0_12px_28px_rgba(0,0,0,0.28)]" : "bg-[#FFC439] hover:brightness-95 scale-100 shadow-none"}`}
                     onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"paypal"}))}><img src="/paypal-logo.png" alt="PayPal" className="h-6 w-auto" /></button></div>
                   {medioSemanal[p.pedidoId]==="paypal" &&
                     <RenovacionPaypalReal pedidoId={p.pedidoId} seleccion={planSemanal[p.pedidoId]} alActualizar={setRenovacionReal}/>}
