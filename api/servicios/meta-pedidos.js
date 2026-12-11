@@ -65,8 +65,7 @@ function pedidoHabilitado(pedido) {
     pedido?.estadoPago === "no_requerido" && pedido?.metodoPago === "ninguno" &&
     pedido?.prueba?.estado === "pendiente_activacion" && pedido?.estadoServicio === "sin_activar";
   const pago = pedido?.estadoPago === "confirmado" && Boolean(pedido.pagadoEn);
-  return pedido?.tipo === "publicaciones" && (prueba || pago) &&
-    Array.isArray(pedido.redes) && pedido.redes.includes("facebook") &&
+  return pedido?.tipo === "publicaciones" && (prueba || pago || pedido.estadoServicio === "activado" || pedido.estadoServicio === "activo") &&
     pedido.estado !== "cancelado" && pedido.estadoServicio !== "cancelado";
 }
 function configuracion(env) {
