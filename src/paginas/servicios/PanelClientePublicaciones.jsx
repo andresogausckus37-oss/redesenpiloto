@@ -826,7 +826,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
     <div className={`${CARD} p-4 sm:p-5`}>
       <h2 className="text-sm font-medium">{modoRenovacion ? `Programar nueva semana · Semana ${pedidoRenovacion.numeroSemana || 2}` : "Programá tu primera semana"}</h2>
       <p className="mt-1 text-xs leading-5 text-tinta-apagado">{modoRenovacion ? "Configurá los cuatro contenidos de tu semana pagada. Se enviarán a revisión administrativa antes de publicarse." : "Prepará tu contenido semanal y envialo para que lo revisemos y publiquemos en tus cuentas."}</p>
-      <p className="mt-2 rounded-sm border border-azul-claro bg-azul-super-claro px-3 py-2 text-xs leading-5 text-tinta"><strong>Cómo funcionan los días:</strong> hoy no se puede publicar. Si enviás antes de las 18:00 (hora Argentina), tu semana puede empezar mañana. Si enviás después de las 18:00 (hora Argentina), tu semana empieza pasado mañana, para que podamos revisarla y publicarla a tiempo. </p>
+      <p className="mt-2 rounded-sm border border-azul-claro bg-azul-super-claro px-3 py-2 text-xs leading-5 text-tinta"><strong>Cómo funcionan los días:</strong> hoy no se puede publicar. Si enviás antes de las 18:00 (tu hora local), tu semana puede empezar mañana. Si enviás después de las 18:00 (tu hora local), tu semana empieza pasado mañana, para que podamos revisarla y publicarla a tiempo. </p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
           <p className="mb-2 text-xs font-medium">Facebook e Instagram</p>
@@ -2256,6 +2256,21 @@ function infoPersonal(datos, pedido) {
                   </div></>;
                 }) : <p className="py-2 text-xs text-tinta-apagado">Todavía no hay contenidos cargados.</p>}</div>
                 {Array.isArray(p.historias) && p.historias.length > 0 && <div className="mt-3 space-y-1"><div className="flex items-center gap-2 border-t border-borde pt-3 pb-1"><Camera size={14} className="shrink-0 text-azul"/><h4 className="text-xs font-medium">Historias</h4></div>{p.historias.map((h, i) => <div key={h.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-borde py-3 last:border-b-0 text-xs"><div className="min-w-0 space-y-1"><p className="font-medium text-tinta">Historia {i + 1} · {h.tipo === "reel" ? "Video" : "Imagen"} 9:16</p><p className="text-[11px] text-tinta-apagado">{fechaContenido(h, detalle?.zonaHoraria)} · {h.llevaEnlace || h.modo === "con_notificacion" ? "Con notificación" : "Automática"}{h.textoEnlace ? ` · ${h.textoEnlace}` : ""}</p></div><Etiqueta valor={h.estado} texto={h.estado === "publicado" ? undefined : "Por confirmar"} /></div>)}</div>}
+                {contenidosVistos.filter(h => String(h.id || '').startsWith('historia-') && h.soloAviso && h.fechaHoraDefinitiva && new Date(h.fechaHoraDefinitiva) <= new Date() && !JSON.stringify(h.estadoPorRed || '').includes('publicada') && h.estado !== 'publicada').length > 0 && (
+                  <div style={{ border: '1px solid #f59e0b', background: '#fffbeb', borderRadius: 8, padding: 12, marginTop: 12 }}>
+                    <h3 style={{ margin: '0 0 8px 0' }}>Historias por publicar</h3>
+                    <p style={{ margin: '0 0 12px 0' }}>Publicalas a mano desde tu app. Descarga el archivo, subilo a tu historia y agrega el enlace / sticker que indicaste.</p>
+                    {contenidosVistos.filter(h => String(h.id || '').startsWith('historia-') && h.soloAviso && h.fechaHoraDefinitiva && new Date(h.fechaHoraDefinitiva) <= new Date() && !JSON.stringify(h.estadoPorRed || '').includes('publicada') && h.estado !== 'publicada').map(h => (
+                      <div key={h.id} style={{ borderTop: '1px solid #fde68a', paddingTop: 10, marginTop: 10 }}>
+                        <div><strong>{'Historia ' + String(h.id || '').replace('historia-', '')}</strong>{h.textoEnlace ? (' - ' + h.textoEnlace) : ''}</div>
+                        <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                          {(h.archivoUrl || (h.archivos && h.archivos[0])) ? (<a href={h.archivoUrl || h.archivos[0]} download target="_blank" rel="noreferrer" style={{ padding: '8px 12px', background: '#2563eb', color: 'white', borderRadius: 6, textDecoration: 'none' }}>Descargar</a>) : null}
+                          <button onClick={async () => { try { const r = await fetch('/api/servicios/publicaciones/marcar-historia-publicada', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedidoId: p.pedidoId, contenidoId: h.contenidoId || h.id, semanaId: p.pedidoId, numeroSemana: 1 }) }); const j = await r.json().catch(() => ({})); if (j.ok) window.location.reload(); else alert((j.error || 'No se pudo marcar') + ' | ' + JSON.stringify(j.debug || {})); } catch (e) { alert('No se pudo marcar'); } }} style={{ padding: '8px 12px', background: '#16a34a', color: 'white', border: 0, borderRadius: 6, cursor: 'pointer' }}>Marcar como publicada</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>)}
                 
               {/* La autorización sigue siendo explícita cuando el servidor la exige.
@@ -2264,7 +2279,7 @@ function infoPersonal(datos, pedido) {
                   Antes el cliente no podía autorizar porque admin no había marcado revisado,
                   y admin no podía avanzar porque faltaba la autorización.
                   El servidor en /solicitud/confirmar sigue validando todo. */}
-              {p.modalidad === "prueba_gratuita" && !tieneEstadoActivo(p) && p.estadoServicio !== "activado" && (!solicitud?.vigente || solicitud?.requiereNuevaConfirmacion || !solicitud) && (true /* TEMP_PRUEBA_MEXICO */ || cuentasConectadas || solicitud?.motivos?.length > 0) && (
+              {p.modalidad === "prueba_gratuita" && !tieneEstadoActivo(p) && p.estadoServicio !== "activado" && (!solicitud?.vigente || solicitud?.requiereNuevaConfirmacion || !solicitud) && (cuentasConectadas || solicitud?.motivos?.length > 0) && (
                 <div id={`autorizacion-${p.pedidoId}`} className="mt-4 space-y-2 border-t border-borde pt-3">
                   {solicitud?.motivos?.length > 0 && <p className="flex items-start gap-2 text-xs text-amber-700"><CloudUpload size={16} className="mt-0.5 shrink-0" /> <span>{solicitud.motivos.join(" · ")}</span></p>}
                   {!tieneSubidaPendiente(p) && (<label className="flex items-start gap-2 text-xs leading-5 text-tinta-suave">
@@ -2344,11 +2359,11 @@ function infoPersonal(datos, pedido) {
   <div style={{ border: '1px solid #f59e0b', background: '#fffbeb', borderRadius: 8, padding: 12, marginBottom: 12 }}>
     <h3 style={{ margin: '0 0 8px 0' }}>Historias por publicar</h3>
     <p style={{ margin: '0 0 12px 0' }}>Publicalas a mano desde tu app. Descarga el archivo, subilo a tu historia y agrega el enlace / sticker que indicaste.</p>
-    {(semana.historias || []).filter(h => h.soloAviso && h.fechaHoraDefinitiva && new Date(h.fechaHoraDefinitiva) <= new Date() && !JSON.stringify(h.estadoPorRed || '').includes('publicada')).map(h => (
+    {(semana.historias || []).filter(h => h.soloAviso && h.fechaHoraDefinitiva && new Date(h.fechaHoraDefinitiva) <= new Date() && !JSON.stringify(h.estadoPorRed || '').includes('publicada') && h.estado !== 'publicada' && !h.publicadaManualEn).map(h => (
       <div key={h.id} style={{ borderTop: '1px solid #fde68a', paddingTop: 10, marginTop: 10 }}>
         <div><strong>{h.etiqueta || ('Historia ' + (h.numero || ''))}</strong>{h.textoEnlace ? (' - ' + h.textoEnlace) : ''}</div>
         <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-          {(h.archivoUrl || (h.archivos && h.archivos[0])) ? (<a href={h.archivoUrl || h.archivos[0]} target="_blank" rel="noreferrer" style={{ padding: '8px 12px', background: '#2563eb', color: 'white', borderRadius: 6, textDecoration: 'none' }}>Descargar</a>) : null}
+          {(h.archivoUrl || (h.archivos && h.archivos[0])) ? (<a href={h.archivoUrl || h.archivos[0]} download target="_blank" rel="noreferrer" style={{ padding: '8px 12px', background: '#2563eb', color: 'white', borderRadius: 6, textDecoration: 'none' }}>Descargar</a>) : null}
           <button onClick={async () => { try { const r = await fetch('/api/servicios/publicaciones/marcar-historia-publicada', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedidoId: (typeof p !== 'undefined' && p?.pedidoId) || semana.pedidoId || semana._id || semana.id, contenidoId: h.contenidoId || h.id || ('historia-' + (h.numero || '')), semanaId: semana.id || semana._id, numeroSemana: semana.numeroSemana }) }); const j = await r.json().catch(() => ({})); if (j.ok) window.location.reload(); else alert((j.error||'No se pudo marcar') + ' | ' + JSON.stringify(j.debug||{})); } catch (e) { alert('No se pudo marcar'); } }} style={{ padding: '8px 12px', background: '#16a34a', color: 'white', border: 0, borderRadius: 6, cursor: 'pointer' }}>Marcar como publicada</button>
       </div>
       </div>

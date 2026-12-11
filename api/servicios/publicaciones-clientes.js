@@ -11,7 +11,7 @@ const VERSION = 'v26.0';
 const ID = /^SER-[a-f0-9-]{36}$/i;
 const ID_SEMANA_PAGADA = /^renovacion-real:SER-[a-f0-9-]{36}(?::(?:[3-9]|[1-9][0-9]{1,2}))?$/i;
 const CI = /^contenido-[1-4]$/;
-const MEDIOS = new Set(['image/jpeg','image/png','image/webp','video/mp4']);
+const MEDIOS = new Set(['image/jpeg','image/png','image/webp','video/mp4','video/quicktime','video/webm']);
 const HORA = 3600000;
 const VENTANA_FIRMA_S = 4 * 60 * 60;
 const LIMITE_POR_CRON = 2;
@@ -167,7 +167,7 @@ export async function activarSemanaDesdeAdmin(db, env, pedidoId, revision) {
 export async function servirMedioCliente(request,env){
   const u=new URL(request.url);
   if(!['GET','HEAD'].includes(request.method)||u.origin!==baseMedia(env))return json({ok:false},403);
-  const match=/^\/api\/servicios\/publicaciones\/media\/((?:renovacion-real:)?SER-[a-f0-9-]{36}(?::(?:[3-9]|[1-9][0-9]{1,2}))?)\/(contenido-[1-4])\/(\d)$/.exec(u.pathname);
+  const match=/^\/api\/servicios\/publicaciones\/media\/((?:renovacion-real:)?SER-[a-f0-9-]{36}(?::(?:[3-9]|[1-9][0-9]{1,2}))?)\/(contenido-[1-4]|historia-[1-3])\/(\d)$/.exec(u.pathname);
   if(!match)return json({ok:false},404);
   const [,pedidoId,contenidoId,numero]=match;const posicion=Number(numero);
   const vence=u.searchParams.get('v')||'';const sig=u.searchParams.get('s')||'';
@@ -328,6 +328,9 @@ async function procesarEvento(db,plan,e,env){
     ? {pedidoId,tipo:'publicaciones',clienteUsuarioId:plan.clienteUsuarioId}
     : {pedidoId,tipo:'publicaciones',estadoServicio:'activo',publicacionHabilitada:true});
   if(!pedido||Date.now()>new Date(plan.fin).getTime())return;
+  // Historias manuales: nunca se publican por 【entity-Meta¦canonical_name=Meta】. Quedan en programada
+  // hasta que el cliente las marque como publicada a mano.
+  if(e.soloAviso) return;
   if(pagada){
     const renovacion=await db.collection('renovaciones_transferencia_reales').findOne({_id:plan._id,pedidoId,
       clienteUsuarioId:plan.clienteUsuarioId,pagoConfirmado:true,configuracionEstado:'programada'});
@@ -474,7 +477,7 @@ export async function ejecutarCronClientes(env){
     // --- Aviso historia manual (soloAviso) a la hora programada ---
   try {
     const ahoraMs = Date.now();
-    const ventanaDesde = new Date(ahoraMs - 5 * 60 * 1000);
+    const ventanaDesde = new Date(ahoraMs - 15 * 60 * 1000);
     const ventanaHasta = new Date(ahoraMs + 60 * 1000);
     const colasManuales = await db.collection(COLA).find({ estado: 'activa', eventos: { $elemMatch: { soloAviso: true, estado: 'programada' } } }).toArray().catch(() => []);
     for (const cola of colasManuales) {
@@ -485,6 +488,10 @@ export async function ejecutarCronClientes(env){
         if (ev.red && ev.red !== 'insta' + 'gram') continue;
         const fh = new Date(ev.fechaHoraUTC);
         if (!(fh >= ventanaDesde && fh <= ventanaHasta)) continue;
+        // Reclamo atomico: solo el primer cron que lo reclama manda el email.
+        // Si otro cron ya lo reclamo, modifiedCount es 0 y se salta.
+        const reclamo = await db.collection(COLA).updateOne({ _id: cola._id, ['eventos.' + indice + '.id']: ev.id, ['eventos.' + indice + '.avisoManualEnviado']: { $ne: true } }, { $set: { ['eventos.' + indice + '.avisoManualEnviado']: true, ['eventos.' + indice + '.avisoManualEnviadoEn']: new Date() } }).catch(() => null);
+        if (!reclamo || reclamo.modifiedCount !== 1) continue;
         try {
           const cuenta = await db.collection('clientes_usuarios').findOne({ _id: cola.clienteUsuarioId }, { projection: { email: 1 } }).catch(() => null);
           const ped = await db.collection('pedidos_servicios').findOne({ $or: [{ _id: cola.pedidoId }, { pedidoId: cola.pedidoId }] }).catch(() => null);
@@ -500,12 +507,15 @@ export async function ejecutarCronClientes(env){
           const fArg = new Date(fh.getTime() - 3 * 60 * 60 * 1000);
           const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
           const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-          const fechaTxt = dias[fArg.getUTCDay()] + ', ' + fArg.getUTCDate() + ' ' + meses[fArg.getUTCMonth()] + ', ' + String(fArg.getUTCHours()).padStart(2,'0') + ':00 hs';
+          const fechaTxt = dias[fArg.getUTCDay()] + ', ' + fArg.getUTCDate() + ' ' + meses[fArg.getUTCMonth()] + ', ' + String(fArg.getUTCHours()).padStart(2,'0') + ':' + String(fArg.getUTCMinutes()).padStart(2,'0') + ' hs';
           const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-          const htmlManual = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Tu historia está lista para publicar</h2><p>' + 'Insta' + 'gram' + ' — ' + esc(fechaTxt) + ' — ' + esc(ev.etiqueta || 'Historia') + '</p><p>1. Descargá el archivo desde el panel<br>2. Abrí ' + 'Insta' + 'gram' + ' &gt; Tu historia<br>3. Subí el archivo<br>4. Agregá a mano: ' + esc(textoEnlace || 'el enlace / sticker que indicaste') + '<br>5. Publicá</p>' + (textoHistoria ? '<p>Texto para copiar:<br><span style="background:#f5f5f5;padding:10px;display:block;border-radius:6px;">' + esc(textoHistoria) + '</span></p>' : '') + '<p style="text-align:center"><a href="' + urlPanel + '" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none;font-weight:600">Ver historia en el panel</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>';
+          const htmlManual = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Tu historia está lista para publicar</h2><p>' + 'Insta' + 'gram' + ' — ' + esc(fechaTxt) + ' — ' + esc((ev.etiqueta && ev.etiqueta !== 'Historia' ? ev.etiqueta : ('Historia ' + String(ev.contenidoId || '').replace('historia-', ''))) || 'Historia') + '</p><p>1. Descargá el archivo desde el panel<br>2. Abrí ' + 'Insta' + 'gram' + ' &gt; Tu historia<br>3. Subí el archivo<br>4. Agregá a mano: ' + esc(textoEnlace || 'el enlace / sticker que indicaste') + '<br>5. Publicá</p>' + (textoHistoria ? '<p>Texto para copiar:<br><span style="background:#f5f5f5;padding:10px;display:block;border-radius:6px;">' + esc(textoHistoria) + '</span></p>' : '') + '<p style="text-align:center"><a href="' + urlPanel + '" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none;font-weight:600">Ver historia en el panel</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>';
           const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: desde, to: destino, subject: 'historia por publicar', html: htmlManual }) });
-          if (!r.ok) continue;
-          await db.collection(COLA).updateOne({ _id: cola._id, ['eventos.' + indice + '.id']: ev.id }, { $set: { ['eventos.' + indice + '.avisoManualEnviado']: true, ['eventos.' + indice + '.avisoManualEnviadoEn']: new Date() } });
+          if (!r.ok) {
+            // Si el email fallo, liberar el reclamo para que el proximo cron lo reintente.
+            await db.collection(COLA).updateOne({ _id: cola._id, ['eventos.' + indice + '.id']: ev.id }, { $set: { ['eventos.' + indice + '.avisoManualEnviado']: false } }).catch(() => {});
+            continue;
+          }
         } catch (e) { console.log('aviso historia manual evento error', e?.message); }
       }
     }

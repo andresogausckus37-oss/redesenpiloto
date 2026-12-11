@@ -1378,6 +1378,31 @@ if (url.pathname === "/api/visitas") {
   }
 }
 
+    // TEMP_SIMULAR_HISTORIAS: adelanta las 3 historias de una semana a ahora para probar email + bloque + Descargar. Solo para pruebas, revertir despues.
+    if (url.pathname === "/api/admin/servicios/publicaciones/simular-historias") {
+      if (!adminAutorizadoWorker(request, env)) return Response.json({ ok: false, error: "No autorizado" }, { status: 401 });
+      const pedidoId = url.searchParams.get("pedidoId") || "";
+      if (!/^SER-[a-f0-9-]{36}$/i.test(pedidoId)) return Response.json({ ok: false, error: "Pedido invalido" }, { status: 400 });
+      const { MongoClient } = await import("mongodb");
+      const cliente = new MongoClient(env.MONGODB_URI);
+      try {
+        await cliente.connect();
+        const db = cliente.db("andres_imprimibles");
+        const cola = await db.collection("calendarios_clientes_activos").findOne({ _id: pedidoId, estado: "activa" });
+        if (!cola) return Response.json({ ok: false, error: "Semana no activa" }, { status: 404 });
+        const ahora = new Date(Date.now() + 2 * 60 * 1000);
+        // Reparar: si quedaron en atencion_manual por el bug, volverlas a programada
+        // para que el bloque y el aviso vuelvan a funcionar.
+        let modificados = 0;
+        const eventos = (cola.eventos || []).map(e => {
+          if (!String(e.contenidoId || "").startsWith("historia-")) return e;
+          modificados++;
+          return { ...e, fechaHoraUTC: ahora.toISOString(), soloAviso: true, avisoManualEnviado: false, estado: "programada", motivo: undefined, revisarEn: undefined };
+        });
+        await db.collection("calendarios_clientes_activos").updateOne({ _id: pedidoId }, { $set: { eventos } });
+        return Response.json({ ok: true, pedidoId, modificados, fechaSimulada: ahora.toISOString() });
+      } finally { await cliente.close().catch(() => {}); }
+    }
     if (url.pathname.startsWith("/api/servicios/publicaciones/media/")) {
       return servirMedioCliente(request, env);
     }

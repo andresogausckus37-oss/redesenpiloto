@@ -1,6 +1,7 @@
 // Datos de perfil y conexiones para el panel privado de Comunidad Semanal.
 // No activa pruebas ni publica. No usa ni modifica las conexiones de Mega Bazar.
 import { obtenerClienteRegistrado } from './clientes-acceso.js';
+import crypto from 'node:crypto';
 
 const DB = 'andres_imprimibles';
 const RAIZ = '/api/servicios/clientes/panel/detalles';
@@ -23,6 +24,13 @@ function enlacePublicadoSeguro(valor) {
     return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : '';
   } catch { return ''; }
 }
+const MEDIA = '/api/servicios/publicaciones/media/';
+const VENTANA_FIRMA_S = 4 * 60 * 60;
+function urlMedia(env, pedidoId, contenidoId, posicion) {
+  const vence = Math.floor(Date.now() / 1000) + VENTANA_FIRMA_S;
+  const sig = crypto.createHmac('sha256', String(env?.SERVICIO_CLIENTES_MEDIA_FIRMA_SECRET || '')).update(`comunidad-media-v1\n${pedidoId}\n${contenidoId}\n${posicion}\n${vence}`).digest('hex');
+  return `https://redesenpiloto.com.ar${MEDIA}${pedidoId}/${contenidoId}/${posicion}?v=${vence}&s=${sig}`;
+}
 function miniContenido(c) {
   // Solo URLs públicas https. No devolver claves R2 ni tokens internos.
   const urls = {};
@@ -36,6 +44,11 @@ function miniContenido(c) {
     descripcion:texto(c?.descripcion,1500), ctaInstagram:texto(c?.ctaInstagram,100),
     ctaFacebook:texto(c?.ctaFacebook,100), hashtags:texto(c?.hashtags,240),
     urlFacebook:texto(c?.urlFacebook,500), estado:texto(c?.estado,40),
+    contenidoId:texto(c?.contenidoId || c?.id,60),
+    soloAviso:!!(c?.soloAviso || c?.llevaEnlace || c?.modo === 'con_notificacion'),
+    llevaEnlace:!!c?.llevaEnlace, textoEnlace:texto(c?.textoEnlace,500),
+    archivoUrl:texto(c?.archivoUrl || c?.url || c?.mediaUrl || (Array.isArray(c?.archivos) && c.archivos[0] ? (c.archivos[0].url || c.archivos[0].enlace || c.archivos[0].clave || '') : ''),500),
+    numero:c?.numero || null,
     fechaHoraDefinitiva:c?.fechaHoraDefinitiva || null,
     diaPreferido:texto(c?.diaPreferido,30), horaLocalPreferida:texto(c?.horaLocalPreferida,10),
     publicadoEn:Array.isArray(c?.publicadoEn) ? c.publicadoEn.filter(red=>['facebook','instagram'].includes(red)) : [],
@@ -114,7 +127,7 @@ export async function ejecutarDetallesPanel(request,env) {
           zonaHoraria:plan.zonaHoraria||'',inicio:plan.inicio&&new Date(plan.inicio).getUTCHours()===0?new Date(new Date(plan.inicio).getTime()+3*3600000).toISOString():plan.inicio,fin:plan.fin&&new Date(plan.fin).getUTCHours()===0?new Date(new Date(plan.fin).getTime()+3*3600000).toISOString():plan.fin,
           estado:plan.estado,programadas:eventos.length,realizadas:eventos.filter(e=>e.estado==='publicada').length,
           total:4*(r.redes?.length||0)+(Array.isArray(r.redes)&&r.redes.includes('instagram')?(r.configuracion?.historias||[]).length:0),contenidos,
-          historias:(r.configuracion?.historias||r.calendario?.configuracion?.historias||r.calendario?.historias||[]).map(h=>{ const porRed=eventos.filter(e=>e.contenidoId===h.id); return { id:texto(h.id,60), tipo:texto(h.tipo,30), formato:"9:16", diaPreferido:texto(h.diaPreferido,30), horaLocalPreferida:texto(h.horaLocalPreferida,10), llevaEnlace:!!h.llevaEnlace, textoEnlace:texto(h.textoEnlace,500), soloAviso:(porRed.length?!!porRed.find(e=>e.soloAviso):!!h.soloAviso), publicadaManualEn:texto(h.publicadaManualEn||'',40), contenidoId:texto(h.contenidoId||h.id||'',60), archivos:Array.isArray(h.archivos)?h.archivos.map(a=>typeof a==='string'?a:(a.url||a.enlace||a.clave||'' )).filter(Boolean):[], archivoUrl:texto(h.archivoUrl||h.url||h.mediaUrl||(h.archivos&&h.archivos[0]?(h.archivos[0].url||h.archivos[0].enlace||h.archivos[0].clave||'' ):''),500), avisoManualEnviado:!!porRed.find(e=>e.avisoManualEnviado), modo:texto(h.modo,30), estado:texto(h.estado,40), fechaHoraDefinitiva:porRed[0]?.fechaHoraUTC||null, estadoPorRed:Object.fromEntries(porRed.map(e=>[e.red,e.estado==='publicada'?'publicado':e.estado==='atencion_manual'?'error':'programado'])), urlsPublicadas:{}}; })});
+          historias:(r.configuracion?.historias||r.calendario?.configuracion?.historias||r.calendario?.historias||[]).map(h=>{ const porRed=eventos.filter(e=>e.contenidoId===h.id); return { id:texto(h.id,60), tipo:texto(h.tipo,30), formato:"9:16", diaPreferido:texto(h.diaPreferido,30), horaLocalPreferida:texto(h.horaLocalPreferida,10), llevaEnlace:!!h.llevaEnlace, textoEnlace:texto(h.textoEnlace,500), soloAviso:(porRed.length?!!porRed.find(e=>e.soloAviso):!!h.soloAviso), publicadaManualEn:texto(h.publicadaManualEn||'',40), contenidoId:texto(h.contenidoId||h.id||'',60), archivos:Array.isArray(h.archivos)?h.archivos.map(a=>typeof a==='string'?a:(a.url||a.enlace||a.clave||'' )).filter(Boolean):[], archivoUrl:urlMedia(env, r._id, texto(h.id||h.contenidoId||'historia-1',60), 0), avisoManualEnviado:!!porRed.find(e=>e.avisoManualEnviado), modo:texto(h.modo,30), estado:texto(h.estado,40), fechaHoraDefinitiva:porRed[0]?.fechaHoraUTC||null, estadoPorRed:Object.fromEntries(porRed.map(e=>[e.red,e.estado==='publicada'?'publicado':e.estado==='atencion_manual'?'error':'programado'])), urlsPublicadas:{}}; })});
       }
       const ultimo=documentos[0];
       const perfil = {
@@ -134,9 +147,12 @@ export async function ejecutarDetallesPanel(request,env) {
             const porRed=eventos.filter(e=>e.contenidoId===c.id);
             const definitiva=porRed.find(e=>Number.isFinite(Date.parse(e.fechaHoraUTC||'')))?.fechaHoraUTC;
             if (definitiva) minimo.fechaHoraDefinitiva=definitiva;
+            if (String(minimo.id||'').startsWith('historia-')) minimo.archivoUrl=urlMedia(env, p.pedidoId, minimo.id, 0);
             minimo.estadoPorRed={...minimo.estadoPorRed,...Object.fromEntries(porRed.map(e=>[
-              e.red,e.estado==='publicada'?'publicado':e.estado==='atencion_manual'?'error':'programado'
+              e.red,(e.estado==='publicada' || e.estado==='publicada_manual')?'publicado':e.estado==='atencion_manual'?'error':'programado'
             ]))};
+            const marcada = porRed.find(e=>e.estado==='publicada' || e.estado==='publicada_manual');
+            if (marcada) { minimo.estado='publicada'; minimo.publicadaManualEn=marcada.publicadaManualEn || new Date().toISOString(); }
             minimo.urlsPublicadas={...minimo.urlsPublicadas,...Object.fromEntries(porRed
               .map(e=>[e.red,enlacePublicadoSeguro(e.enlace)])
               .filter(([,enlace])=>Boolean(enlace)))};
