@@ -1430,7 +1430,7 @@ function PanelClientePublicaciones() {
   useEffect(() => {
     if (pasoTutorial !== "2") return;
     const timer = setInterval(() => {
-      const tienePedido = Boolean(document.querySelector('[id^="contenido-"]')) || document.body.innerText.includes("Semana 1");
+      const tienePedido = Boolean(document.querySelector('[id^="contenido-"]'));
       if (tienePedido) {
         // Esperar un poco a que termine el scroll automatico hacia arriba
         setTimeout(() => setMostrarTutorial(true), 600);
@@ -1466,9 +1466,15 @@ function PanelClientePublicaciones() {
     let intentos = 0;
     const timer = setInterval(() => {
       intentos++;
-      const tienePedido = Boolean(document.querySelector('[id^="contenido-"]')) || document.body.innerText.includes("Semana 1");
-      const tieneAutorizacion = Boolean(document.querySelector('[id^="autorizacion-"]'));
-      const cuentasConectadas = document.body.innerText.includes("Conectada") || document.body.innerText.includes("conectada");
+      const tienePedido = Boolean(document.querySelector('[id^="contenido-"]'));
+      const tieneAutorizacion = document.body.innerText.toLowerCase().includes("autorizo la programaci");
+      const redesEsperadas = (Array.isArray(pedido?.redes) && pedido.redes.length) ? pedido.redes : (seleccion === "ambas" ? ["facebook", "instagram"] : [seleccion]);
+const textoPanel = document.body.innerText.toLowerCase();
+const etiquetasConectadas = Array.from(document.querySelectorAll("*")).filter((el) => el.children.length === 0 && el.textContent.trim() === "Conectada");
+const redDeEtiqueta = (el) => { let n = el; for (let i = 0; i < 4 && n; i++) { n = n.parentElement; const txt = (n?.innerText || "").toLowerCase(); if (txt.includes("facebook")) return "facebook"; if (txt.includes("instagram")) return "instagram"; } return ""; };
+const fbConectada = etiquetasConectadas.some((el) => redDeEtiqueta(el) === "facebook");
+const igConectada = etiquetasConectadas.some((el) => redDeEtiqueta(el) === "instagram");
+const cuentasConectadas = redesEsperadas.length > 0 && redesEsperadas.every((red) => red === "facebook" ? fbConectada : igConectada);
       if (tienePedido && tieneAutorizacion && cuentasConectadas) {
         setMostrarTutorial(true);
         clearInterval(timer);
@@ -2301,7 +2307,7 @@ function infoPersonal(datos, pedido) {
                 </div>
               )}
               {erroresSolicitud[p.pedidoId] && <p role="alert" className="mt-2 text-xs text-red-700">{erroresSolicitud[p.pedidoId]}</p>}
-              {/* TEMP DESHABILITADO CORRECCION ADMIN: se valida en panel. Para reactivar, volver a (false) */}{archivosIncompletos && (
+              {archivosIncompletos && (
                 <details id={`archivos-${p.pedidoId}`} className="mt-4 rounded-sm border border-amber-200 bg-amber-50/50 p-3" open={undefined}
                   onToggle={e => { const abierto = e.currentTarget.open; setArchivosAbiertos(v => ({ ...v, [p.pedidoId]: abierto })); }}>
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-amber-900 [&::-webkit-details-marker]:hidden">

@@ -1058,7 +1058,7 @@ if (url.pathname.startsWith("/api/servicios/publicaciones/solicitud/")) {
 
     // Retiramos rutas de pago ficticio: no se crean ni aprueban más ensayos.
     if (url.pathname.startsWith("/api/servicios/publicaciones/transferencia-ensayo") ||
-        url.pathname.startsWith("/api/admin/servicios/publicaciones/transferencias-ensayo") && url.searchParams.get('probar-correo') !== 'prueba-por-finalizar') {
+        url.pathname.startsWith("/api/admin/servicios/publicaciones/transferencias-ensayo")) {
       return Response.json({ok:false,error:"Los ensayos de pago dejaron de estar disponibles."},{status:410});
     }
 

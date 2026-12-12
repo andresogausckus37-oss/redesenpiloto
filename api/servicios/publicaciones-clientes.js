@@ -114,7 +114,7 @@ export async function activarSemanaDesdeAdmin(db, env, pedidoId, revision) {
     }
   }
   const conexiones=await db.collection('conexiones_meta_pedidos').find({pedidoId,estado:'conectada',plataforma:{$in:pedido.redes}}).toArray();
-  if(false /* TEMP_PRUEBA_MEXICO: activar sin cuentas para ver Desde/Hasta */){
+  if(true){
   for(const red of pedido.redes){
     const c=conexiones.find(x=>x.plataforma===red);
     if(!c||!c.pageId|| (red==='instagram' && !c.instagramId))
