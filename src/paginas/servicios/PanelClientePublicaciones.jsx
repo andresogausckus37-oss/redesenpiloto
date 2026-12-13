@@ -1420,6 +1420,7 @@ function PanelClientePublicaciones() {
     setMostrarTutorial(false);
   };
   const [checkModal3, setCheckModal3] = useState(false);
+  const [avisoReembolsoCerrado, setAvisoReembolsoCerrado] = useState(() => { try { return localStorage.getItem("aviso-reembolso-cerrado") === "1"; } catch { return false; } });
   const cerrarTutorialPaso3 = () => {
     localStorage.setItem("tutorial_paso", "terminado");
     setPasoTutorial("terminado");
@@ -2431,6 +2432,10 @@ function infoPersonal(datos, pedido) {
                 </div>
                 {planSemanal[p.pedidoId] && <div className="space-y-2 border-t border-borde pt-3">
                   <p className="text-sm font-medium">Elegí como abonar</p>
+                  {!avisoReembolsoCerrado && <div className="relative rounded-sm border border-black bg-white p-3 pr-8 text-xs leading-5 text-black">
+                    La primera semana es gratuita. Las semanas pagadas no tienen reembolso: el pago reserva tu semana de publicación. Tu semana se publica completa: si algo falla de nuestro lado, lo reprogramamos sin costo.
+                    <button type="button" aria-label="Cerrar aviso" className="absolute right-2 top-1 text-sm leading-none text-black" onClick={() => { try { localStorage.setItem("aviso-reembolso-cerrado", "1"); } catch {} setAvisoReembolsoCerrado(true); }}>×</button>
+                  </div>}
                   <div className="space-y-2"><button type="button" aria-pressed={medioSemanal[p.pedidoId]==="transferencia"} data-metodo="transferencia"
  className={`flex w-full items-center justify-center gap-2 rounded-sm px-4 py-2 min-h-[40px] text-sm font-medium bg-black ${personal?.pais && personal.pais !== "No informado" && personal.pais !== "Argentina" ? " hidden" : ""} text-white transition ${medioSemanal[p.pedidoId]==="transferencia" ? " scale-[1.03] shadow-[0_12px_28px_rgba(0,0,0,0.28)]" : "opacity-90 hover:opacity-100 scale-100 shadow-none"}`}
                     onClick={()=>setMedioSemanal(v=>({...v,[p.pedidoId]:"transferencia"}))}><Landmark size={18} className="text-white" />Transferencia bancaria</button>

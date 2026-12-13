@@ -67,8 +67,8 @@ export default function Terminos() {
         </Bloque>
 
         <Bloque id="pagos" titulo="6. Pagos y reembolsos">
-          <p>Pagos vía transferencia o PayPal. Cada semana se contrata por separado: no hay cobros automáticos ni suscripción. Una semana activa o pagada no se cancela ni se reembolsa: se completa hasta el final.</p>
-          <p>Si contrataste una semana y no usaste el servicio por un error nuestro, te reponemos la semana. No hay reembolso si ya se publicó el contenido.</p>
+          <p>Pagos vía transferencia o PayPal. Cada semana se contrata por separado: no hay cobros automáticos ni suscripción.</p>
+          <p>La primera semana es gratuita. Las semanas pagadas no tienen reembolso: el pago reserva tu semana de publicación. Tu semana se publica completa: si algo falla de nuestro lado, lo reprogramamos sin costo.</p>
         </Bloque>
 
         <Bloque id="soporte" titulo="7. Soporte 100% humano">
