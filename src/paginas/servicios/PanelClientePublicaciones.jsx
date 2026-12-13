@@ -36,6 +36,7 @@ const VALIDAR_PEDIDO = /^SER-[a-f0-9-]{36}$/i;
 const VALIDAR_CLAVE = /^[a-f0-9]{64}$/i;
 const BTN = "inline-flex min-h-7 items-center justify-center gap-1.5 rounded-sm px-2.5 py-1 text-[11px] font-medium transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azul disabled:cursor-not-allowed disabled:opacity-50";
 const BTN_PRIMARIO = `${BTN} border border-azul bg-azul text-white shadow-boton-azul hover:border-azul-hover hover:bg-azul-hover active:bg-azul-oscuro`;
+const BTN_HOJA = `${BTN} border border-hoja bg-hoja text-white hover:border-[#4E8A67] hover:bg-[#4E8A67]`;
 const BTN_SECUNDARIO = `${BTN} border border-borde bg-white text-tinta hover:border-slate-300 hover:bg-slate-50`;
 const CARD = "rounded-sm border border-borde bg-white shadow-fintech";
 const CAMPO = "w-full min-h-9 rounded-sm border border-borde bg-white px-3 py-1.5 text-sm text-tinta outline-none focus:border-azul focus:ring-2 focus:ring-azul-super-claro";
@@ -90,10 +91,10 @@ function fechaDeDiaEnSemana(dia, base, zona) {
 }
 function esAprobado(valor) { return ["aprobado", "aprobado_tecnicamente", "aprobados"].includes(valor); }
 function tonoEstado(valor) {
-  if (["sin_activar","pendiente","pendiente_activacion","no_requerido"].includes(valor)) return "border-white/30 bg-white/10 text-white";
-  if (esAprobado(valor) || ["publicado", "conectada", "confirmado","activo","activado","en_curso"].includes(valor)) return "border-emerald-200 bg-emerald-50 text-emerald-800";
-  if (["rechazado", "correccion_solicitada", "error"].includes(valor)) return "border-amber-200 bg-amber-50 text-amber-800";
-  return "border-azul-claro bg-azul-super-claro text-azul";
+  if (["sin_activar","pendiente","pendiente_activacion","no_requerido"].includes(valor)) return "border-naranja bg-white text-naranja-texto";
+  if (esAprobado(valor) || ["publicado", "conectada", "confirmado","activo","activado","en_curso"].includes(valor)) return "border-hoja bg-hoja-bg text-hoja-texto";
+  if (["rechazado", "correccion_solicitada", "error"].includes(valor)) return "border-aviso-borde bg-aviso-bg text-aviso";
+  return "border-naranja bg-naranja-bg text-naranja-texto";
 }
 function Etiqueta({ valor, texto }) {
   return <span className={`inline-flex max-w-full items-center rounded-sm border px-2.5 py-1 text-[11px] font-medium ${tonoEstado(valor)}`}>
@@ -367,7 +368,7 @@ function VistaArchivoLocal({ archivo, tipo }) {
   if (errorPrevia) return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-black px-4 text-center">
       <p className="text-xs leading-5 text-white">No se pudo cargar la vista previa de {archivo?.name || "este archivo"}.</p>
-      <p className="text-[11px] leading-4 text-white/80">El archivo está guardado. Volvé a elegirlo si querés verlo de nuevo.</p>
+      <p className="text-[11px] leading-4 text-naranja-texto">El archivo está guardado. Volvé a elegirlo si querés verlo de nuevo.</p>
     </div>
   );
   return tipo === "reel"
@@ -2057,7 +2058,7 @@ function infoPersonal(datos, pedido) {
       {!cargando && datos?.autenticado && <>
         <details className={`${CARD} overflow-hidden group`} aria-label="Datos personales">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
-            <div className="flex items-center gap-2"><UserRound size={16} className="text-azul"/><h2 className="text-sm font-medium">Datos personales</h2></div>
+            <div className="flex items-center gap-2"><UserRound size={16} className="text-azulSuave"/><h2 className="text-sm font-medium">Datos personales</h2></div>
             <ChevronDown size={14} className="transition group-open:rotate-180" />
           </summary>
           <div className="grid gap-x-6 gap-y-4 border-t border-borde p-4 sm:grid-cols-2 sm:p-5">
@@ -2086,7 +2087,7 @@ function infoPersonal(datos, pedido) {
 
         {pedidos.length === 0 ? <>
           <details className={`${CARD} group`} id="cuentas-nuevo" aria-label="Cuentas">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden"><span className="flex items-center gap-2"><Globe size={16} className="text-azul"/><span className="text-sm font-medium">Cuentas</span></span><ChevronDown size={13} className="transition group-open:rotate-180"/></summary>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden"><span className="flex items-center gap-2"><Globe size={16} className="text-hoja"/><span className="text-sm font-medium">Cuentas</span></span><ChevronDown size={13} className="transition group-open:rotate-180"/></summary>
             <div className="space-y-3 border-t border-borde p-4">
               <p className="text-xs leading-5 text-tinta-apagado">Facebook e Instagram estarán disponibles para conectar después de preparar tu primera semana.</p>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -2143,7 +2144,7 @@ function infoPersonal(datos, pedido) {
           const archivosIncompletos = ["pendiente_carga", "en_preparacion", "en_revision", "pendiente_revision", "pendiente_aprobacion", "correccion_solicitada", "en_preparacion_archivos"].includes(p.estadoContenidos) && (!solicitudes[p.pedidoId] || (solicitudes[p.pedidoId]?.motivos || []).some(m => String(m).includes("Continuá con la carga")));
           return <article key={p.pedidoId} className="space-y-5">
             <details className={`${CARD} group`} aria-label="Cuentas">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden"><span className="flex items-center gap-2"><Globe size={16} className="text-azul"/><span className="text-sm font-medium">Cuentas</span></span><ChevronDown size={13} className="transition group-open:rotate-180"/></summary>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden"><span className="flex items-center gap-2"><Globe size={16} className="text-hoja"/><span className="text-sm font-medium">Cuentas</span></span><ChevronDown size={13} className="transition group-open:rotate-180"/></summary>
               <div className="space-y-3 border-t border-borde p-4 sm:p-5">
               <p className="text-xs leading-5 text-tinta-apagado">{redesConectadas.length === 2 ? "Tus cuentas están conectadas. Ahora podemos publicar automáticamente tu contenido programado." : "Conectá Facebook e Instagram. Podés usar en la próxima semana cualquier red que tengas conectada, aunque no la hayas usado en la Semana 1."}</p>
               {redesCuentas.map((red) => {
@@ -2160,7 +2161,7 @@ function infoPersonal(datos, pedido) {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    {conectada ? <Etiqueta valor="conectada" texto="Conectada"/> : <button type="button" className={BTN_PRIMARIO} disabled={Boolean(accionInstagram || accionFacebook || tieneSubidaPendiente(p))}
+                    {conectada ? <Etiqueta valor="conectada" texto="Conectada"/> : <button type="button" className={BTN_HOJA} disabled={Boolean(accionInstagram || accionFacebook || tieneSubidaPendiente(p))}
                       onClick={() => { if (tieneSubidaPendiente(p)) return; red === "facebook" ? conectarFacebook(p.pedidoId) : conectarInstagram(p.pedidoId); }}>
                       {((red === "facebook" && accionFacebook === p.pedidoId) || (red === "instagram" && accionInstagram === p.pedidoId)) ? "Conectando..." : "Conectar"}
                     </button>}
@@ -2187,9 +2188,9 @@ function infoPersonal(datos, pedido) {
             </details>
 
             <section className={`${CARD} overflow-hidden`} aria-label="Resumen de prueba gratuita">
-              <div className="border-b border-azul-oscuro bg-azul px-4 py-3 sm:px-5">
+              <div className="border-t-4 border-naranja bg-naranja-bg px-4 py-3 sm:px-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div><h2 className="text-sm font-medium text-white">{p.modalidad === "prueba_gratuita" ? "Semana 1" : "Resumen de tu plan"}</h2><p className="mt-0.5 text-[11px] text-white/80">{p.modalidad === "prueba_gratuita" ? "Prueba gratuita" : "Plan contratado"}</p></div>
+                  <div><h2 className="text-sm font-medium text-tinta">{p.modalidad === "prueba_gratuita" ? "Semana 1" : "Resumen de tu plan"}</h2><p className="mt-0.5 text-[11px] text-white/80">{p.modalidad === "prueba_gratuita" ? "Prueba gratuita" : "Plan contratado"}</p></div>
                   <Etiqueta valor={p.estadoServicio}/>
                 </div>
               </div>
@@ -2227,7 +2228,7 @@ function infoPersonal(datos, pedido) {
                     ? "Requiere corrección"
                     : sinFecha ? "Por confirmar" : undefined;
                   const esPrimeraHistoria = String(c.id||'').startsWith('historia-') && contenidosVistos.filter(x => red !== 'facebook' || !String(x.id||'').startsWith('historia-')).findIndex(x => String(x.id||'').startsWith('historia-')) === i;
-                      return <>{esPrimeraHistoria && red === "insta"+"gram" && <div className="mt-2 flex items-center gap-2 border-t border-b border-borde pt-3 pb-3"><Camera size={14} className="shrink-0 text-azul"/><h4 className="text-xs font-medium">Historias</h4></div>}<div key={`${red}:${c.id || i}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-borde py-3 last:border-b-0 text-xs">
+                      return <>{esPrimeraHistoria && red === "insta"+"gram" && <div className="mt-2 flex items-center gap-2 border-t border-b border-borde pt-3 pb-3"><Camera size={14} className="shrink-0 text-naranja"/><h4 className="text-xs font-medium">Historias</h4></div>}<div key={`${red}:${c.id || i}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-borde py-3 last:border-b-0 text-xs">
                     <div className="min-w-0 space-y-1">
                       <p className="font-medium text-tinta">{String(c.id||'').startsWith('historia-') ? `Historia ${String(c.id).replace('historia-','')} · ${nombreTipo(c.tipo)}` : `Contenido ${contenidosVistos.filter(x => !String(x.id||'').startsWith('historia-')).findIndex(x => x.id===c.id)+1} · ${nombreTipo(c.tipo)}`}</p>
                       <p className="text-[11px] text-tinta-apagado">{fechaContenido(c, detalle?.zonaHoraria)}</p>
@@ -2248,7 +2249,7 @@ function infoPersonal(datos, pedido) {
                     </div>
                   </div></>;
                 }) : <p className="py-2 text-xs text-tinta-apagado">Todavía no hay contenidos cargados.</p>}</div>
-                {Array.isArray(p.historias) && p.historias.length > 0 && <div className="mt-3 space-y-1"><div className="flex items-center gap-2 border-t border-borde pt-3 pb-1"><Camera size={14} className="shrink-0 text-azul"/><h4 className="text-xs font-medium">Historias</h4></div>{p.historias.map((h, i) => <div key={h.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-borde py-3 last:border-b-0 text-xs"><div className="min-w-0 space-y-1"><p className="font-medium text-tinta">Historia {i + 1} · {h.tipo === "reel" ? "Video" : "Imagen"} 9:16</p><p className="text-[11px] text-tinta-apagado">{fechaContenido(h, detalle?.zonaHoraria)} · {h.llevaEnlace || h.modo === "con_notificacion" ? "Con notificación" : "Automática"}{h.textoEnlace ? ` · ${h.textoEnlace}` : ""}</p></div><Etiqueta valor={h.estado} texto={h.estado === "publicado" ? undefined : "Por confirmar"} /></div>)}</div>}
+                {Array.isArray(p.historias) && p.historias.length > 0 && <div className="mt-3 space-y-1"><div className="flex items-center gap-2 border-t border-borde pt-3 pb-1"><Camera size={14} className="shrink-0 text-naranja"/><h4 className="text-xs font-medium">Historias</h4></div>{p.historias.map((h, i) => <div key={h.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-borde py-3 last:border-b-0 text-xs"><div className="min-w-0 space-y-1"><p className="font-medium text-tinta">Historia {i + 1} · {h.tipo === "reel" ? "Video" : "Imagen"} 9:16</p><p className="text-[11px] text-tinta-apagado">{fechaContenido(h, detalle?.zonaHoraria)} · {h.llevaEnlace || h.modo === "con_notificacion" ? "Con notificación" : "Automática"}{h.textoEnlace ? ` · ${h.textoEnlace}` : ""}</p></div><Etiqueta valor={h.estado} texto={h.estado === "publicado" ? undefined : "Por confirmar"} /></div>)}</div>}
                 {contenidosVistos.filter(h => String(h.id || '').startsWith('historia-') && h.soloAviso && h.fechaHoraDefinitiva && new Date(h.fechaHoraDefinitiva) <= new Date() && !JSON.stringify(h.estadoPorRed || '').includes('publicada') && h.estado !== 'publicada').length > 0 && (
                   <div style={{ border: '1px solid #f59e0b', background: '#fffbeb', borderRadius: 8, padding: 12, marginTop: 12 }}>
                     <h3 style={{ margin: '0 0 8px 0' }}>Historias por publicar</h3>
@@ -2404,7 +2405,7 @@ function infoPersonal(datos, pedido) {
 <summary className="cursor-pointer text-xs font-medium">Ver contenidos de la semana <ChevronDown size={13} className="inline"/></summary>
                     <div className="mt-3 space-y-2 border-t border-borde pt-3">
                       {(renovacionReal.redes || []).length > 0 && (<p className="flex flex-wrap items-center gap-4 text-xs font-medium">{["facebook", "instagram"].filter(red => (renovacionReal.redes || []).includes(red)).map(red => (<span key={red} className="inline-flex items-center gap-1.5"><LogoRed red={red} size={16} />{redLabel(red)}</span>))}</p>)}{renovacionReal.resumenContenidos.map(c=><p key={c.numero} className="text-xs">Contenido {c.numero} · {nombreTipo(c.tipo)} · {fechaDeDiaEnSemana(c.dia, semanasPagadas[semanasPagadas.length - 1]?.fin || p.prueba?.fin || p.fin || null, detalle?.zonaHoraria)}, {horaLocalEn12Horas(c.hora)}</p>)}
-                      {((Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.length > 0) || (Array.isArray(semanasPagadas[semanasPagadas.length - 1]?.historias) && semanasPagadas[semanasPagadas.length - 1].historias.length > 0)) && (<><p className="flex items-center gap-1.5 pt-2 text-xs font-medium"><Camera size={14} className="text-azul" /> Historias</p>{(renovacionReal.resumenHistorias?.length ? renovacionReal.resumenHistorias : (semanasPagadas[semanasPagadas.length - 1]?.historias || [])).map((h,hi)=><p key={`historia-${h.numero || (hi+1)}`} className="text-xs">Historia {h.numero || (hi+1)} · {h.tipo === "reel" ? "Video" : "Imagen"} · {fechaDeDiaEnSemana(h.dia || h.diaPreferido, semanasPagadas[semanasPagadas.length - 1]?.fin || p.prueba?.fin || p.fin || null, detalle?.zonaHoraria)}, {horaLocalEn12Horas(h.hora || h.horaLocalPreferida)}</p>)}</>)}
+                      {((Array.isArray(renovacionReal.resumenHistorias) && renovacionReal.resumenHistorias.length > 0) || (Array.isArray(semanasPagadas[semanasPagadas.length - 1]?.historias) && semanasPagadas[semanasPagadas.length - 1].historias.length > 0)) && (<><p className="flex items-center gap-1.5 pt-2 text-xs font-medium"><Camera size={14} className="text-naranja" /> Historias</p>{(renovacionReal.resumenHistorias?.length ? renovacionReal.resumenHistorias : (semanasPagadas[semanasPagadas.length - 1]?.historias || [])).map((h,hi)=><p key={`historia-${h.numero || (hi+1)}`} className="text-xs">Historia {h.numero || (hi+1)} · {h.tipo === "reel" ? "Video" : "Imagen"} · {fechaDeDiaEnSemana(h.dia || h.diaPreferido, semanasPagadas[semanasPagadas.length - 1]?.fin || p.prueba?.fin || p.fin || null, detalle?.zonaHoraria)}, {horaLocalEn12Horas(h.hora || h.horaLocalPreferida)}</p>)}</>)}
                     </div>
                   </details>}
               </section>
