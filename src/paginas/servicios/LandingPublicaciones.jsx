@@ -5,7 +5,7 @@ import {
   ArrowRight, Check, ChevronLeft, ChevronRight, CloudUpload,
   FileImage, Film, Heart, Images, Mail, MessageCircle,
   MoreHorizontal, Send, ShieldCheck, ThumbsUp, Trash2, UserRound, UserRoundPlus, X,
-  Zap, Clock, TrendingUp, Sparkles, Lock
+  Zap, Clock, Eye, MousePointerClick, TrendingUp, Sparkles, Lock
 } from "lucide-react";
 
 const RUTA_BASE = "/publicacion-automatica";
@@ -447,11 +447,11 @@ export default function LandingPublicaciones() {
 
               <div className="mt-6 max-w-2xl space-y-4 text-[15px] font-normal leading-7 text-tinta-suave">
                 <p className="text-[16px] leading-7 text-tinta">Deja de perder horas publicando manualmente. <strong className="font-medium text-tinta">Programa toda tu semana en una sola sesión</strong> y deja que nuestro sistema publique automáticamente en Facebook e Instagram mientras te enfocas en vender.</p>
-                <div className="grid gap-2 pt-1 sm:grid-cols-2">
-                  <div className="flex items-center gap-2 text-sm"><div className="flex h-6 w-6 items-center justify-center rounded-sm bg-exito-bg"><Check size={14} className="text-exito" /></div> Sin apps complicadas</div>
-                  <div className="flex items-center gap-2 text-sm"><div className="flex h-6 w-6 items-center justify-center rounded-sm bg-exito-bg"><Check size={14} className="text-exito" /></div> Sin curva de aprendizaje</div>
-                  <div className="flex items-center gap-2 text-sm"><div className="flex h-6 w-6 items-center justify-center rounded-sm bg-exito-bg"><Check size={14} className="text-exito" /></div> Imágenes, carruseles y Reels</div>
-                  <div className="flex items-center gap-2 text-sm"><div className="flex h-6 w-6 items-center justify-center rounded-sm bg-exito-bg"><Check size={14} className="text-exito" /></div> Vista previa real</div>
+                <div className="relative left-1/2 grid w-screen -translate-x-1/2 gap-3 bg-[#FFE3C2] px-5 py-5 sm:grid-cols-2 sm:px-8">
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-white/70"><MousePointerClick size={16} className="text-naranja-texto" /></div> Sin apps complicadas</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-white/70"><Zap size={16} className="text-naranja-texto" /></div> Sin curva de aprendizaje</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-white/70"><Images size={16} className="text-naranja-texto" /></div> Imágenes, carruseles y Reels</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-white/70"><Eye size={16} className="text-naranja-texto" /></div> Vista previa real</div>
                 </div>
               </div>
 
