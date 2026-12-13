@@ -1923,23 +1923,23 @@ function infoPersonal(datos, pedido) {
   const personal = infoPersonal({...datos,perfil:detallesPanel.perfil||datos?.perfil||datos?.usuario?.perfil}, pedidoPrincipal);
   return <main className="min-h-[76vh] bg-crema px-3 py-7 text-tinta sm:px-6 sm:py-9" style={{fontFamily: "Inter, system-ui, sans-serif",fontWeight:400}}>
     <RetornoPaypalRenovacion alActualizar={setRenovacionReal}/>
-    <style>{`@keyframes pulso-autorizacion { 0%,100% { box-shadow: 0 0 0 1px #2563eb; } 50% { box-shadow: 0 0 0 3px rgba(37,99,235,0.45); } } .destacar-autorizacion { border: 1px solid #2563eb !important; border-radius: 4px; animation: pulso-autorizacion 5s ease-in-out; }`}</style><div className="mx-auto max-w-5xl space-y-5">
+    <style>{`@keyframes pulso-autorizacion { 0%,100% { box-shadow: 0 0 0 1px #4A7BD6; } 50% { box-shadow: 0 0 0 3px rgba(37,99,235,0.45); } } .destacar-autorizacion { border: 1px solid #4A7BD6 !important; border-radius: 4px; animation: pulso-autorizacion 5s ease-in-out; }`}</style><div className="mx-auto max-w-5xl space-y-5">
       {mostrarTutorial && pasoTutorial === "1" && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-medium text-slate-500">Paso 1/3</span>
+              <span className="text-xs font-medium text-slate-500">Paso 1/3</span>
               <button onClick={cerrarTutorialPaso1} aria-label="Cerrar tutorial" className="text-lg leading-none text-slate-500 hover:text-slate-800">×</button>
             </div>
             <h3 className="mt-1.5 text-base font-semibold">Programá tu primer semana</h3>
-            <p className="mt-1.5 text-xs text-slate-600">Comenzá por preparar el contenido que querés programar</p>
+            <p className="mt-1.5 text-sm text-slate-600">Comenzá por preparar el contenido que querés programar</p>
             <div className="mt-3 flex justify-center rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-azul px-3 py-1.5 text-xs font-medium text-white">
                 Programá tu primera semana
                 <span>⌄</span>
               </span>
             </div>
-            <div className="mt-3 flex justify-center"><button onClick={cerrarTutorialPaso1} className="inline-flex rounded-md bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Listo</button></div>
+            <div className="mt-3 flex justify-center"><button onClick={cerrarTutorialPaso1} className="inline-flex rounded-md bg-azul px-5 py-2 text-sm font-medium text-white hover:bg-azul-oscuro">Listo</button></div>
           </div>
         </div>
       )}
@@ -1947,21 +1947,21 @@ function infoPersonal(datos, pedido) {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-medium text-slate-500">Paso 2/3</span>
+              <span className="text-xs font-medium text-slate-500">Paso 2/3</span>
               <button onClick={cerrarTutorialPaso2} aria-label="Cerrar tutorial" className="text-lg leading-none text-slate-500 hover:text-slate-800">×</button>
             </div>
             <h3 className="mt-1.5 text-base font-semibold">Cuentas</h3>
-            <p className="mt-1.5 text-xs text-slate-600">Conectá tus cuentas para publicar automáticamente</p>
+            <p className="mt-1.5 text-sm text-slate-600">Conectá tus cuentas para publicar automáticamente</p>
             <div className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 text-sm font-medium text-slate-900">
-                  <span className="text-blue-600">🌐</span>
+                  <span className="text-hoja">🌐</span>
                   Cuentas
                 </span>
                 <span className="text-slate-700">⌄</span>
               </div>
             </div>
-            <div className="mt-3 flex justify-center"><button onClick={cerrarTutorialPaso2} className="inline-flex rounded-md bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Listo</button></div>
+            <div className="mt-3 flex justify-center"><button onClick={cerrarTutorialPaso2} className="inline-flex rounded-md bg-azul px-5 py-2 text-sm font-medium text-white hover:bg-azul-oscuro">Listo</button></div>
           </div>
         </div>
       )}
@@ -1969,16 +1969,16 @@ function infoPersonal(datos, pedido) {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-medium text-slate-500">Paso 3/3</span>
+              <span className="text-xs font-medium text-slate-500">Paso 3/3</span>
               <button onClick={cerrarTutorialPaso3} aria-label="Cerrar tutorial" className="text-lg leading-none text-slate-500 hover:text-slate-800">×</button>
             </div>
             <h3 className="mt-1.5 text-base font-semibold">Autorizar y programar</h3>
-            <p className="mt-1.5 text-xs text-slate-600">Finalizá el proceso para autorizar y programar</p>
+            <p className="mt-1.5 text-sm text-slate-600">Finalizá el proceso para autorizar y programar</p>
             <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5">
               <input
                 type="checkbox"
                 checked={checkModal3}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-azul"
                 onChange={(e) => {
                   setCheckModal3(e.target.checked);
                   const real = document.querySelector('[id^="autorizacion-"] input[type="checkbox"]');
@@ -1990,7 +1990,7 @@ function infoPersonal(datos, pedido) {
             {checkModal3 && (
               <div className="mt-3 flex justify-center">
                 <button
-                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-azul px-5 py-2 text-sm font-medium text-white hover:bg-azul-oscuro"
                   onClick={() => {
                     const btn = Array.from(document.querySelectorAll('[id^="autorizacion-"] button')).find(b => (b.textContent || "").includes("Autorizar publicación"));
                     if (btn) btn.click();
@@ -2258,7 +2258,7 @@ function infoPersonal(datos, pedido) {
                       <div key={h.id} style={{ borderTop: '1px solid #fde68a', paddingTop: 10, marginTop: 10 }}>
                         <div><strong>{'Historia ' + String(h.id || '').replace('historia-', '')}</strong>{h.textoEnlace ? (' - ' + h.textoEnlace) : ''}</div>
                         <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                          {(h.archivoUrl || (h.archivos && h.archivos[0])) ? (<a href={h.archivoUrl || h.archivos[0]} download target="_blank" rel="noreferrer" style={{ padding: '8px 12px', background: '#2563eb', color: 'white', borderRadius: 6, textDecoration: 'none' }}>Descargar</a>) : null}
+                          {(h.archivoUrl || (h.archivos && h.archivos[0])) ? (<a href={h.archivoUrl || h.archivos[0]} download target="_blank" rel="noreferrer" style={{ padding: '8px 12px', background: '#4A7BD6', color: 'white', borderRadius: 6, textDecoration: 'none' }}>Descargar</a>) : null}
                           <button onClick={async () => { try { const r = await fetch('/api/servicios/publicaciones/marcar-historia-publicada', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedidoId: p.pedidoId, contenidoId: h.contenidoId || h.id, semanaId: p.pedidoId, numeroSemana: 1 }) }); const j = await r.json().catch(() => ({})); if (j.ok) window.location.reload(); else alert((j.error || 'No se pudo marcar') + ' | ' + JSON.stringify(j.debug || {})); } catch (e) { alert('No se pudo marcar'); } }} style={{ padding: '8px 12px', background: '#16a34a', color: 'white', border: 0, borderRadius: 6, cursor: 'pointer' }}>Marcar como publicada</button>
                         </div>
                       </div>
@@ -2311,8 +2311,8 @@ function infoPersonal(datos, pedido) {
               const futura = semana.inicio && new Date(semana.inicio).getTime() > Date.now();
               return <div key={semana.id} className="space-y-3">
                 <section className={`${CARD} overflow-hidden`} aria-label={`Semana ${semana.numeroSemana}`}>
-                  <div className="flex items-center justify-between gap-3 border-b border-azul-oscuro bg-azul px-4 py-3 sm:px-5">
-                    <div><h2 className="text-sm font-medium text-white">Semana {semana.numeroSemana}</h2><p className="mt-0.5 text-[11px] text-white/80">Semana pagada · 7 días</p></div>
+                  <div className="flex items-center justify-between gap-3 border-t-4 border-azulSuave bg-azulFondo px-4 py-3 sm:px-5">
+                    <div><h2 className="text-sm font-medium text-tinta">Semana {semana.numeroSemana}</h2><p className="mt-0.5 text-xs text-[#475467]">Semana pagada · 7 días</p></div>
                     <Etiqueta valor={finalizada ? "finalizado" : futura ? "programado" : "activo"} texto={finalizada ? "Finalizada" : futura ? "Programada" : "Activo"}/>
                   </div>
                   <div className="grid grid-cols-2 gap-4 p-4 text-xs sm:p-5">
@@ -2357,7 +2357,7 @@ function infoPersonal(datos, pedido) {
       <div key={h.id} style={{ borderTop: '1px solid #fde68a', paddingTop: 10, marginTop: 10 }}>
         <div><strong>{h.etiqueta || ('Historia ' + (h.numero || ''))}</strong>{h.textoEnlace ? (' - ' + h.textoEnlace) : ''}</div>
         <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-          {(h.archivoUrl || (h.archivos && h.archivos[0])) ? (<a href={h.archivoUrl || h.archivos[0]} download target="_blank" rel="noreferrer" style={{ padding: '8px 12px', background: '#2563eb', color: 'white', borderRadius: 6, textDecoration: 'none' }}>Descargar</a>) : null}
+          {(h.archivoUrl || (h.archivos && h.archivos[0])) ? (<a href={h.archivoUrl || h.archivos[0]} download target="_blank" rel="noreferrer" style={{ padding: '8px 12px', background: '#4A7BD6', color: 'white', borderRadius: 6, textDecoration: 'none' }}>Descargar</a>) : null}
           <button onClick={async () => { try { const r = await fetch('/api/servicios/publicaciones/marcar-historia-publicada', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pedidoId: (typeof p !== 'undefined' && p?.pedidoId) || semana.pedidoId || semana._id || semana.id, contenidoId: h.contenidoId || h.id || ('historia-' + (h.numero || '')), semanaId: semana.id || semana._id, numeroSemana: semana.numeroSemana }) }); const j = await r.json().catch(() => ({})); if (j.ok) window.location.reload(); else alert((j.error||'No se pudo marcar') + ' | ' + JSON.stringify(j.debug||{})); } catch (e) { alert('No se pudo marcar'); } }} style={{ padding: '8px 12px', background: '#16a34a', color: 'white', border: 0, borderRadius: 6, cursor: 'pointer' }}>Marcar como publicada</button>
       </div>
       </div>
