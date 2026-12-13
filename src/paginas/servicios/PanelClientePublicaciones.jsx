@@ -1467,15 +1467,15 @@ function PanelClientePublicaciones() {
     const timer = setInterval(() => {
       intentos++;
       const tienePedido = Boolean(document.querySelector('[id^="contenido-"]'));
-      const tieneAutorizacion = document.body.innerText.toLowerCase().includes("autorizo la programaci");
+      const tieneAutorizacion = document.body.textContent.toLowerCase().includes("autorizo la programaci");
       const redesEsperadas = (Array.isArray(pedido?.redes) && pedido.redes.length) ? pedido.redes : (seleccion === "ambas" ? ["facebook", "instagram"] : [seleccion]);
-const textoPanel = document.body.innerText.toLowerCase();
-const checkAuth = Array.from(document.querySelectorAll('input[type="checkbox"]')).find((c) => ((c.closest("label")?.innerText || c.parentElement?.innerText || "").toLowerCase().includes("autorizo la programaci")));
+const textoPanel = document.body.textContent.toLowerCase();
+const checkAuth = Array.from(document.querySelectorAll('input[type="checkbox"]')).find((c) => ((c.closest("label")?.textContent || c.parentElement?.textContent || "").toLowerCase().includes("autorizo la programaci")));
 const checkHabilitado = Boolean(checkAuth && !checkAuth.disabled);
 const fbConectada = checkHabilitado;
 const igConectada = checkHabilitado;
 const cuentasConectadas = checkHabilitado;
-      if (tienePedido && tieneAutorizacion && cuentasConectadas) {
+      if (cuentasConectadas) {
         (()=>{ const el = Array.from(document.querySelectorAll("*")).find((n) => n.children.length === 0 && (n.textContent || "").includes("Autorizo la programaci")); const dest = el?.closest("label") || el?.parentElement || el; if (!dest) return; const header = Array.from(document.querySelectorAll("*")).find((n) => n.children.length <= 2 && (n.textContent || "").trim().startsWith("Contenido programado")); const visible = dest.offsetParent !== null; if (!visible && header) { header.click(); } setTimeout(() => { dest.scrollIntoView({ behavior: "smooth", block: "center" }); let n = 0; const pulso = setInterval(() => { dest.style.outline = n % 2 === 0 ? "3px solid #2563eb" : "1px solid #93c5fd"; dest.style.outlineOffset = "4px"; n++; if (n >= 16) { clearInterval(pulso); dest.style.outline = ""; } }, 300); }, 400); localStorage.setItem("tutorial_paso", "terminado"); setPasoTutorial("terminado"); setMostrarTutorial(false); })();
         clearInterval(timer);
         return;
