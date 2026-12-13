@@ -1952,10 +1952,10 @@ function infoPersonal(datos, pedido) {
             </div>
             <h3 className="mt-1.5 text-base font-semibold">Cuentas</h3>
             <p className="mt-1.5 text-sm text-slate-600">Conectá tus cuentas para publicar automáticamente</p>
-            <div className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
+            <div className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-fintech">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-sm font-medium text-slate-900">
-                  <span className="text-hoja">🌐</span>
+                <span className="flex items-center gap-2 text-base font-medium text-slate-900">
+                  <span className="text-hoja"><Globe size={18}/></span>
                   Cuentas
                 </span>
                 <span className="text-slate-700">⌄</span>
