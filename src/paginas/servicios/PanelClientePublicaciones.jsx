@@ -96,8 +96,8 @@ function tonoEstado(valor) {
   if (["rechazado", "correccion_solicitada", "error"].includes(valor)) return "border-aviso-borde bg-aviso-bg text-aviso";
   return "border-naranja bg-naranja-bg text-naranja-texto";
 }
-function Etiqueta({ valor, texto }) {
-  return <span className={`inline-flex max-w-full items-center rounded-sm border px-2.5 py-1 text-[11px] font-medium ${tonoEstado(valor)}`}>
+function Etiqueta({ valor, texto, color }) {
+  return <span className={`inline-flex max-w-full items-center rounded-sm border px-2.5 py-1 text-[11px] font-medium ${(color || tonoEstado(valor))}`}>
     {texto || estado(valor)}
   </span>;
 }
@@ -2191,7 +2191,7 @@ function infoPersonal(datos, pedido) {
               <div className="border-t-4 border-naranja bg-naranja-bg px-4 py-3 sm:px-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div><h2 className="text-sm font-medium text-tinta">{p.modalidad === "prueba_gratuita" ? "Semana 1" : "Resumen de tu plan"}</h2><p className="mt-0.5 text-xs text-[#475467]">{p.modalidad === "prueba_gratuita" ? "Prueba gratuita" : "Plan contratado"}</p></div>
-                  <Etiqueta valor={p.estadoServicio}/>
+                  <Etiqueta valor={p.estadoServicio} color="border-[#E8893B] bg-naranja-bg text-naranja-texto"/>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4 p-4 text-xs sm:p-5">
@@ -2313,7 +2313,7 @@ function infoPersonal(datos, pedido) {
                 <section className={`${CARD} overflow-hidden`} aria-label={`Semana ${semana.numeroSemana}`}>
                   <div className="flex items-center justify-between gap-3 border-t-4 border-azulSuave bg-azulFondo px-4 py-3 sm:px-5">
                     <div><h2 className="text-sm font-medium text-tinta">Semana {semana.numeroSemana}</h2><p className="mt-0.5 text-xs text-[#475467]">Semana pagada · 7 días</p></div>
-                    <Etiqueta valor={finalizada ? "finalizado" : futura ? "programado" : "activo"} texto={finalizada ? "Finalizada" : futura ? "Programada" : "Activo"}/>
+                    <Etiqueta valor={finalizada ? "finalizado" : futura ? "programado" : "activo"} texto={finalizada ? "Finalizada" : futura ? "Programada" : "Activo"} color="border-azul bg-azulFondo text-[#2F5AA8]"/>
                   </div>
                   <div className="grid grid-cols-2 gap-4 p-4 text-xs sm:p-5">
                     <CampoInfo etiqueta="Redes elegidas" valor={semana.redes.map(redLabel).join(" · ")}/>
