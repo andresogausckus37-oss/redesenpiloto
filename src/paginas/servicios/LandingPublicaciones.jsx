@@ -434,7 +434,7 @@ export default function LandingPublicaciones() {
   }
 
   return (
-    <main className="min-h-screen bg-crema pb-20 font-normal text-tinta" style={{ fontFamily: 'Arial, ui-sans-serif, system-ui, sans-serif' }}>
+    <main className="min-h-screen bg-crema pb-20 font-normal text-tinta" style={{ fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}>
       {/* HERO PREMIUM FINTECH */}
       <section className="relative overflow-hidden border-b border-borde bg-white">
         <div className="absolute inset-0 bg-gradient-to-b from-azul-super-claro/60 to-transparent pointer-events-none" />

@@ -16,7 +16,7 @@ export default function LegalLayout({ titulo, subtitulo, actualizado, resumen, s
   }, [secciones]);
 
   return (
-    <main className="min-h-screen bg-crema font-normal text-tinta" style={{ fontFamily: "Arial, sans-serif" }}>
+    <main className="min-h-screen bg-crema font-normal text-tinta" style={{ fontFamily: "Inter, sans-serif" }}>
       <section className="border-b border-borde bg-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
           <Link to="/publicacion-automatica" className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-tinta-suave hover:text-azul">

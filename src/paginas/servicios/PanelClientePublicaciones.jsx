@@ -1921,7 +1921,7 @@ function infoPersonal(datos, pedido) {
     });
   }, [pedidos]);
   const personal = infoPersonal({...datos,perfil:detallesPanel.perfil||datos?.perfil||datos?.usuario?.perfil}, pedidoPrincipal);
-  return <main className="min-h-[76vh] bg-crema px-3 py-7 text-tinta sm:px-6 sm:py-9" style={{fontFamily: "Arial, system-ui, sans-serif",fontWeight:400}}>
+  return <main className="min-h-[76vh] bg-crema px-3 py-7 text-tinta sm:px-6 sm:py-9" style={{fontFamily: "Inter, system-ui, sans-serif",fontWeight:400}}>
     <RetornoPaypalRenovacion alActualizar={setRenovacionReal}/>
     <style>{`@keyframes pulso-autorizacion { 0%,100% { box-shadow: 0 0 0 1px #2563eb; } 50% { box-shadow: 0 0 0 3px rgba(37,99,235,0.45); } } .destacar-autorizacion { border: 1px solid #2563eb !important; border-radius: 4px; animation: pulso-autorizacion 5s ease-in-out; }`}</style><div className="mx-auto max-w-5xl space-y-5">
       {mostrarTutorial && pasoTutorial === "1" && (
@@ -2190,7 +2190,7 @@ function infoPersonal(datos, pedido) {
             <section className={`${CARD} overflow-hidden`} aria-label="Resumen de prueba gratuita">
               <div className="border-t-4 border-naranja bg-naranja-bg px-4 py-3 sm:px-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div><h2 className="text-sm font-medium text-tinta">{p.modalidad === "prueba_gratuita" ? "Semana 1" : "Resumen de tu plan"}</h2><p className="mt-0.5 text-[11px] text-white/80">{p.modalidad === "prueba_gratuita" ? "Prueba gratuita" : "Plan contratado"}</p></div>
+                  <div><h2 className="text-sm font-medium text-tinta">{p.modalidad === "prueba_gratuita" ? "Semana 1" : "Resumen de tu plan"}</h2><p className="mt-0.5 text-xs text-[#475467]">{p.modalidad === "prueba_gratuita" ? "Prueba gratuita" : "Plan contratado"}</p></div>
                   <Etiqueta valor={p.estadoServicio}/>
                 </div>
               </div>

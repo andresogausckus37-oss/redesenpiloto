@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -205,7 +206,7 @@ html {
   --naranja-texto: #6B3A08;
 }
 
-/* Arial normal y medium nada mas */
+/* Inter normal y medium nada mas */
 .font-semibold,
 .font-bold,
 .font-extrabold,

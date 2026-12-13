@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 
 const RUTA_LANDING = "/servicios/publicacion-automatica";
 const WHATSAPP = "5493548619293";
-const FUENTE = "'Arial', ui-sans-serif, system-ui, sans-serif";
+const FUENTE = "'Inter', ui-sans-serif, system-ui, sans-serif";
 
 
 export default function NavbarServicio() {
