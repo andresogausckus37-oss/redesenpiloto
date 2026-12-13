@@ -1470,13 +1470,13 @@ function PanelClientePublicaciones() {
       const tieneAutorizacion = document.body.innerText.toLowerCase().includes("autorizo la programaci");
       const redesEsperadas = (Array.isArray(pedido?.redes) && pedido.redes.length) ? pedido.redes : (seleccion === "ambas" ? ["facebook", "instagram"] : [seleccion]);
 const textoPanel = document.body.innerText.toLowerCase();
-const etiquetasConectadas = Array.from(document.querySelectorAll("*")).filter((el) => el.children.length === 0 && el.textContent.trim() === "Conectada");
-const redDeEtiqueta = (el) => { let n = el; for (let i = 0; i < 4 && n; i++) { n = n.parentElement; const txt = (n?.innerText || "").toLowerCase(); if (txt.includes("facebook")) return "facebook"; if (txt.includes("instagram")) return "instagram"; } return ""; };
-const fbConectada = etiquetasConectadas.some((el) => redDeEtiqueta(el) === "facebook");
-const igConectada = etiquetasConectadas.some((el) => redDeEtiqueta(el) === "instagram");
-const cuentasConectadas = redesEsperadas.length > 0 && redesEsperadas.every((red) => red === "facebook" ? fbConectada : igConectada);
+const checkAuth = Array.from(document.querySelectorAll('input[type="checkbox"]')).find((c) => ((c.closest("label")?.innerText || c.parentElement?.innerText || "").toLowerCase().includes("autorizo la programaci")));
+const checkHabilitado = Boolean(checkAuth && !checkAuth.disabled);
+const fbConectada = checkHabilitado;
+const igConectada = checkHabilitado;
+const cuentasConectadas = checkHabilitado;
       if (tienePedido && tieneAutorizacion && cuentasConectadas) {
-        setMostrarTutorial(true);
+        (()=>{ const el = Array.from(document.querySelectorAll("*")).find((n) => n.children.length === 0 && (n.textContent || "").includes("Autorizo la programaci")); const dest = el?.closest("label") || el?.parentElement || el; if (!dest) return; const header = Array.from(document.querySelectorAll("*")).find((n) => n.children.length <= 2 && (n.textContent || "").trim().startsWith("Contenido programado")); const visible = dest.offsetParent !== null; if (!visible && header) { header.click(); } setTimeout(() => { dest.scrollIntoView({ behavior: "smooth", block: "center" }); let n = 0; const pulso = setInterval(() => { dest.style.outline = n % 2 === 0 ? "3px solid #2563eb" : "1px solid #93c5fd"; dest.style.outlineOffset = "4px"; n++; if (n >= 16) { clearInterval(pulso); dest.style.outline = ""; } }, 300); }, 400); localStorage.setItem("tutorial_paso", "terminado"); setPasoTutorial("terminado"); setMostrarTutorial(false); })();
         clearInterval(timer);
         return;
       }
@@ -1626,7 +1626,7 @@ const cuentasConectadas = redesEsperadas.length > 0 && redesEsperadas.every((red
   }, [cargando]);
 
   // Tutorial paso 2: eliminado scroll automatico a Cuentas y borde azul / animacion.
-  // Cuentas se abre con scroll manual del usuario y ahi aparece el modal Paso 2/3.
+  // Cuentas se abre con scroll manual del usuario y ahi aparece el modal Paso 2/2.
   const intentoAutorizacion = useRef("");
   useEffect(() => {
     let marca = null;
@@ -1942,7 +1942,7 @@ function infoPersonal(datos, pedido) {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-medium text-slate-500">Paso 1/3</span>
+              <span className="text-[11px] font-medium text-slate-500">Paso 1/2</span>
               <button onClick={cerrarTutorialPaso1} aria-label="Cerrar tutorial" className="text-lg leading-none text-slate-500 hover:text-slate-800">×</button>
             </div>
             <h3 className="mt-1.5 text-base font-semibold">Programá tu primer semana</h3>
@@ -1961,7 +1961,7 @@ function infoPersonal(datos, pedido) {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl">
             <div className="flex items-start justify-between">
-              <span className="text-[11px] font-medium text-slate-500">Paso 2/3</span>
+              <span className="text-[11px] font-medium text-slate-500">Paso 2/2</span>
               <button onClick={cerrarTutorialPaso2} aria-label="Cerrar tutorial" className="text-lg leading-none text-slate-500 hover:text-slate-800">×</button>
             </div>
             <h3 className="mt-1.5 text-base font-semibold">Cuentas</h3>
