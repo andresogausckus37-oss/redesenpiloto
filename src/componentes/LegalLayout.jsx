@@ -4,19 +4,9 @@ import { ShieldCheck, Mail, ArrowLeft, Clock, MessageCircle } from "lucide-react
 
 const WHATSAPP_URL = "https://wa.me/5493548619293?text=Hola%20Redes%20en%20Piloto%2C%20tengo%20una%20duda%20sobre%20privacidad%20y%20t%C3%A9rminos";
 
-function cargarMontserrat() {
-  const id = "legal-montserrat";
-  if (document.getElementById(id)) return;
-  const fuente = document.createElement("link");
-  fuente.id = id;
-  fuente.rel = "stylesheet";
-  fuente.href = "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap";
-  document.head.appendChild(fuente);
-}
 
 export default function LegalLayout({ titulo, subtitulo, actualizado, resumen, secciones, children }) {
   const [activa, setActiva] = useState(secciones[0]?.id || "");
-  useEffect(() => { cargarMontserrat(); }, []);
   useEffect(() => {
     const observador = new IntersectionObserver((entradas) => {
       entradas.forEach((e) => { if (e.isIntersecting) setActiva(e.target.id); });
@@ -26,7 +16,7 @@ export default function LegalLayout({ titulo, subtitulo, actualizado, resumen, s
   }, [secciones]);
 
   return (
-    <main className="min-h-screen bg-crema font-normal text-tinta" style={{ fontFamily: "Montserrat, sans-serif" }}>
+    <main className="min-h-screen bg-crema font-normal text-tinta" style={{ fontFamily: "Arial, sans-serif" }}>
       <section className="border-b border-borde bg-white">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
           <Link to="/publicacion-automatica" className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-tinta-suave hover:text-azul">

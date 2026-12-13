@@ -15,14 +15,6 @@ const API_VERIFICAR_CODIGO = "/api/servicios/clientes/acceso/verificar";
 // MODO PRUEBA: true = sin Turnstile ni codigo de 6 digitos. Para reactivar, poner false.
 const ACCESO_SIN_VERIFICACION = true;
 
-function cargarMontserrat() {
-  const id = "comunidad-semanal-fuente-montserrat";
-  if (document.getElementById(id)) return;
-  const fuente = document.createElement("link");
-  fuente.id = id; fuente.rel = "stylesheet";
-  fuente.href = "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap";
-  document.head.appendChild(fuente);
-}
 
 const LOGOS = {
   instagram: "/instagram.jpeg",
@@ -191,7 +183,6 @@ function Campo({ etiqueta, children, nota }) {
 
 export default function LandingPublicaciones() {
   const location = useLocation();
-  useEffect(() => { cargarMontserrat(); }, []);
   const navigate = useNavigate();
   const [redes, setRedes] = useState(["instagram", "facebook"]);
   const [vistaRed, setVistaRed] = useState("instagram");
@@ -443,7 +434,7 @@ export default function LandingPublicaciones() {
   }
 
   return (
-    <main className="min-h-screen bg-crema pb-20 font-normal text-tinta" style={{ fontFamily: 'Montserrat, ui-sans-serif, system-ui, sans-serif' }}>
+    <main className="min-h-screen bg-crema pb-20 font-normal text-tinta" style={{ fontFamily: 'Arial, ui-sans-serif, system-ui, sans-serif' }}>
       {/* HERO PREMIUM FINTECH */}
       <section className="relative overflow-hidden border-b border-borde bg-white">
         <div className="absolute inset-0 bg-gradient-to-b from-azul-super-claro/60 to-transparent pointer-events-none" />

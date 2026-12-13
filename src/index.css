@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -7,9 +6,9 @@
 /* === PALETA FINTECH PREMIUM - PROFESIONAL === */
 :root {
   /* Fondos */
-  --crema: #FFFEFB;
-  --crema-oscuro: #F6F3EB;
-  --crema-suave: #FDF8EE;
+  --crema: #F7F8FA;
+  --crema-oscuro: #EEF1F5;
+  --crema-suave: #F1F4F8;
   
   /* Textos */
   --tinta: #0F172A;
@@ -21,17 +20,27 @@
   --borde-suave: #F1F5F9;
   
   /* Azules - Primarios Fintech */
-  --azul: #1D4ED8;
+  --azul: #2563EB;
   --azul-oscuro: #1E3A8A;
-  --azul-hover: #1E40AF;
+  --azul-hover: #1D4ED8;
   --azul-claro: #DBEAFE;
   --azul-super-claro: #EFF6FF;
   --azul-ink: #172554;
   
   /* Acentos premium */
   --cian-accent: #0E7490;
-  --success: #047857;
-  --success-bg: #ECFDF5;
+  --success: #177245;
+  --success-bg: #E7F6EC;
+  --ok-borde: #A6D8B8;
+  --error-fondo: #FDECEA;
+  --error-texto: #B42318;
+  --error-borde: #F5B5B0;
+  --aviso-fondo: #FFF3D6;
+  --aviso-texto: #8A5A00;
+  --aviso-borde: #F0D48A;
+  --cancela-fondo: #EEF1F5;
+  --cancela-texto: #475467;
+  --cancela-borde: #D0D7E3;
 }
 
 @layer base {
@@ -153,6 +162,28 @@
   }
   
   .badge-success {
-    @apply inline-flex rounded-sm bg-[#ECFDF5] px-2.5 py-1 text-xs font-medium text-[#047857];
+    @apply inline-flex rounded-sm bg-[#E7F6EC] px-2.5 py-1 text-xs font-medium text-[#177245];
   }
+}
+
+
+.mensaje-ok {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--ok-borde);
+}
+.mensaje-error {
+  background: var(--error-fondo);
+  color: var(--error-texto);
+  border: 1px solid var(--error-borde);
+}
+.mensaje-aviso {
+  background: var(--aviso-fondo);
+  color: var(--aviso-texto);
+  border: 1px solid var(--aviso-borde);
+}
+.mensaje-cancelacion {
+  background: var(--cancela-fondo);
+  color: var(--cancela-texto);
+  border: 1px solid var(--cancela-borde);
 }

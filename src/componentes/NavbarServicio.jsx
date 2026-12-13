@@ -4,17 +4,8 @@ import { Menu, X } from "lucide-react";
 
 const RUTA_LANDING = "/servicios/publicacion-automatica";
 const WHATSAPP = "5493548619293";
-const FUENTE = "'Montserrat', ui-sans-serif, system-ui, sans-serif";
+const FUENTE = "'Arial', ui-sans-serif, system-ui, sans-serif";
 
-function cargarMontserrat() {
-  if (document.getElementById("fuente-montserrat-servicio")) return;
-  const link = document.createElement("link");
-  link.id = "fuente-montserrat-servicio";
-  link.rel = "stylesheet";
-  link.href =
-    "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap";
-  document.head.appendChild(link);
-}
 
 export default function NavbarServicio() {
   const navigate = useNavigate();
@@ -23,7 +14,6 @@ export default function NavbarServicio() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    cargarMontserrat();
   }, []);
 
   useEffect(() => {

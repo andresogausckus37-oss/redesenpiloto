@@ -19,9 +19,9 @@ export default {
       colors: {
         // Fondo - crema premium
         crema: {
-          DEFAULT: "#FFFEFB",
-          oscuro: "#F6F3EB",
-          suave: "#FDF8EE",
+          DEFAULT: "#F7F8FA",
+          oscuro: "#EEF1F5",
+          suave: "#F1F4F8",
         },
         // Texto principal fintech
         tinta: {
@@ -36,24 +36,39 @@ export default {
         },
         // AZUL - Botones principales fintech premium
         azul: {
-          DEFAULT: "#1D4ED8",
+          DEFAULT: "#2563EB",
           oscuro: "#1E3A8A",
-          hover: "#1E40AF",
+          hover: "#1D4ED8",
           claro: "#DBEAFE",
           "super-claro": "#EFF6FF",
           ink: "#172554",
         },
         // Compat: tu clase terracota ahora renderiza AZUL (no rompe nada)
         terracota: {
-          DEFAULT: "#1D4ED8",
+          DEFAULT: "#2563EB",
           oscuro: "#1E3A8A",
           suave: "#EFF6FF",
         },
         // Estados
         exito: {
-          DEFAULT: "#047857",
-          bg: "#ECFDF5",
+          DEFAULT: "#177245",
+          bg: "#E7F6EC",
         },
+      error: {
+        DEFAULT: "#B42318",
+        bg: "#FDECEA",
+        borde: "#F5B5B0",
+      },
+      aviso: {
+        DEFAULT: "#8A5A00",
+        bg: "#FFF3D6",
+        borde: "#F0D48A",
+      },
+      cancelacion: {
+        DEFAULT: "#475467",
+        bg: "#EEF1F5",
+        borde: "#D0D7E3",
+      },
       },
       boxShadow: {
         suave: "0 8px 30px rgba(15, 23, 42, 0.06)",
