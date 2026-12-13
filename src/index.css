@@ -6,7 +6,7 @@
 /* === PALETA FINTECH PREMIUM - PROFESIONAL === */
 :root {
   /* Fondos */
-  --crema: #F7F8FA;
+  --crema: #FFFFFF;
   --crema-oscuro: #EEF1F5;
   --crema-suave: #F1F4F8;
   
@@ -103,12 +103,12 @@
 
   /* CARDS - Premium Fintech */
   .card {
-    @apply rounded-sm border border-borde bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_12px_rgba(15,23,42,0.03)];
+    @apply rounded-sm border border-borde bg-white shadow-[0_1px_3px_rgba(15,23,42,0.08),0_8px_24px_rgba(15,23,42,0.08)];
     transition: all 0.2s ease;
   }
   
   .card:hover {
-    @apply shadow-[0_4px_12px_rgba(15,23,42,0.06),0_12px_24px_rgba(15,23,42,0.04)] border-slate-200;
+    @apply shadow-[0_4px_12px_rgba(15,23,42,0.10),0_16px_32px_rgba(15,23,42,0.10)] border-slate-200;
   }
 
   .card-crema {
@@ -186,4 +186,9 @@
   background: var(--cancela-fondo);
   color: var(--cancela-texto);
   border: 1px solid var(--cancela-borde);
+}
+
+
+html {
+  font-size: 17px;
 }
