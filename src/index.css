@@ -20,9 +20,9 @@
   --borde-suave: #F1F5F9;
   
   /* Azules - Primarios Fintech */
-  --azul: #2563EB;
+  --azul: #4A7BD6;
   --azul-oscuro: #1E3A8A;
-  --azul-hover: #1D4ED8;
+  --azul-hover: #3D6BC2;
   --azul-claro: #DBEAFE;
   --azul-super-claro: #EFF6FF;
   --azul-ink: #172554;
@@ -191,4 +191,25 @@
 
 html {
   font-size: 17px;
+}
+
+
+:root {
+  --azul-suave: #5B8DEF;
+  --azul-fondo: #EEF4FB;
+  --hoja: #5F9E7A;
+  --hoja-fondo: #EEF6F0;
+  --hoja-texto: #2F6B4A;
+  --naranja: #F2A65A;
+  --naranja-fondo: #FFF4E8;
+  --naranja-texto: #6B3A08;
+}
+
+/* Arial normal y medium nada mas */
+.font-semibold,
+.font-bold,
+.font-extrabold,
+b,
+strong {
+  font-weight: 500;
 }

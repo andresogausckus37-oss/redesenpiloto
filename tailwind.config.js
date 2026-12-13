@@ -36,16 +36,16 @@ export default {
         },
         // AZUL - Botones principales fintech premium
         azul: {
-          DEFAULT: "#2563EB",
+          DEFAULT: "#4A7BD6",
           oscuro: "#1E3A8A",
-          hover: "#1D4ED8",
+          hover: "#3D6BC2",
           claro: "#DBEAFE",
           "super-claro": "#EFF6FF",
           ink: "#172554",
         },
         // Compat: tu clase terracota ahora renderiza AZUL (no rompe nada)
         terracota: {
-          DEFAULT: "#2563EB",
+          DEFAULT: "#4A7BD6",
           oscuro: "#1E3A8A",
           suave: "#EFF6FF",
         },
@@ -54,6 +54,18 @@ export default {
           DEFAULT: "#177245",
           bg: "#E7F6EC",
         },
+      hoja: {
+        DEFAULT: "#5F9E7A",
+        bg: "#EEF6F0",
+        texto: "#2F6B4A",
+      },
+      naranja: {
+        DEFAULT: "#F2A65A",
+        bg: "#FFF4E8",
+        texto: "#6B3A08",
+      },
+      azulSuave: "#5B8DEF",
+      azulFondo: "#EEF4FB",
       error: {
         DEFAULT: "#B42318",
         bg: "#FDECEA",
