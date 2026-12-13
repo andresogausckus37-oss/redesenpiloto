@@ -414,11 +414,11 @@ export default function LandingPublicaciones() {
 
   function botonesAcceso(variante = "default") {
     if (variante === "hero") {
-      return <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => abrirRegistro("registro")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-azul px-7 py-3 text-sm font-medium text-white shadow-boton-azul transition-all hover:bg-azul-hover hover:-translate-y-px">
-          <Sparkles size={16} /> Probar 7 días gratis <ArrowRight size={16} />
+      return <div className="flex flex-nowrap items-center gap-3">
+        <button type="button" onClick={() => abrirRegistro("registro")} className="inline-flex min-h-11 flex-[1.4] items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-azul px-3 py-3 text-sm font-medium text-white shadow-boton-azul transition-all hover:bg-azul-hover hover:-translate-y-px">
+          Probar 7 días gratis <ArrowRight size={16} />
         </button>
-        <button type="button" onClick={() => abrirRegistro("ingreso")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-borde bg-white px-6 py-3 text-sm font-medium text-tinta transition hover:bg-slate-50">
+        <button type="button" onClick={() => abrirRegistro("ingreso")} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-borde bg-white px-3 py-3 text-sm font-medium text-tinta transition hover:bg-slate-50">
           <UserRound size={16} /> Iniciar sesión
         </button>
       </div>;
@@ -437,7 +437,6 @@ export default function LandingPublicaciones() {
     <main className="min-h-screen bg-crema pb-20 font-normal text-tinta" style={{ fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}>
       {/* HERO PREMIUM FINTECH */}
       <section className="relative overflow-hidden border-b border-borde bg-white">
-        <div className="absolute inset-0 bg-gradient-to-b from-azul-super-claro/60 to-transparent pointer-events-none" />
         <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             <div className="max-w-3xl">
