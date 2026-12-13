@@ -440,9 +440,6 @@ export default function LandingPublicaciones() {
         <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             <div className="max-w-3xl">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-sm border border-naranja bg-[#FFE3C2] px-3 py-1.5">
-              <span className="text-[11px] font-medium leading-5 tracking-wide text-naranja-texto">SISTEMA DISEÑADO PARA ARGENTINA Y LATAM · AUTOMATIZACIÓN REAL</span>
-            </div>
 
               <h1 className="max-w-3xl text-[32px] font-medium leading-[1.1] tracking-tight sm:text-[46px]">
                 Transforma <span className="text-azul">20 minutos</span> en 7 días de contenido que vende solo
