@@ -441,18 +441,13 @@ export default function LandingPublicaciones() {
           <div className="grid min-w-0 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             <div className="max-w-3xl">
 
-              <h1 className="max-w-3xl text-[32px] font-medium leading-[1.1] tracking-tight sm:text-[46px]">
-                Transforma <span className="text-azul">20 minutos</span> en 7 días de contenido que vende solo
+              <h1 className="max-w-3xl text-[38px] font-medium leading-[1.05] tracking-tight sm:text-[56px]">
+                ¿Tenés el contenido pero <span className="text-naranja-texto">nunca llegás a publicarlo?</span>
               </h1>
 
-              <div className="mt-6 max-w-2xl space-y-4 text-[15px] font-normal leading-7 text-tinta-suave">
-                <p className="text-[16px] leading-7 text-tinta">Deja de perder horas publicando manualmente. <strong className="font-medium text-tinta">Programa toda tu semana en una sola sesión</strong> y deja que nuestro sistema publique automáticamente en Facebook e Instagram mientras te enfocas en vender.</p>
-                <div className="grid gap-3 rounded-md bg-[#FFE3C2] px-5 py-5 sm:grid-cols-2 sm:px-8">
-                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><MousePointerClick size={16} className="text-naranja-texto" /></div> Sin apps complicadas</div>
-                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Zap size={16} className="text-naranja-texto" /></div> Sin curva de aprendizaje</div>
-                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Images size={16} className="text-naranja-texto" /></div> Imágenes, carruseles y Reels</div>
-                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Eye size={16} className="text-naranja-texto" /></div> Vista previa real</div>
-                </div>
+              <div className="mt-6 max-w-2xl space-y-4 text-[18px] font-normal leading-8 text-tinta-suave">
+                <p>Con Redes en Piloto subís una semana completa en una sola carga: <strong className="font-medium text-tinta">4 contenidos para el feed y 3 historias de Instagram</strong>. Elegís día y horario, lo revisamos y se publica solo en tu Facebook, tu Instagram o en ambas.</p>
+                <p className="font-medium text-hoja-texto">La primera semana es gratis. Probás el servicio completo, sin pagar.</p>
               </div>
 
               <div className="mt-8">
@@ -465,30 +460,38 @@ export default function LandingPublicaciones() {
             <div className="relative">
               <div className="relative rounded-md border-2 border-azul bg-white p-6 sm:p-7">
                 <div className="mb-4 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-azul px-2.5 py-1 text-[11px] font-medium tracking-wide text-white"><Zap size={12} /> PRUEBA GRATUITA DESTACADA</span>
-                  <span className="text-xs font-medium text-exito">● Activo ahora</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-azul px-2.5 py-1 text-[11px] font-medium tracking-wide text-white"><Zap size={12} /> PRUEBA GRATUITA</span>
+                  <span className="text-xs font-medium text-hoja-texto">Sin tarjeta</span>
                 </div>
-                <h3 className="text-lg font-medium leading-tight">Tus primeros 7 días, completamente gratis</h3>
-                <p className="mt-2 text-sm leading-6 text-tinta-suave">Proba una semana completa. Si elegis FB: hasta 4 posts. Si elegis IG: hasta 4 posts + 3 stories. Si elegis ambas: hasta 8 posts + 3 stories.</p>
+                <h3 className="text-lg font-medium leading-tight">Tu primera semana, gratis</h3>
+                <p className="mt-2 text-sm leading-6 text-tinta-suave">Probás una semana completa: Solo Facebook, 4 contenidos. Solo Instagram, 4 contenidos y 3 historias. Dúo, los mismos 4 contenidos en ambas redes y 3 historias.</p>
                 
                 <div className="mt-5 space-y-3">
                   <div className="flex items-center gap-3 rounded-md border border-borde bg-crema-suave px-3 py-2.5">
                     <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white"><Clock size={16} className="text-azul" /></div>
-                    <div><p className="text-xs font-medium">Ahorro promedio</p><p className="text-sm font-medium text-azul">+5 horas por semana</p></div>
+                    <div><p className="text-xs font-medium">Una sola carga</p><p className="text-sm font-medium text-azul">Programás toda la semana</p></div>
                   </div>
                   <div className="flex items-center gap-3 rounded-md border border-borde bg-crema-suave px-3 py-2.5">
                     <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white"><TrendingUp size={16} className="text-exito" /></div>
-                    <div><p className="text-xs font-medium">Presencia constante</p><p className="text-sm font-medium text-tinta">Sin olvidar ninguna publicación</p></div>
+                    <div><p className="text-xs font-medium">Se publica solo</p><p className="text-sm font-medium text-tinta">En el día y horario que elegís</p></div>
                   </div>
                 </div>
 
                 <div className="mt-6 flex gap-2">
-                  <button type="button" onClick={() => abrirRegistro("registro")} className="flex-1 rounded-md bg-azul py-3 text-sm font-medium text-white hover:bg-azul-hover">Activar prueba gratis</button>
+                  <button type="button" onClick={() => abrirRegistro("registro")} className="flex-1 rounded-md bg-azul py-3 text-sm font-medium text-white hover:bg-azul-hover">Probar 7 días gratis</button>
                 </div>
-                <p className="mt-3 text-center text-[11px] leading-4 text-tinta-apagado">No pedimos tarjeta. Cancela cuando quieras desde tu panel.</p>
+                <p className="mt-3 text-center text-[11px] leading-4 text-tinta-apagado">No pedimos tarjeta. Si no seguís, no se cobra nada.</p>
               </div>
             </div>
           </div>
+        </div>
+                <div className="bg-[#FFE3C2]">
+          <div className="mx-auto grid max-w-6xl gap-3 px-4 py-6 sm:grid-cols-2 sm:px-6">
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><MousePointerClick size={16} className="text-naranja-texto" /></div> Sin apps complicadas</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Zap size={16} className="text-naranja-texto" /></div> Sin curva de aprendizaje</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Images size={16} className="text-naranja-texto" /></div> Imágenes, carruseles y Reels</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Eye size={16} className="text-naranja-texto" /></div> Vista previa real</div>
+                </div>
         </div>
       </section>
 
