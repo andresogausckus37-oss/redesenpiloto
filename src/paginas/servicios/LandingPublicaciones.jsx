@@ -192,6 +192,9 @@ export default function LandingPublicaciones() {
   const [negocio, setNegocio] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [mensajeLogo, setMensajeLogo] = useState("");
+  const [historias, setHistorias] = useState(() => [0, 1, 2].map(() => ({ url: "", tipo: "", link: "" })));
+  const [historiaSel, setHistoriaSel] = useState(0);
+  const [mensajeHistoria, setMensajeHistoria] = useState("");
   const [mensajeArchivo, setMensajeArchivo] = useState("");
   const [modalRegistro, setModalRegistro] = useState(false);
   const [email, setEmail] = useState("");
@@ -318,6 +321,46 @@ export default function LandingPublicaciones() {
     if (logoUrl) URL.revokeObjectURL(logoUrl);
     setLogoUrl("");
     setMensajeLogo("");
+  }
+
+  function elegirHistoria(evento, indice) {
+    const archivo = evento.target.files?.[0];
+    evento.target.value = "";
+    if (!archivo) return;
+    const esVideo = archivo.type === "video/mp4";
+    const esImagen = ["image/jpeg", "image/png", "image/webp"].includes(archivo.type);
+    if (!esVideo && !esImagen) {
+      setMensajeHistoria("Seleccioná una imagen JPG, PNG o WebP, o un video MP4.");
+      return;
+    }
+    if (archivo.size > (esVideo ? 100 : 20) * 1024 * 1024) {
+      setMensajeHistoria(esVideo ? "El video no puede superar 100 MB." : "La imagen no puede superar 20 MB.");
+      return;
+    }
+    const url = URL.createObjectURL(archivo);
+    urlsTemporales.current.add(url);
+    setHistorias((actuales) => actuales.map((h, i) => {
+      if (i !== indice) return h;
+      if (h.url) URL.revokeObjectURL(h.url);
+      return { ...h, url, tipo: esVideo ? "video" : "imagen" };
+    }));
+    setHistoriaSel(indice);
+    setMensajeHistoria("");
+  }
+
+  function quitarHistoria(indice) {
+    setHistorias((actuales) => actuales.map((h, i) => {
+      if (i !== indice) return h;
+      if (h.url) URL.revokeObjectURL(h.url);
+      return { ...h, url: "", tipo: "" };
+    }));
+  }
+
+  function actualizarLinkHistoria(valor) {
+    setHistorias((actuales) => actuales.map((h, i) => i === historiaSel ? { ...h, link: valor } : h));
+    if (!valor.trim()) { setMensajeHistoria(""); return; }
+    const ok = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(valor.trim());
+    setMensajeHistoria(ok ? "" : "Revisá el link: tiene que ser una dirección válida, por ejemplo www.tunegocio.com.ar");
   }
 
   function abrirRegistro(modo = "registro") {
@@ -646,6 +689,41 @@ export default function LandingPublicaciones() {
                     <Campo etiqueta="Hashtags estratégicos"><input className={`${CAMPO} h-9`} maxLength={240} value={contenido.hashtags} onChange={(e) => actualizarContenido({ hashtags: e.target.value })} placeholder="ej: #emprendedores #marketing #ventas" /></Campo>
                   </div>
                 </details>
+                {redes.includes("instagram") ? (
+                  <div className="rounded-md border border-borde bg-hoja-bg p-4">
+                    <h3 className="text-[16px] font-medium text-tinta">También incluye 3 historias de Instagram</h3>
+                    <p className="mt-1 text-xs leading-5 text-tinta-suave">Imagen o video vertical 9:16. Es una demostración: en tu panel elegís día y horario de cada historia.</p>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {historias.map((h, i) => (
+                        <div key={i} className={`relative overflow-hidden rounded-md border bg-white ${historiaSel === i ? "border-naranja" : "border-borde"}`} style={{ aspectRatio: "9 / 16" }}>
+                          {h.url ? (
+                            <>
+                              {h.tipo === "video" ? <video src={h.url} className="h-full w-full object-cover" muted playsInline preload="metadata" /> : <img src={h.url} alt={`Historia ${i + 1}`} className="h-full w-full object-cover" />}
+                              <button type="button" onClick={() => setHistoriaSel(i)} className="absolute inset-x-0 bottom-0 bg-black/60 px-1 py-1 text-[11px] font-medium text-white">Historia {i + 1}</button>
+                              <button type="button" onClick={() => quitarHistoria(i)} aria-label={`Quitar historia ${i + 1}`} className="absolute right-1 top-1 rounded-full bg-red-600 p-1 text-white"><Trash2 size={10} /></button>
+                            </>
+                          ) : (
+                            <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 px-1 text-center text-tinta-apagado">
+                              <CloudUpload size={18} />
+                              <span className="text-[11px] font-medium leading-4">Historia {i + 1}</span>
+                              <span className="text-[10px] leading-3">Subir 9:16</span>
+                              <input type="file" className="hidden" accept="image/jpeg,image/png,image/webp,video/mp4" onChange={(e) => elegirHistoria(e, i)} />
+                            </label>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3">
+                      <Campo etiqueta={`Link para la historia ${historiaSel + 1} (opcional)`}>
+                        <input className={CAMPO} maxLength={500} value={historias[historiaSel].link} onChange={(e) => actualizarLinkHistoria(e.target.value)} placeholder="ej: www.tunegocio.com.ar" />
+                      </Campo>
+                      <p className="mt-2 text-xs leading-5 text-tinta-suave">Si agregás un link, te avisamos en el horario elegido para que publiques esa historia con el sticker. Las historias sin link se publican automáticamente.</p>
+                      {mensajeHistoria && <p className="mt-1 text-xs text-amber-700">{mensajeHistoria}</p>}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-md bg-hoja-bg px-4 py-3 text-xs leading-5 text-hoja-texto">Las 3 historias semanales están incluidas en Solo Instagram y Dúo.</div>
+                )}
               </div>
             </div>
 
