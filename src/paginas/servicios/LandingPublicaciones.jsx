@@ -558,7 +558,7 @@ export default function LandingPublicaciones() {
                 ¿Tenés el contenido pero <span className="text-naranja-texto">nunca llegás a publicarlo?</span>
               </h1>
 
-              <div className="mt-6 max-w-2xl space-y-4 text-[18px] font-normal leading-8 text-tinta-suave">
+              <div className="mt-5 max-w-2xl space-y-3 text-[15px] font-normal leading-6 text-tinta-suave">
                 <p>Con Redes en Piloto subís una semana completa en una sola carga: <strong className="font-medium text-tinta">4 contenidos para el feed y 3 historias de Instagram</strong>. Elegís día y horario, lo revisamos y se publica solo en tu Facebook, tu Instagram o en ambas.</p>
                 <p className="font-medium text-hoja-texto">La primera semana es gratis. Probás el servicio completo, sin pagar.</p>
               </div>
@@ -609,40 +609,40 @@ export default function LandingPublicaciones() {
       </section>
 
       {/* COMO FUNCIONA */}
-      <section className="bg-white px-4 py-16 sm:px-6 sm:py-20">
+      <section className="bg-white px-4 py-10 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">Cómo funciona</h2>
-          <p className="mt-3 max-w-2xl text-[18px] leading-8 text-tinta-suave">Una sola carga por semana. Después, tu contenido se publica solo.</p>
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-md border border-borde bg-white p-6">
+          <p className="mt-2 max-w-2xl text-[15px] leading-6 text-tinta-suave">Una sola carga por semana. Después, tu contenido se publica solo.</p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-md border border-borde bg-white p-5">
               <div className="flex h-11 w-11 items-center justify-center rounded-md bg-azulFondo"><CloudUpload size={22} className="text-azul" /></div>
               <p className="mt-4 text-[13px] font-medium tracking-wide text-azul">PASO 1</p>
-              <h3 className="mt-1 text-[18px] font-medium">Subís tu semana</h3>
-              <p className="mt-2 leading-7 text-tinta-suave">4 contenidos para el feed y 3 historias de Instagram, en una sola carga.</p>
+              <h3 className="mt-1 text-[16px] font-medium">Subís tu semana</h3>
+              <p className="mt-2 text-[15px] leading-6 text-tinta-suave">4 contenidos para el feed y 3 historias de Instagram, en una sola carga.</p>
             </div>
-            <div className="rounded-md border border-borde bg-white p-6">
+            <div className="rounded-md border border-borde bg-white p-5">
               <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#FFE3C2]"><Clock size={22} className="text-naranja-texto" /></div>
               <p className="mt-4 text-[13px] font-medium tracking-wide text-naranja-texto">PASO 2</p>
-              <h3 className="mt-1 text-[18px] font-medium">Elegís día y horario</h3>
-              <p className="mt-2 leading-7 text-tinta-suave">Programás cada contenido entre las 8 y las 22 h. Lo revisamos antes de publicar.</p>
+              <h3 className="mt-1 text-[16px] font-medium">Elegís día y horario</h3>
+              <p className="mt-2 text-[15px] leading-6 text-tinta-suave">Programás cada contenido entre las 8 y las 22 h. Lo revisamos antes de publicar.</p>
             </div>
-            <div className="rounded-md border border-borde bg-white p-6">
+            <div className="rounded-md border border-borde bg-white p-5">
               <div className="flex h-11 w-11 items-center justify-center rounded-md bg-hoja-bg"><Send size={22} className="text-hoja-texto" /></div>
               <p className="mt-4 text-[13px] font-medium tracking-wide text-hoja-texto">PASO 3</p>
-              <h3 className="mt-1 text-[18px] font-medium">Se publica solo</h3>
-              <p className="mt-2 leading-7 text-tinta-suave">En tu Facebook, tu Instagram o en ambas. Vos seguís vendiendo.</p>
+              <h3 className="mt-1 text-[16px] font-medium">Se publica solo</h3>
+              <p className="mt-2 text-[15px] leading-6 text-tinta-suave">En tu Facebook, tu Instagram o en ambas. Vos seguís vendiendo.</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* SECCION CONFIGURADOR */}
-      <section className="bg-azulFondo px-4 py-16 sm:px-6 sm:py-20">
+      <section className="bg-azulFondo px-4 py-10 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-10 max-w-3xl">
+          <div className="mb-6 max-w-3xl">
             <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-borde px-2.5 py-1 text-[11px] font-medium tracking-wide text-tinta-suave"><Sparkles size={12} /> PROBALO ACÁ</div>
             <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">Armá tu semana y mirá cómo se va a ver</h2>
-            <p className="mt-3 text-[18px] leading-8 text-tinta-suave">Subí tu material, elegí el formato y mirá al instante cómo se va a ver en Instagram y Facebook. Es el mismo flujo que vas a usar en tu panel privado.</p>
+            <p className="mt-2 text-[15px] leading-6 text-tinta-suave">Subí tu material, elegí el formato y mirá al instante cómo se va a ver en Instagram y Facebook. Es el mismo flujo que vas a usar en tu panel privado.</p>
           </div>
 
           <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_360px] lg:gap-8">
@@ -650,7 +650,7 @@ export default function LandingPublicaciones() {
               <div className="mb-5 flex flex-nowrap items-center gap-2 border-b border-borde pb-4">
                 <span className="shrink-0 text-xs font-medium text-tinta-suave">REDES:</span>
                 {["instagram", "facebook"].map((red) => (
-                  <button key={red} type="button" onClick={() => alternarRed(red)} className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-1.5 text-xs font-medium transition ${redes.includes(red) ? "border-naranja bg-[#FFE3C2] text-naranja-texto" : "border-borde bg-white text-tinta-suave hover:bg-slate-50"}`}>
+                  <button key={red} type="button" onClick={() => alternarRed(red)} className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-1.5 text-xs font-medium transition ${redes.includes(red) ? "border-tinta-suave bg-white text-tinta" : "border-borde bg-white text-tinta-suave hover:bg-slate-50"}`}>
                     <LogoRed red={red} size={16} /> {red === "instagram" ? "Instagram" : "Facebook"} {redes.includes(red) && <Check size={12} />}
                   </button>
                 ))}
@@ -658,14 +658,14 @@ export default function LandingPublicaciones() {
 
               <div className="mb-4 flex gap-1 rounded-md bg-crema p-1">
                 {contenidos.map((_, i) => (
-                  <button key={i} type="button" onClick={() => { setSeleccion(i); setImagenActual(0); }} className={`min-w-0 flex-1 rounded-md px-1 py-1.5 text-xs font-medium transition ${seleccion === i ? "bg-white text-tinta border border-borde" : "text-tinta-suave hover:text-tinta"}`}>Contenido {i + 1}</button>
+                  <button key={i} type="button" onClick={() => { setSeleccion(i); setImagenActual(0); }} className={`min-w-0 flex-1 rounded-md px-1 py-1.5 text-xs font-medium transition ${seleccion === i ? "border border-tinta-suave bg-white text-tinta" : "border border-transparent text-tinta-suave hover:text-tinta"}`}>Contenido {i + 1}</button>
                 ))}
               </div>
 
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-2">
                   {Object.entries(TIPOS).map(([clave, info]) => (
-                    <button key={clave} type="button" onClick={() => cambiarTipo(clave)} className={`flex flex-col items-center gap-1.5 rounded-md border px-2 py-3 text-xs font-medium transition ${contenido.tipo === clave ? "border-naranja bg-[#FFE3C2] text-naranja-texto" : "border-borde bg-white text-tinta-suave hover:border-slate-300"}`}>
+                    <button key={clave} type="button" onClick={() => cambiarTipo(clave)} className={`flex flex-col items-center gap-1.5 rounded-md border px-2 py-3 text-xs font-medium transition ${contenido.tipo === clave ? "border-tinta-suave bg-white text-tinta" : "border-borde bg-white text-tinta-suave hover:border-slate-300"}`}>
                       <info.icono size={18} /> {info.nombre}
                     </button>
                   ))}
@@ -675,19 +675,18 @@ export default function LandingPublicaciones() {
                   <label className="mb-2 block text-xs font-medium text-tinta">Formato</label>
                   <div className="flex gap-2">
                     {TIPOS[contenido.tipo].formatos.map((fmt) => (
-                      <button key={fmt} type="button" onClick={() => actualizarContenido({ formato: fmt })} className={`rounded-md border px-3 py-1.5 text-xs font-medium ${contenido.formato === fmt ? "border-azul bg-azul text-white" : "border-borde bg-white text-tinta-suave"}`}>{fmt}</button>
+                      <button key={fmt} type="button" onClick={() => actualizarContenido({ formato: fmt })} className={`rounded-md border px-3 py-1.5 text-xs font-medium ${contenido.formato === fmt ? "border-tinta-suave bg-white text-tinta" : "border-borde bg-white text-tinta-suave"}`}>{fmt}</button>
                     ))}
                   </div>
                 </div>
 
-                <Campo etiqueta="Nombre de tu emprendimiento (para la vista previa)">
-                  <input className={CAMPO} value={negocio} onChange={(e) => setNegocio(e.target.value)} placeholder="Ej.: Café Central" maxLength={60} />
-                </Campo>
-                <Campo etiqueta="Logo de tu emprendimiento (solo para la vista previa)">
-                  <div className="flex items-center gap-3">
-                    {logoUrl ? <img src={logoUrl} alt="Logo de tu emprendimiento" className="h-11 w-11 shrink-0 rounded-full border border-borde object-cover" /> : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-hoja-bg text-[18px] font-medium text-hoja-texto">{nombreVisible.charAt(0).toUpperCase()}</div>}
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-azul px-3 py-2 text-xs font-medium text-white hover:bg-azul-hover">
-                      <CloudUpload size={14} /> {logoUrl ? "Cambiar logo" : "Subir logo"}
+                <Campo etiqueta="Nombre de tu emprendimiento y logo">
+                  <input className={CAMPO} style={{ paddingTop: 8, paddingBottom: 8 }} value={negocio} onChange={(e) => setNegocio(e.target.value)} placeholder="Ej.: Café Central" maxLength={60} />
+                
+                  <div className="mt-3 flex items-center gap-3">
+                    {logoUrl ? <img src={logoUrl} alt="Logo de tu emprendimiento" className="h-9 w-9 shrink-0 rounded-full border border-borde object-cover" /> : <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-hoja-bg text-[15px] font-medium text-hoja-texto">{nombreVisible.charAt(0).toUpperCase()}</div>}
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-azul px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-azul-hover">
+                      <CloudUpload size={12} /> {logoUrl ? "Cambiar logo" : "Subir logo"}
                       <input type="file" className="hidden" accept="image/jpeg,image/png,image/webp" onChange={elegirLogo} />
                     </label>
                     {logoUrl && <button type="button" onClick={quitarLogo} className="text-xs font-medium text-tinta-suave underline">Quitar</button>}
@@ -708,7 +707,7 @@ export default function LandingPublicaciones() {
                     <div className="flex flex-wrap gap-2">
                       {contenido.archivos.map((a, idx) => (
                         <div key={idx} className="group relative rounded-md border border-borde bg-white p-1">
-                          <img src={a.url} alt={a.nombre} className="h-12 w-12 object-cover rounded-md" />
+                          {contenido.tipo === "reel" ? <><video src={a.url} className="h-12 w-12 object-cover rounded-md" muted playsInline preload="auto" onLoadedMetadata={(e) => { e.currentTarget.currentTime = 0.1; }} /><span className="absolute bottom-1 left-1 rounded-md bg-black/65 px-1 py-px text-[9px] font-medium text-white">Video</span></> : <img src={a.url} alt={a.nombre} className="h-12 w-12 object-cover rounded-md" />}
                           <button type="button" onClick={() => quitarArchivo(idx)} className="absolute -right-1 -top-1 rounded-full bg-red-600 p-1 text-white"><Trash2 size={10} /></button>
                         </div>
                       ))}
@@ -717,12 +716,15 @@ export default function LandingPublicaciones() {
                   {mensajeArchivo && <p className="mt-2 text-xs text-amber-700">{mensajeArchivo}</p>}
                 </div>
 
-                <Campo etiqueta="Copy o texto de la publicación">
+                <details className="group rounded-md border border-borde bg-white px-3 py-2">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium text-tinta">
+                      <span>Copy o texto de la publicación</span>
+                      <span className="text-[20px] leading-none text-tinta-suave transition group-open:rotate-180">▾</span>
+                    </summary>
+                    <div className="mt-3 space-y-3">
                   <textarea className={CAMPO} rows={3} maxLength={1500} value={contenido.copy} onChange={(e) => actualizarContenido({ copy: e.target.value })} placeholder="Escribí el texto que acompañará tu publicación... Usa un tono cercano y claro." />
-                </Campo>
-
-                <details className="rounded-md border border-borde bg-white p-3">
-                  <summary className="cursor-pointer text-xs font-medium text-tinta">CTA, URL y hashtags (opcionales) — mejora tu conversión</summary>
+                
+                  <p className="pt-1 text-xs font-medium text-tinta">CTA, URL y hashtags (opcionales)</p>
                   <div className="mt-3 space-y-3">
                     {redes.includes("instagram") && <Campo etiqueta="CTA para Instagram"><input className={`${CAMPO} h-9`} maxLength={100} value={contenido.ctaInstagram} onChange={(e) => actualizarContenido({ ctaInstagram: e.target.value })} placeholder="Enlace en nuestra bio →" /></Campo>}
                     {redes.includes("facebook") && <>
@@ -731,53 +733,19 @@ export default function LandingPublicaciones() {
                     </>}
                     <Campo etiqueta="Hashtags estratégicos"><input className={`${CAMPO} h-9`} maxLength={240} value={contenido.hashtags} onChange={(e) => actualizarContenido({ hashtags: e.target.value })} placeholder="ej: #emprendedores #marketing #ventas" /></Campo>
                   </div>
-                </details>
-                {redes.includes("instagram") ? (
-                  <div className="rounded-md border border-borde bg-hoja-bg p-4">
-                    <h3 className="text-[16px] font-medium text-tinta">También incluye 3 historias de Instagram</h3>
-                    <p className="mt-1 text-xs leading-5 text-tinta-suave">Imagen o video vertical 9:16. Es una demostración: en tu panel elegís día y horario de cada historia.</p>
-                    <div className="mt-3 grid grid-cols-3 gap-2">
-                      {historias.map((h, i) => (
-                        <div key={i} className={`relative overflow-hidden rounded-md border bg-white ${historiaSel === i ? "border-naranja" : "border-borde"}`} style={{ aspectRatio: "9 / 16" }}>
-                          {h.url ? (
-                            <>
-                              {h.tipo === "video" ? <><video src={h.url} className="h-full w-full object-cover" playsInline preload="auto" onLoadedMetadata={(e) => { e.currentTarget.currentTime = 0.1; }} onClick={(e) => { setHistoriaSel(i); if (e.currentTarget.paused) e.currentTarget.play(); else e.currentTarget.pause(); }} /><span className="absolute left-1 top-1 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white">Video{h.duracion ? ` · ${Math.round(h.duracion)} s` : ""}</span></> : <img src={h.url} alt={`Historia ${i + 1}`} className="h-full w-full object-cover" />}
-                              <button type="button" onClick={() => setHistoriaSel(i)} className="absolute inset-x-0 bottom-0 bg-black/60 px-1 py-1 text-[11px] font-medium text-white">Historia {i + 1}</button>
-                              <button type="button" onClick={() => quitarHistoria(i)} aria-label={`Quitar historia ${i + 1}`} className="absolute right-1 top-1 rounded-full bg-red-600 p-1 text-white"><Trash2 size={10} /></button>
-                            </>
-                          ) : (
-                            <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 px-1 text-center text-tinta-apagado">
-                              <CloudUpload size={18} />
-                              <span className="text-[11px] font-medium leading-4">Historia {i + 1}</span>
-                              <span className="text-[10px] leading-3">Subir 9:16</span>
-                              <input type="file" className="hidden" accept="image/jpeg,image/png,image/webp,video/mp4" onChange={(e) => elegirHistoria(e, i)} />
-                            </label>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mt-3">
-                      <Campo etiqueta={`Link para la historia ${historiaSel + 1} (opcional)`}>
-                        <input className={CAMPO} maxLength={500} value={historias[historiaSel].link} onChange={(e) => actualizarLinkHistoria(e.target.value)} placeholder="ej: www.tunegocio.com.ar" />
-                      </Campo>
-                      <p className="mt-2 text-xs leading-5 text-tinta-suave">Si agregás un link, te avisamos en el horario elegido para que publiques esa historia con el sticker. Las historias sin link se publican automáticamente.</p>
-                      {mensajeHistoria && <p className="mt-1 text-xs text-amber-700">{mensajeHistoria}</p>}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-md bg-hoja-bg px-4 py-3 text-xs leading-5 text-hoja-texto">Las 3 historias semanales están incluidas en Solo Instagram y Dúo.</div>
-                )}
-              </div>
+                </div>
+                    </details>
+                              </div>
             </div>
 
-            <aside className={`${CAJA} lg:sticky lg:top-20`} aria-label="Vista previa demostrativa">
+            <aside className={`${CAJA} lg:row-span-2 lg:sticky lg:top-20`} aria-label="Vista previa demostrativa">
               <div className="mb-3 flex items-center justify-between border-b border-borde pb-3">
                 <h3 className="text-sm font-medium flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-exito animate-pulse" /> Vista previa en vivo</h3>
                 <span className="rounded-md bg-crema-suave px-2 py-0.5 text-[11px] font-medium text-tinta-apagado">Contenido {seleccion + 1} de 4</span>
               </div>
               <div className="mb-3 flex gap-2" role="group" aria-label="Ver publicación por red">
                 {redes.map((red) => (
-                  <button key={red} type="button" aria-pressed={redVisible === red} onClick={() => setVistaRed(red)} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md border px-2 py-1 text-xs font-medium transition ${redVisible === red ? "border-naranja bg-[#FFE3C2] text-naranja-texto" : "border-borde text-tinta-suave"}`}>
+                  <button key={red} type="button" aria-pressed={redVisible === red} onClick={() => setVistaRed(red)} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md border px-2 py-1 text-xs font-medium transition ${redVisible === red ? "border-tinta-suave bg-white text-tinta" : "border-borde text-tinta-suave"}`}>
                     <LogoRed red={red} size={19} /> {red === "instagram" ? "Instagram" : "Facebook"}
                   </button>
                 ))}
@@ -818,12 +786,49 @@ export default function LandingPublicaciones() {
               </div>
               <p className="mt-2.5 flex items-center gap-1 text-[11px] leading-4 text-tinta-apagado"><ShieldCheck size={12} /> Simulación orientativa, apariencia final puede variar según la red.</p>
             </aside>
+            <div className="lg:col-start-1">
+              {redes.includes("instagram") ? (
+                  <div className="rounded-md border border-borde bg-hoja-bg p-4">
+                    <h3 className="text-[16px] font-medium text-tinta">También incluye 3 historias de Instagram</h3>
+                    <p className="mt-1 text-xs leading-5 text-tinta-suave">Imagen o video vertical 9:16. Es una demostración: en tu panel elegís día y horario de cada historia.</p>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {historias.map((h, i) => (
+                        <div key={i} className={`relative overflow-hidden rounded-md border bg-white ${historiaSel === i ? "border-tinta-suave" : "border-borde"}`} style={{ aspectRatio: "9 / 16" }}>
+                          {h.url ? (
+                            <>
+                              {h.tipo === "video" ? <><video src={h.url} className="h-full w-full object-cover" playsInline preload="auto" onLoadedMetadata={(e) => { e.currentTarget.currentTime = 0.1; }} onClick={(e) => { setHistoriaSel(i); if (e.currentTarget.paused) e.currentTarget.play(); else e.currentTarget.pause(); }} /><span className="absolute left-1 top-1 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white">Video{h.duracion ? ` · ${Math.round(h.duracion)} s` : ""}</span></> : <img src={h.url} alt={`Historia ${i + 1}`} className="h-full w-full object-cover" />}
+                              <button type="button" onClick={() => setHistoriaSel(i)} className="absolute inset-x-0 bottom-0 bg-black/60 px-1 py-1 text-[11px] font-medium text-white">Historia {i + 1}</button>
+                              <button type="button" onClick={() => quitarHistoria(i)} aria-label={`Quitar historia ${i + 1}`} className="absolute right-1 top-1 rounded-full bg-red-600 p-1 text-white"><Trash2 size={10} /></button>
+                            </>
+                          ) : (
+                            <label className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 px-1 text-center text-tinta-apagado">
+                              <CloudUpload size={18} />
+                              <span className="text-[11px] font-medium leading-4">Historia {i + 1}</span>
+                              <span className="text-[10px] leading-3">Subir 9:16</span>
+                              <input type="file" className="hidden" accept="image/jpeg,image/png,image/webp,video/mp4" onChange={(e) => elegirHistoria(e, i)} />
+                            </label>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3">
+                      <Campo etiqueta={`Link para la historia ${historiaSel + 1} (opcional)`}>
+                        <input className={CAMPO} maxLength={500} value={historias[historiaSel].link} onChange={(e) => actualizarLinkHistoria(e.target.value)} placeholder="ej: www.tunegocio.com.ar" />
+                      </Campo>
+                      <p className="mt-2 text-xs leading-5 text-tinta-suave">Si agregás un link, te avisamos en el horario elegido para que publiques esa historia con el sticker. Las historias sin link se publican automáticamente.</p>
+                      {mensajeHistoria && <p className="mt-1 text-xs text-amber-700">{mensajeHistoria}</p>}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-md bg-hoja-bg px-4 py-3 text-xs leading-5 text-hoja-texto">Las 3 historias semanales están incluidas en Solo Instagram y Dúo.</div>
+                )}
+            </div>
           </div>
 
           </div>
       </section>
 
-      <section className="bg-white px-4 py-16 sm:px-6 sm:py-20">
+      <section className="bg-white px-4 py-10 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-6xl">
           {/* PRECIOS */}
           <div id="precios" className="scroll-mt-24 overflow-hidden rounded-md border border-borde bg-white">
@@ -893,13 +898,13 @@ export default function LandingPublicaciones() {
           </div>
       </section>
 
-      <section className="bg-hoja-bg px-4 py-16 sm:px-6 sm:py-20">
+      <section className="bg-hoja-bg px-4 py-10 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-6xl">
           {/* FAQ */}
           <div id="faq" className="mx-auto max-w-3xl">
             <h2 className="text-center text-2xl font-medium tracking-tight">Preguntas frecuentes</h2>
             <p className="mt-2 text-center text-sm text-tinta-suave">Si tu duda no está acá, escribinos por WhatsApp y te responde una persona.</p>
-            <div className="mt-8 space-y-3">
+            <div className="mt-6 space-y-2">
               {[
                 { q: "¿Tengo que darles mi contraseña de Instagram o Facebook?", r: "No, nunca. Conectás tu cuenta con el botón oficial de Meta desde tu panel. Nosotros nunca vemos ni guardamos tu contraseña." },
                 { q: "¿Qué necesito para empezar?", r: "Solo tu cuenta de Instagram o Facebook conectada, 4 contenidos para el feed (fotos, carruseles o Reels) y elegir día y horario para cada uno. Si tu plan es Solo Instagram o Dúo, sumás 3 historias. Nosotros nos encargamos de publicarlos." },
@@ -912,7 +917,7 @@ export default function LandingPublicaciones() {
                 { q: "¿Cómo pago la semana?", r: "Si estás en Argentina, por transferencia en pesos o con PayPal en dólares, como prefieras. Desde cualquier otro país, con PayPal. El pago es por semana y lo hacés vos cuando contratás, nunca se cobra solo." },
                 { q: "¿La semana pagada tiene reembolso?", r: "La primera semana es gratuita. Las semanas pagadas no tienen reembolso: el pago reserva tu semana de publicación. Tu semana se publica completa: si algo falla de nuestro lado, lo reprogramamos sin costo." },
               ].map((item, i) => (
-                <details key={i} className="group rounded-md border border-borde bg-white p-4">
+                <details key={i} className="group rounded-md border border-borde bg-white px-4 py-3">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium">
                     {item.q}
                     <span className="text-lg leading-none text-azul transition group-open:rotate-45">+</span>
