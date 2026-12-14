@@ -831,13 +831,13 @@ export default function LandingPublicaciones() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="mb-2 inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-medium tracking-wide"><Lock size={12} /> SIN COBROS AUTOMÁTICOS</div>
-                  <h3 className="text-2xl font-medium tracking-tight">Empieza gratis, escala cuando veas resultados</h3>
+                  <h3 className="text-2xl font-medium tracking-tight">Empezá gratis, seguí cuando veas resultados</h3>
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">7 días de prueba con hasta 8 publicaciones. Después, seguís solo si te genera valor. Planes semanales flexibles, sin ataduras.</p>
                 </div>
-                <div className="shrink-0 rounded-md bg-white px-5 py-3 text-center">
+                <div className="flex shrink-0 items-baseline gap-2 rounded-md bg-white px-4 py-2.5">
                   <p className="text-xs font-medium text-tinta-apagado">PRUEBA GRATIS</p>
-                  <p className="text-3xl font-medium text-azul">$0</p>
-                  <p className="text-[11px] text-tinta-suave">7 días · hasta 8 publicaciones</p>
+                  <p className="text-2xl font-medium text-azul">$0</p>
+                  <p className="text-[11px] text-tinta-suave">7 días</p>
                 </div>
               </div>
             </div>
@@ -846,16 +846,16 @@ export default function LandingPublicaciones() {
               <h4 className="text-sm font-medium text-tinta">Planes semanales después de la prueba</h4>
               <p className="mt-1 text-xs text-tinta-apagado">Precios transparentes en pesos argentinos. Facturación semanal, cancelá cuando quieras.</p>
               
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="mt-6 -mx-6 grid sm:-mx-8 sm:grid-cols-2">
                 {/* Plan 1 red */}
-                <div className="group relative rounded-md border border-borde bg-white p-5">
+                <div className="relative border-t border-borde px-6 py-5 sm:px-8">
                   <div className="block">
                     <div>
                       <p className="text-sm font-medium text-tinta">Solo Facebook o Solo Instagram</p>
                       <p className="mt-1 text-xs text-tinta-suave">Elegís una red para empezar enfocado</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
-                        <span className="rounded-md bg-white border border-borde px-2 py-0.5 text-[11px]">Solo Facebook: 4 publicaciones</span>
-                        <span className="rounded-md bg-white border border-borde px-2 py-0.5 text-[11px]">Solo Instagram: 4 publicaciones + 3 historias</span>
+                        <span className="block text-xs text-tinta-suave">Solo Facebook: 4 publicaciones</span>
+                        <span className="block text-xs text-tinta-suave">Solo Instagram: 4 publicaciones + 3 historias</span>
                       </div>
                     </div>
                     <div className="mt-4 text-left">
@@ -865,8 +865,8 @@ export default function LandingPublicaciones() {
                 </div>
 
                 {/* Plan 2 redes - RECOMENDADO */}
-                <div className="group relative rounded-md border-2 border-azul bg-white p-5">
-                  <div className="absolute -top-3 left-5 rounded-md bg-azul px-2.5 py-1 text-[11px] font-medium text-white">MÁS POPULAR · AHORRÁS $3.990 POR SEMANA</div>
+                <div className="group relative border-y-2 border-azul bg-azul-super-claro/40 px-6 py-6 sm:border-l-2 sm:px-8">
+                  <div className="absolute -top-3 left-6 rounded-md bg-azul px-2.5 py-1 text-[11px] font-medium text-white sm:left-8">MÁS POPULAR · AHORRÁS $3.990 POR SEMANA</div>
                   <div className="block pt-2">
                     <div>
                       <p className="text-sm font-medium text-tinta">Dúo: Facebook + Instagram</p>
@@ -883,9 +883,9 @@ export default function LandingPublicaciones() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-col gap-4 rounded-md bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="flex items-center gap-2 text-xs leading-5 text-tinta-suave"><ShieldCheck size={14} className="text-exito" /> Te avisamos por correo antes de que termine tu prueba. Sin cobros ocultos. Activás tu plan solo si querés continuar.</p>
-                <div className="shrink-0">{botonesAcceso()}</div>
+                <div className="w-full shrink-0 sm:w-auto [&>div]:flex-nowrap [&_button]:flex-1 [&_button]:whitespace-nowrap">{botonesAcceso()}</div>
               </div>
             </div>
           </div>
