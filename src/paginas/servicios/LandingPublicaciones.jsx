@@ -85,7 +85,7 @@ function VerificacionManual({ sitekey, onToken, revision, habilitado }) {
       script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       script.async = true; script.defer = true;
       script.onload = () => pintar();
-      script.onerror = () => setError("No se pudo cargar la verificación. Revisa tu conexión e intenta de nuevo.");
+      script.onerror = () => setError("No se pudo cargar la verificación. Revisá tu conexión e intentá de nuevo.");
       document.head.appendChild(script);
     } else {
       script.addEventListener("load", pintar, { once: true });
@@ -446,7 +446,7 @@ export default function LandingPublicaciones() {
   async function enviarCodigo(evento) {
     evento.preventDefault();
     const correo = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { setErrorRegistro("Ingresa un correo electrónico válido."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) { setErrorRegistro("Ingresá un correo electrónico válido."); return; }
     if (modoAcceso === "registro") {
       if (correo !== repetirEmail.trim().toLowerCase()) { setErrorRegistro("Los correos no coinciden."); return; }
       if (nombreRegistro.trim().length < 2 || !emprendimientoRegistro.trim() || emprendimientoRegistro.trim().length > 120 || !/^\+?[0-9]{8,17}$/.test(whatsappRegistro.trim()) ||
@@ -492,7 +492,7 @@ export default function LandingPublicaciones() {
 
   async function verificarCodigo(evento) {
     evento.preventDefault();
-    if (!/^\d{6}$/.test(codigo)) { setErrorRegistro("Ingresa los seis dígitos."); return; }
+    if (!/^\d{6}$/.test(codigo)) { setErrorRegistro("Ingresá los seis dígitos."); return; }
     setEsperandoRegistro(true); setErrorRegistro("");
     try {
       const respuesta = await fetch(API_VERIFICAR_CODIGO, {
@@ -907,6 +907,10 @@ export default function LandingPublicaciones() {
                 { q: "¿Qué pasa si Instagram rechaza una publicación?", r: "Te avisamos en tu panel como 'Requiere atención' y te decimos qué cambiar. Por ejemplo, música con copyright en un Reel. No perdés la semana, la corregimos y la reprogramamos." },
                 { q: "¿Me cobran automáticamente cada semana?", r: "No. Cada semana la contratás vos cuando querés. No hay cobros automáticos ocultos ni suscripción." },
                 { q: "¿Puedo cancelar una semana activa?", r: "No hace falta: no hay suscripción ni cobros automáticos. Cada semana la contratás vos cuando querés, y una vez pagada y en curso se completa hasta el final. Si no querés seguir, simplemente no contratás la siguiente." },
+                { q: "¿Las historias con link se publican solas?", r: "Las historias sin link se publican solas a la hora programada. Si le ponés un link, te avisamos por correo a esa hora y la subís vos desde tu celular con el sticker de link, porque Instagram no permite automatizarlo. Te lleva menos de un minuto." },
+                { q: "¿Qué pasa si mi imagen no tiene la proporción correcta?", r: "El panel te lo marca antes de enviar la semana y te dice el tamaño que subiste y cómo recortarla: 4:5 o 1:1 para el feed y 9:16 para Reels e historias. Así nada se publica cortado." },
+                { q: "¿Cómo pago la semana?", r: "Si estás en Argentina, por transferencia en pesos. Desde cualquier país, con PayPal en dólares. El pago es por semana y lo hacés vos cuando contratás, nunca se cobra solo." },
+                { q: "¿La semana pagada tiene reembolso?", r: "La primera semana es gratuita. Las semanas pagadas no tienen reembolso: el pago reserva tu semana de publicación. Tu semana se publica completa: si algo falla de nuestro lado, lo reprogramamos sin costo." },
               ].map((item, i) => (
                 <details key={i} className="group rounded-md border border-borde bg-white p-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium">
