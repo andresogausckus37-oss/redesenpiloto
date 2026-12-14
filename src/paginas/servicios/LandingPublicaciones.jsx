@@ -192,7 +192,7 @@ export default function LandingPublicaciones() {
   const [negocio, setNegocio] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [mensajeLogo, setMensajeLogo] = useState("");
-  const [historias, setHistorias] = useState(() => [0, 1, 2].map(() => ({ url: "", tipo: "", link: "" })));
+  const [historias, setHistorias] = useState(() => [0, 1, 2].map(() => ({ url: "", tipo: "", link: "", duracion: 0 })));
   const [historiaSel, setHistoriaSel] = useState(0);
   const [mensajeHistoria, setMensajeHistoria] = useState("");
   const [mensajeArchivo, setMensajeArchivo] = useState("");
@@ -323,7 +323,7 @@ export default function LandingPublicaciones() {
     setMensajeLogo("");
   }
 
-  function elegirHistoria(evento, indice) {
+  async function elegirHistoria(evento, indice) {
     const archivo = evento.target.files?.[0];
     evento.target.value = "";
     if (!archivo) return;
@@ -338,11 +338,26 @@ export default function LandingPublicaciones() {
       return;
     }
     const url = URL.createObjectURL(archivo);
+    let duracion = 0;
+    if (esVideo) {
+      duracion = await new Promise((resolver) => {
+        const v = document.createElement("video");
+        v.preload = "metadata";
+        v.onloadedmetadata = () => resolver(v.duration || 0);
+        v.onerror = () => resolver(0);
+        v.src = url;
+      });
+      if (duracion > 60) {
+        URL.revokeObjectURL(url);
+        setMensajeHistoria(`El video dura ${Math.round(duracion)} segundos. Instagram corta las historias a los 60 segundos.`);
+        return;
+      }
+    }
     urlsTemporales.current.add(url);
     setHistorias((actuales) => actuales.map((h, i) => {
       if (i !== indice) return h;
       if (h.url) URL.revokeObjectURL(h.url);
-      return { ...h, url, tipo: esVideo ? "video" : "imagen" };
+      return { ...h, url, tipo: esVideo ? "video" : "imagen", duracion };
     }));
     setHistoriaSel(indice);
     setMensajeHistoria("");
@@ -352,7 +367,7 @@ export default function LandingPublicaciones() {
     setHistorias((actuales) => actuales.map((h, i) => {
       if (i !== indice) return h;
       if (h.url) URL.revokeObjectURL(h.url);
-      return { ...h, url: "", tipo: "" };
+      return { ...h, url: "", tipo: "", duracion: 0 };
     }));
   }
 
@@ -698,7 +713,7 @@ export default function LandingPublicaciones() {
                         <div key={i} className={`relative overflow-hidden rounded-md border bg-white ${historiaSel === i ? "border-naranja" : "border-borde"}`} style={{ aspectRatio: "9 / 16" }}>
                           {h.url ? (
                             <>
-                              {h.tipo === "video" ? <video src={h.url} className="h-full w-full object-cover" muted playsInline preload="metadata" /> : <img src={h.url} alt={`Historia ${i + 1}`} className="h-full w-full object-cover" />}
+                              {h.tipo === "video" ? <><video src={h.url} className="h-full w-full object-cover" playsInline preload="auto" onLoadedMetadata={(e) => { e.currentTarget.currentTime = 0.1; }} onClick={(e) => { setHistoriaSel(i); if (e.currentTarget.paused) e.currentTarget.play(); else e.currentTarget.pause(); }} /><span className="absolute left-1 top-1 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white">Video{h.duracion ? ` · ${Math.round(h.duracion)} s` : ""}</span></> : <img src={h.url} alt={`Historia ${i + 1}`} className="h-full w-full object-cover" />}
                               <button type="button" onClick={() => setHistoriaSel(i)} className="absolute inset-x-0 bottom-0 bg-black/60 px-1 py-1 text-[11px] font-medium text-white">Historia {i + 1}</button>
                               <button type="button" onClick={() => quitarHistoria(i)} aria-label={`Quitar historia ${i + 1}`} className="absolute right-1 top-1 rounded-full bg-red-600 p-1 text-white"><Trash2 size={10} /></button>
                             </>
