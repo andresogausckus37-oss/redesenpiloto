@@ -22,7 +22,7 @@ const LOGOS = {
 };
 
 const CAMPO = "w-full rounded-md border border-borde bg-white px-3.5 py-2.5 text-sm font-normal text-tinta outline-none transition-all focus:border-azul focus:ring-2 focus:ring-azul-super-claro placeholder:text-tinta-apagado/60";
-const CAJA = "rounded-md border border-borde bg-white p-4 sm:p-5";
+const CAJA = "min-w-0 rounded-md border border-borde bg-white p-4 sm:p-5";
 const BOTON = "inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60";
 const PAISES_REGISTRO = [
   "Argentina", "Belice", "Bolivia", "Brasil", "Chile", "Colombia", "Costa Rica",
@@ -415,10 +415,10 @@ export default function LandingPublicaciones() {
   function botonesAcceso(variante = "default") {
     if (variante === "hero") {
       return <div className="flex flex-nowrap items-center gap-3">
-        <button type="button" onClick={() => abrirRegistro("registro")} className="inline-flex min-h-11 flex-[1.4] items-center justify-center gap-2 whitespace-nowrap rounded-md bg-azul px-3 py-3 text-sm font-medium text-white transition-all hover:bg-azul-hover hover:-translate-y-px">
+        <button type="button" onClick={() => abrirRegistro("registro")} className="inline-flex min-h-11 min-w-0 flex-[1.4] items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-azul px-2 py-3 text-[15px] font-medium text-white transition-all hover:bg-azul-hover hover:-translate-y-px">
           Probar 7 días gratis <ArrowRight size={16} />
         </button>
-        <button type="button" onClick={() => abrirRegistro("ingreso")} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-borde bg-white px-3 py-3 text-sm font-medium text-tinta transition hover:bg-slate-50">
+        <button type="button" onClick={() => abrirRegistro("ingreso")} className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-borde bg-white px-2 py-3 text-[15px] font-medium text-tinta transition hover:bg-slate-50">
           <UserRound size={16} /> Iniciar sesión
         </button>
       </div>;
@@ -434,11 +434,11 @@ export default function LandingPublicaciones() {
   }
 
   return (
-    <main className="min-h-screen bg-white font-normal text-tinta" style={{ fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}>
+    <main className="min-h-screen w-full max-w-full overflow-x-clip bg-white font-normal text-tinta" style={{ fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}>
       {/* HERO PREMIUM FINTECH */}
       <section className="relative overflow-hidden bg-white">
         <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+          <div className="grid min-w-0 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             <div className="max-w-3xl">
 
               <h1 className="max-w-3xl text-[32px] font-medium leading-[1.1] tracking-tight sm:text-[46px]">
@@ -501,12 +501,12 @@ export default function LandingPublicaciones() {
             <p className="mt-3 text-sm leading-6 text-tinta-suave sm:text-[15px]">Sube tu material, elige el formato y mira al instante cómo se verá en Instagram y Facebook. El mismo flujo que usarás en tu panel privado.</p>
           </div>
 
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_360px] lg:gap-8">
+          <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_360px] lg:gap-8">
             <div className={`${CAJA} p-5 sm:p-6`}>
               <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-borde pb-4">
                 <span className="mr-2 text-xs font-medium text-tinta-suave">REDES:</span>
                 {["instagram", "facebook"].map((red) => (
-                  <button key={red} type="button" onClick={() => alternarRed(red)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${redes.includes(red) ? "border-azul bg-azul-super-claro text-azul" : "border-borde bg-white text-tinta-suave hover:bg-slate-50"}`}>
+                  <button key={red} type="button" onClick={() => alternarRed(red)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${redes.includes(red) ? "border-naranja bg-[#FFE3C2] text-naranja-texto" : "border-borde bg-white text-tinta-suave hover:bg-slate-50"}`}>
                     <LogoRed red={red} size={16} /> {red === "instagram" ? "Instagram" : "Facebook"} {redes.includes(red) && <Check size={12} />}
                   </button>
                 ))}
@@ -514,14 +514,14 @@ export default function LandingPublicaciones() {
 
               <div className="mb-4 flex gap-1 rounded-md bg-crema p-1">
                 {contenidos.map((_, i) => (
-                  <button key={i} type="button" onClick={() => { setSeleccion(i); setImagenActual(0); }} className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition ${seleccion === i ? "bg-white text-tinta border border-borde" : "text-tinta-suave hover:text-tinta"}`}>Contenido {i + 1}</button>
+                  <button key={i} type="button" onClick={() => { setSeleccion(i); setImagenActual(0); }} className={`min-w-0 flex-1 rounded-md px-1 py-1.5 text-xs font-medium transition ${seleccion === i ? "bg-white text-tinta border border-borde" : "text-tinta-suave hover:text-tinta"}`}>Contenido {i + 1}</button>
                 ))}
               </div>
 
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-2">
                   {Object.entries(TIPOS).map(([clave, info]) => (
-                    <button key={clave} type="button" onClick={() => cambiarTipo(clave)} className={`flex flex-col items-center gap-1.5 rounded-md border px-2 py-3 text-xs font-medium transition ${contenido.tipo === clave ? "border-azul bg-azul-super-claro text-azul" : "border-borde bg-white text-tinta-suave hover:border-slate-300"}`}>
+                    <button key={clave} type="button" onClick={() => cambiarTipo(clave)} className={`flex flex-col items-center gap-1.5 rounded-md border px-2 py-3 text-xs font-medium transition ${contenido.tipo === clave ? "border-naranja bg-[#FFE3C2] text-naranja-texto" : "border-borde bg-white text-tinta-suave hover:border-slate-300"}`}>
                       <info.icono size={18} /> {info.nombre}
                     </button>
                   ))}
@@ -585,7 +585,7 @@ export default function LandingPublicaciones() {
               </div>
               <div className="mb-3 flex gap-2" role="group" aria-label="Ver publicación por red">
                 {redes.map((red) => (
-                  <button key={red} type="button" aria-pressed={redVisible === red} onClick={() => setVistaRed(red)} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md border px-2 py-1 text-xs font-medium transition ${redVisible === red ? "border-azul bg-azul-super-claro text-azul" : "border-borde text-tinta-suave"}`}>
+                  <button key={red} type="button" aria-pressed={redVisible === red} onClick={() => setVistaRed(red)} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md border px-2 py-1 text-xs font-medium transition ${redVisible === red ? "border-naranja bg-[#FFE3C2] text-naranja-texto" : "border-borde text-tinta-suave"}`}>
                     <LogoRed red={red} size={19} /> {red === "instagram" ? "Instagram" : "Facebook"}
                   </button>
                 ))}
