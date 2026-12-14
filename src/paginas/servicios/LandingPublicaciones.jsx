@@ -21,9 +21,9 @@ const LOGOS = {
   facebook: "/facebook.png",
 };
 
-const CAMPO = "w-full rounded-sm border border-borde bg-white px-3.5 py-2.5 text-sm font-normal text-tinta outline-none transition-all focus:border-azul focus:ring-2 focus:ring-azul-super-claro placeholder:text-tinta-apagado/60";
-const CAJA = "rounded-sm border border-borde bg-white p-4 sm:p-5 shadow-fintech";
-const BOTON = "inline-flex min-h-10 items-center justify-center gap-2 rounded-sm px-5 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60";
+const CAMPO = "w-full rounded-md border border-borde bg-white px-3.5 py-2.5 text-sm font-normal text-tinta outline-none transition-all focus:border-azul focus:ring-2 focus:ring-azul-super-claro placeholder:text-tinta-apagado/60";
+const CAJA = "rounded-md border border-borde bg-white p-4 sm:p-5";
+const BOTON = "inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60";
 const PAISES_REGISTRO = [
   "Argentina", "Belice", "Bolivia", "Brasil", "Chile", "Colombia", "Costa Rica",
   "Cuba", "Ecuador", "El Salvador", "España", "Estados Unidos", "Guatemala",
@@ -102,7 +102,7 @@ function VerificacionManual({ sitekey, onToken, revision, habilitado }) {
   useEffect(() => () => { limpiar(); }, []);
 
   return (
-    <div className="space-y-3 rounded-sm border border-borde bg-crema-suave p-3">
+    <div className="space-y-3 rounded-md border border-borde bg-crema-suave p-3">
       <label className={`flex cursor-pointer items-start gap-2.5 ${!habilitado ? "opacity-50" : ""}`}>
         <input
           type="checkbox"
@@ -113,7 +113,7 @@ function VerificacionManual({ sitekey, onToken, revision, habilitado }) {
             setCheckManual(v);
             if (!v) { limpiar(); setError(""); }
           }}
-          className="mt-0.5 h-4 w-4 rounded-sm border-borde text-azul focus:ring-azul-super-claro"
+          className="mt-0.5 h-4 w-4 rounded-md border-borde text-azul focus:ring-azul-super-claro"
         />
         <span className="text-xs font-medium leading-4 text-tinta">
           Confirmo que completé el formulario y quiero verificar que no soy un robot
@@ -127,7 +127,7 @@ function VerificacionManual({ sitekey, onToken, revision, habilitado }) {
           {!sitekey ? (
             <p className="text-xs text-tinta-suave">Cargando verificación segura...</p>
           ) : (
-            <div className="rounded-sm bg-white p-2">
+            <div className="rounded-md bg-white p-2">
               <div ref={ref} aria-label="Verificación Cloudflare" />
               {cargando && <p className="mt-1 text-xs text-tinta-suave">Cargando verificación...</p>}
             </div>
@@ -136,7 +136,7 @@ function VerificacionManual({ sitekey, onToken, revision, habilitado }) {
             <div className="space-y-2">
               <p className="text-xs text-red-700" role="alert">{error}</p>
               <button type="button" onClick={() => { setError(""); limpiar(); setTimeout(() => pintar(), 100); }}
-                className="rounded-sm border border-borde bg-white px-3 py-1 text-xs font-medium text-tinta-suave transition hover:bg-slate-50">Reintentar verificación</button>
+                className="rounded-md border border-borde bg-white px-3 py-1 text-xs font-medium text-tinta-suave transition hover:bg-slate-50">Reintentar verificación</button>
             </div>
           )}
         </div>
@@ -415,16 +415,16 @@ export default function LandingPublicaciones() {
   function botonesAcceso(variante = "default") {
     if (variante === "hero") {
       return <div className="flex flex-nowrap items-center gap-3">
-        <button type="button" onClick={() => abrirRegistro("registro")} className="inline-flex min-h-11 flex-[1.4] items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-azul px-3 py-3 text-sm font-medium text-white shadow-boton-azul transition-all hover:bg-azul-hover hover:-translate-y-px">
+        <button type="button" onClick={() => abrirRegistro("registro")} className="inline-flex min-h-11 flex-[1.4] items-center justify-center gap-2 whitespace-nowrap rounded-md bg-azul px-3 py-3 text-sm font-medium text-white transition-all hover:bg-azul-hover hover:-translate-y-px">
           Probar 7 días gratis <ArrowRight size={16} />
         </button>
-        <button type="button" onClick={() => abrirRegistro("ingreso")} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-borde bg-white px-3 py-3 text-sm font-medium text-tinta transition hover:bg-slate-50">
+        <button type="button" onClick={() => abrirRegistro("ingreso")} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-borde bg-white px-3 py-3 text-sm font-medium text-tinta transition hover:bg-slate-50">
           <UserRound size={16} /> Iniciar sesión
         </button>
       </div>;
     }
     return <div className="flex flex-wrap items-center gap-2.5">
-      <button type="button" onClick={() => abrirRegistro("registro")} className={`${BOTON} bg-azul text-white shadow-boton-azul hover:bg-azul-hover hover:-translate-y-px`}>
+      <button type="button" onClick={() => abrirRegistro("registro")} className={`${BOTON} bg-azul text-white hover:bg-azul-hover hover:-translate-y-px`}>
         <UserRoundPlus size={15} /> Registrarme
       </button>
       <button type="button" onClick={() => abrirRegistro("ingreso")} className={`${BOTON} border border-borde bg-white text-tinta hover:bg-slate-50`}>
@@ -434,10 +434,10 @@ export default function LandingPublicaciones() {
   }
 
   return (
-    <main className="min-h-screen bg-crema pb-20 font-normal text-tinta" style={{ fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}>
+    <main className="min-h-screen bg-white font-normal text-tinta" style={{ fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}>
       {/* HERO PREMIUM FINTECH */}
-      <section className="relative overflow-hidden border-b border-borde bg-white">
-        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
+      <section className="relative overflow-hidden bg-white">
+        <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
             <div className="max-w-3xl">
 
@@ -448,10 +448,10 @@ export default function LandingPublicaciones() {
               <div className="mt-6 max-w-2xl space-y-4 text-[15px] font-normal leading-7 text-tinta-suave">
                 <p className="text-[16px] leading-7 text-tinta">Deja de perder horas publicando manualmente. <strong className="font-medium text-tinta">Programa toda tu semana en una sola sesión</strong> y deja que nuestro sistema publique automáticamente en Facebook e Instagram mientras te enfocas en vender.</p>
                 <div className="grid gap-3 rounded-md bg-[#FFE3C2] px-5 py-5 sm:grid-cols-2 sm:px-8">
-                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-white/70"><MousePointerClick size={16} className="text-naranja-texto" /></div> Sin apps complicadas</div>
-                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-white/70"><Zap size={16} className="text-naranja-texto" /></div> Sin curva de aprendizaje</div>
-                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-white/70"><Images size={16} className="text-naranja-texto" /></div> Imágenes, carruseles y Reels</div>
-                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-white/70"><Eye size={16} className="text-naranja-texto" /></div> Vista previa real</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><MousePointerClick size={16} className="text-naranja-texto" /></div> Sin apps complicadas</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Zap size={16} className="text-naranja-texto" /></div> Sin curva de aprendizaje</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Images size={16} className="text-naranja-texto" /></div> Imágenes, carruseles y Reels</div>
+                  <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Eye size={16} className="text-naranja-texto" /></div> Vista previa real</div>
                 </div>
               </div>
 
@@ -463,28 +463,27 @@ export default function LandingPublicaciones() {
 
             {/* CARD PRUEBA GRATUITA RESALTADA - FINTECH PREMIUM */}
             <div className="relative">
-              <div className="absolute -inset-3 rounded-sm bg-gradient-to-br from-azul-claro to-azul-super-claro opacity-60 blur-[20px]" />
-              <div className="relative rounded-sm border-2 border-azul bg-white p-6 shadow-[0_12px_40px_rgba(29,78,216,0.12)] sm:p-7">
+              <div className="relative rounded-md border-2 border-azul bg-white p-6 sm:p-7">
                 <div className="mb-4 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-sm bg-azul px-2.5 py-1 text-[11px] font-medium tracking-wide text-white"><Zap size={12} /> PRUEBA GRATUITA DESTACADA</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-azul px-2.5 py-1 text-[11px] font-medium tracking-wide text-white"><Zap size={12} /> PRUEBA GRATUITA DESTACADA</span>
                   <span className="text-xs font-medium text-exito">● Activo ahora</span>
                 </div>
                 <h3 className="text-lg font-medium leading-tight">Tus primeros 7 días, completamente gratis</h3>
                 <p className="mt-2 text-sm leading-6 text-tinta-suave">Proba una semana completa. Si elegis FB: hasta 4 posts. Si elegis IG: hasta 4 posts + 3 stories. Si elegis ambas: hasta 8 posts + 3 stories.</p>
                 
                 <div className="mt-5 space-y-3">
-                  <div className="flex items-center gap-3 rounded-sm border border-borde bg-crema-suave px-3 py-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-white shadow-sm"><Clock size={16} className="text-azul" /></div>
+                  <div className="flex items-center gap-3 rounded-md border border-borde bg-crema-suave px-3 py-2.5">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white"><Clock size={16} className="text-azul" /></div>
                     <div><p className="text-xs font-medium">Ahorro promedio</p><p className="text-sm font-medium text-azul">+5 horas por semana</p></div>
                   </div>
-                  <div className="flex items-center gap-3 rounded-sm border border-borde bg-crema-suave px-3 py-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-white shadow-sm"><TrendingUp size={16} className="text-exito" /></div>
+                  <div className="flex items-center gap-3 rounded-md border border-borde bg-crema-suave px-3 py-2.5">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white"><TrendingUp size={16} className="text-exito" /></div>
                     <div><p className="text-xs font-medium">Presencia constante</p><p className="text-sm font-medium text-tinta">Sin olvidar ninguna publicación</p></div>
                   </div>
                 </div>
 
                 <div className="mt-6 flex gap-2">
-                  <button type="button" onClick={() => abrirRegistro("registro")} className="flex-1 rounded-sm bg-azul py-3 text-sm font-medium text-white shadow-boton-azul hover:bg-azul-hover">Activar prueba gratis</button>
+                  <button type="button" onClick={() => abrirRegistro("registro")} className="flex-1 rounded-md bg-azul py-3 text-sm font-medium text-white hover:bg-azul-hover">Activar prueba gratis</button>
                 </div>
                 <p className="mt-3 text-center text-[11px] leading-4 text-tinta-apagado">No pedimos tarjeta. Cancela cuando quieras desde tu panel.</p>
               </div>
@@ -494,10 +493,10 @@ export default function LandingPublicaciones() {
       </section>
 
       {/* SECCION CONFIGURADOR */}
-      <section className="px-4 py-10 sm:px-6 sm:py-14 bg-crema">
+      <section className="bg-azulFondo px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-8 max-w-3xl">
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-sm bg-white border border-borde px-2.5 py-1 text-[11px] font-medium tracking-wide text-tinta-suave"><Sparkles size={12} /> SIMULADOR INTERACTIVO</div>
+          <div className="mb-10 max-w-3xl">
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-borde px-2.5 py-1 text-[11px] font-medium tracking-wide text-tinta-suave"><Sparkles size={12} /> SIMULADOR INTERACTIVO</div>
             <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">Diseña tu semana en minutos, visualiza como tu cliente</h2>
             <p className="mt-3 text-sm leading-6 text-tinta-suave sm:text-[15px]">Sube tu material, elige el formato y mira al instante cómo se verá en Instagram y Facebook. El mismo flujo que usarás en tu panel privado.</p>
           </div>
@@ -507,22 +506,22 @@ export default function LandingPublicaciones() {
               <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-borde pb-4">
                 <span className="mr-2 text-xs font-medium text-tinta-suave">REDES:</span>
                 {["instagram", "facebook"].map((red) => (
-                  <button key={red} type="button" onClick={() => alternarRed(red)} className={`inline-flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs font-medium transition ${redes.includes(red) ? "border-azul bg-azul-super-claro text-azul" : "border-borde bg-white text-tinta-suave hover:bg-slate-50"}`}>
+                  <button key={red} type="button" onClick={() => alternarRed(red)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${redes.includes(red) ? "border-azul bg-azul-super-claro text-azul" : "border-borde bg-white text-tinta-suave hover:bg-slate-50"}`}>
                     <LogoRed red={red} size={16} /> {red === "instagram" ? "Instagram" : "Facebook"} {redes.includes(red) && <Check size={12} />}
                   </button>
                 ))}
               </div>
 
-              <div className="mb-4 flex gap-1 rounded-sm bg-crema p-1">
+              <div className="mb-4 flex gap-1 rounded-md bg-crema p-1">
                 {contenidos.map((_, i) => (
-                  <button key={i} type="button" onClick={() => { setSeleccion(i); setImagenActual(0); }} className={`flex-1 rounded-sm px-2 py-1.5 text-xs font-medium transition ${seleccion === i ? "bg-white text-tinta shadow-sm border border-borde" : "text-tinta-suave hover:text-tinta"}`}>Contenido {i + 1}</button>
+                  <button key={i} type="button" onClick={() => { setSeleccion(i); setImagenActual(0); }} className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition ${seleccion === i ? "bg-white text-tinta border border-borde" : "text-tinta-suave hover:text-tinta"}`}>Contenido {i + 1}</button>
                 ))}
               </div>
 
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-2">
                   {Object.entries(TIPOS).map(([clave, info]) => (
-                    <button key={clave} type="button" onClick={() => cambiarTipo(clave)} className={`flex flex-col items-center gap-1.5 rounded-sm border px-2 py-3 text-xs font-medium transition ${contenido.tipo === clave ? "border-azul bg-azul-super-claro text-azul" : "border-borde bg-white text-tinta-suave hover:border-slate-300"}`}>
+                    <button key={clave} type="button" onClick={() => cambiarTipo(clave)} className={`flex flex-col items-center gap-1.5 rounded-md border px-2 py-3 text-xs font-medium transition ${contenido.tipo === clave ? "border-azul bg-azul-super-claro text-azul" : "border-borde bg-white text-tinta-suave hover:border-slate-300"}`}>
                       <info.icono size={18} /> {info.nombre}
                     </button>
                   ))}
@@ -532,7 +531,7 @@ export default function LandingPublicaciones() {
                   <label className="mb-2 block text-xs font-medium text-tinta">Formato</label>
                   <div className="flex gap-2">
                     {TIPOS[contenido.tipo].formatos.map((fmt) => (
-                      <button key={fmt} type="button" onClick={() => actualizarContenido({ formato: fmt })} className={`rounded-sm border px-3 py-1.5 text-xs font-medium ${contenido.formato === fmt ? "border-azul bg-azul text-white" : "border-borde bg-white text-tinta-suave"}`}>{fmt}</button>
+                      <button key={fmt} type="button" onClick={() => actualizarContenido({ formato: fmt })} className={`rounded-md border px-3 py-1.5 text-xs font-medium ${contenido.formato === fmt ? "border-azul bg-azul text-white" : "border-borde bg-white text-tinta-suave"}`}>{fmt}</button>
                     ))}
                   </div>
                 </div>
@@ -541,18 +540,18 @@ export default function LandingPublicaciones() {
                   <input className={CAMPO} value={negocio} onChange={(e) => setNegocio(e.target.value)} placeholder="Ej.: Café Central" maxLength={60} />
                 </Campo>
 
-                <div className="rounded-sm border border-dashed border-borde bg-crema-suave/60 p-3">
+                <div className="rounded-md border border-dashed border-borde bg-crema-suave/60 p-3">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-xs font-medium">Archivos {contenido.tipo === "carrusel" ? `(${contenido.archivos.length}/10)` : "(1 máximo)"}</span>
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm bg-azul px-3 py-1.5 text-xs font-medium text-white hover:bg-azul-hover">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-azul px-3 py-1.5 text-xs font-medium text-white hover:bg-azul-hover">
                       <CloudUpload size={14} /> Subir <input type="file" className="hidden" accept={contenido.tipo === "reel" ? "video/mp4" : "image/jpeg,image/png,image/webp"} multiple={contenido.tipo === "carrusel"} onChange={elegirArchivo} />
                     </label>
                   </div>
                   {contenido.archivos.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                       {contenido.archivos.map((a, idx) => (
-                        <div key={idx} className="group relative rounded-sm border border-borde bg-white p-1">
-                          <img src={a.url} alt={a.nombre} className="h-12 w-12 object-cover rounded-sm" />
+                        <div key={idx} className="group relative rounded-md border border-borde bg-white p-1">
+                          <img src={a.url} alt={a.nombre} className="h-12 w-12 object-cover rounded-md" />
                           <button type="button" onClick={() => quitarArchivo(idx)} className="absolute -right-1 -top-1 rounded-full bg-red-600 p-1 text-white"><Trash2 size={10} /></button>
                         </div>
                       ))}
@@ -565,7 +564,7 @@ export default function LandingPublicaciones() {
                   <textarea className={CAMPO} rows={3} maxLength={1500} value={contenido.copy} onChange={(e) => actualizarContenido({ copy: e.target.value })} placeholder="Escribí el texto que acompañará tu publicación... Usa un tono cercano y claro." />
                 </Campo>
 
-                <details className="rounded-sm border border-borde bg-white p-3 open:shadow-sm">
+                <details className="rounded-md border border-borde bg-white p-3">
                   <summary className="cursor-pointer text-xs font-medium text-tinta">CTA, URL y hashtags (opcionales) — mejora tu conversión</summary>
                   <div className="mt-3 space-y-3">
                     {redes.includes("instagram") && <Campo etiqueta="CTA para Instagram"><input className={`${CAMPO} h-9`} maxLength={100} value={contenido.ctaInstagram} onChange={(e) => actualizarContenido({ ctaInstagram: e.target.value })} placeholder="Enlace en nuestra bio →" /></Campo>}
@@ -582,16 +581,16 @@ export default function LandingPublicaciones() {
             <aside className={`${CAJA} lg:sticky lg:top-20`} aria-label="Vista previa demostrativa">
               <div className="mb-3 flex items-center justify-between border-b border-borde pb-3">
                 <h3 className="text-sm font-medium flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-exito animate-pulse" /> Vista previa en vivo</h3>
-                <span className="rounded-sm bg-crema-suave px-2 py-0.5 text-[11px] font-medium text-tinta-apagado">Contenido {seleccion + 1} de 4</span>
+                <span className="rounded-md bg-crema-suave px-2 py-0.5 text-[11px] font-medium text-tinta-apagado">Contenido {seleccion + 1} de 4</span>
               </div>
               <div className="mb-3 flex gap-2" role="group" aria-label="Ver publicación por red">
                 {redes.map((red) => (
-                  <button key={red} type="button" aria-pressed={redVisible === red} onClick={() => setVistaRed(red)} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-sm border px-2 py-1 text-xs font-medium transition ${redVisible === red ? "border-azul bg-azul-super-claro text-azul" : "border-borde text-tinta-suave"}`}>
+                  <button key={red} type="button" aria-pressed={redVisible === red} onClick={() => setVistaRed(red)} className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-md border px-2 py-1 text-xs font-medium transition ${redVisible === red ? "border-azul bg-azul-super-claro text-azul" : "border-borde text-tinta-suave"}`}>
                     <LogoRed red={red} size={19} /> {red === "instagram" ? "Instagram" : "Facebook"}
                   </button>
                 ))}
               </div>
-              <div className="overflow-hidden rounded-sm border border-borde bg-white">
+              <div className="overflow-hidden rounded-md border border-borde bg-white">
                 <div className="flex items-center gap-2 px-3 py-3">
                   <LogoRed red={redVisible} size={27} />
                   <div className="min-w-0 flex-1">
@@ -602,7 +601,7 @@ export default function LandingPublicaciones() {
                 </div>
                 {redVisible === "facebook" && textoVistaPrevia}
                 <div className="bg-crema px-3 py-3">
-                  <div className={`relative mx-auto overflow-hidden rounded-sm bg-slate-100 ${contenido.formato === "9:16" ? "w-full max-w-[225px]" : "w-full max-w-[300px]"}`} style={{ aspectRatio: contenido.formato.replace(":", " / ") }}>
+                  <div className={`relative mx-auto overflow-hidden rounded-md bg-slate-100 ${contenido.formato === "9:16" ? "w-full max-w-[225px]" : "w-full max-w-[300px]"}`} style={{ aspectRatio: contenido.formato.replace(":", " / ") }}>
                     {media ? (
                       contenido.tipo === "reel" ? <video key={media.url} src={media.url} controls playsInline preload="metadata" className="h-full w-full object-contain" /> : <img src={media.url} alt={`Imagen ${imagenActual + 1}`} className="h-full w-full object-contain" />
                     ) : (
@@ -612,9 +611,9 @@ export default function LandingPublicaciones() {
                       </div>
                     )}
                     {contenido.tipo === "carrusel" && contenido.archivos.length > 1 && <>
-                      <button type="button" aria-label="Anterior" onClick={() => setImagenActual((i) => (i - 1 + contenido.archivos.length) % contenido.archivos.length)} className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-sm bg-white/90 p-1.5 text-tinta"><ChevronLeft size={16} /></button>
-                      <button type="button" aria-label="Siguiente" onClick={() => setImagenActual((i) => (i + 1) % contenido.archivos.length)} className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm bg-white/90 p-1.5 text-tinta"><ChevronRight size={16} /></button>
-                      <span className="absolute right-1.5 top-1.5 rounded-sm bg-black/65 px-2 py-1 text-[10px] text-white">{imagenActual + 1}/{contenido.archivos.length}</span>
+                      <button type="button" aria-label="Anterior" onClick={() => setImagenActual((i) => (i - 1 + contenido.archivos.length) % contenido.archivos.length)} className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-md bg-white/90 p-1.5 text-tinta"><ChevronLeft size={16} /></button>
+                      <button type="button" aria-label="Siguiente" onClick={() => setImagenActual((i) => (i + 1) % contenido.archivos.length)} className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md bg-white/90 p-1.5 text-tinta"><ChevronRight size={16} /></button>
+                      <span className="absolute right-1.5 top-1.5 rounded-md bg-black/65 px-2 py-1 text-[10px] text-white">{imagenActual + 1}/{contenido.archivos.length}</span>
                     </>}
                   </div>
                 </div>
@@ -629,16 +628,21 @@ export default function LandingPublicaciones() {
             </aside>
           </div>
 
-          {/* PRECIOS - SECCION FINAL MEJORADA USD */}
-          <div id="precios" className="scroll-mt-24 mt-14 overflow-hidden rounded-sm border border-borde bg-white shadow-fintech">
+          </div>
+      </section>
+
+      <section className="bg-white px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          {/* PRECIOS */}
+          <div id="precios" className="scroll-mt-24 overflow-hidden rounded-md border border-borde bg-white">
             <div className="bg-azul-ink px-6 py-8 text-white sm:px-8">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <div className="mb-2 inline-flex items-center gap-1.5 rounded-sm bg-white/10 px-2.5 py-1 text-[11px] font-medium tracking-wide"><Lock size={12} /> SIN COBROS AUTOMÁTICOS</div>
+                  <div className="mb-2 inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-medium tracking-wide"><Lock size={12} /> SIN COBROS AUTOMÁTICOS</div>
                   <h3 className="text-2xl font-medium tracking-tight">Empieza gratis, escala cuando veas resultados</h3>
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">7 días de prueba con hasta 8 publicaciones. Después, continúa solo si te genera valor. Planes semanales flexibles, sin ataduras.</p>
                 </div>
-                <div className="shrink-0 rounded-sm bg-white px-5 py-3 text-center">
+                <div className="shrink-0 rounded-md bg-white px-5 py-3 text-center">
                   <p className="text-xs font-medium text-tinta-apagado">PRUEBA GRATIS</p>
                   <p className="text-3xl font-medium text-azul">$0</p>
                   <p className="text-[11px] text-tinta-suave">7 días · 8 posts</p>
@@ -652,14 +656,14 @@ export default function LandingPublicaciones() {
               
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {/* Plan 1 red */}
-                <div className="group relative rounded-sm border border-borde bg-crema-suave/50 p-5 transition hover:border-slate-300 hover:bg-white hover:shadow-fintech">
+                <div className="group relative rounded-md border border-borde bg-crema-suave/50 p-5 transition hover:border-slate-300 hover:bg-white">
                   <div className="block">
                     <div>
                       <p className="text-sm font-medium text-tinta">1 red social</p>
                       <p className="mt-1 text-xs text-tinta-suave">Ideal para empezar enfocado</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
-                        <span className="rounded-sm bg-white border border-borde px-2 py-0.5 text-[11px]">Instagram <em className="not-italic text-tinta-apagado">o</em> Facebook</span>
-                        <span className="rounded-sm bg-white border border-borde px-2 py-0.5 text-[11px]">FB: hasta 4 posts / IG: hasta 4 posts + 3 stories</span>
+                        <span className="rounded-md bg-white border border-borde px-2 py-0.5 text-[11px]">Instagram <em className="not-italic text-tinta-apagado">o</em> Facebook</span>
+                        <span className="rounded-md bg-white border border-borde px-2 py-0.5 text-[11px]">FB: hasta 4 posts / IG: hasta 4 posts + 3 stories</span>
                       </div>
                     </div>
                     <div className="mt-4 text-left">
@@ -669,15 +673,15 @@ export default function LandingPublicaciones() {
                 </div>
 
                 {/* Plan 2 redes - RECOMENDADO */}
-                <div className="group relative rounded-sm border-2 border-azul bg-white p-5 shadow-[0_8px_24px_rgba(29,78,216,0.08)]">
-                  <div className="absolute -top-3 left-5 rounded-sm bg-azul px-2.5 py-1 text-[11px] font-medium text-white">MÁS POPULAR · AHORRA 25%</div>
+                <div className="group relative rounded-md border-2 border-azul bg-white p-5">
+                  <div className="absolute -top-3 left-5 rounded-md bg-azul px-2.5 py-1 text-[11px] font-medium text-white">MÁS POPULAR · AHORRA 25%</div>
                   <div className="block pt-2">
                     <div>
                       <p className="text-sm font-medium text-tinta">2 redes sociales</p>
                       <p className="mt-1 text-xs text-tinta-suave">Máximo alcance, mismo esfuerzo</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
-                        <span className="rounded-sm bg-azul-super-claro border border-azul-claro px-2 py-0.5 text-[11px] text-azul">Instagram + Facebook</span>
-                        <span className="rounded-sm bg-azul-super-claro border border-azul-claro px-2 py-0.5 text-[11px] text-azul">Hasta 8 posts y 3 stories semanales</span>
+                        <span className="rounded-md bg-azul-super-claro border border-azul-claro px-2 py-0.5 text-[11px] text-azul">Instagram + Facebook</span>
+                        <span className="rounded-md bg-azul-super-claro border border-azul-claro px-2 py-0.5 text-[11px] text-azul">Hasta 8 posts y 3 stories semanales</span>
                       </div>
                     </div>
                     <div className="mt-4 text-left">
@@ -687,15 +691,20 @@ export default function LandingPublicaciones() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-col gap-4 rounded-sm bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-6 flex flex-col gap-4 rounded-md bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="flex items-center gap-2 text-xs leading-5 text-tinta-suave"><ShieldCheck size={14} className="text-exito" /> Te avisamos por correo antes de que termine tu prueba. Sin cobros ocultos. Activas tu plan solo si quieres continuar.</p>
                 <div className="shrink-0">{botonesAcceso()}</div>
               </div>
             </div>
           </div>
 
-          {/* FAQ - LANDING */}
-          <div id="faq" className="mx-auto mt-14 max-w-3xl">
+          </div>
+      </section>
+
+      <section className="bg-hoja-bg px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          {/* FAQ */}
+          <div id="faq" className="mx-auto max-w-3xl">
             <h2 className="text-center text-2xl font-medium tracking-tight">Preguntas frecuentes</h2>
             <p className="mt-2 text-center text-sm text-tinta-suave">Si tu duda no está acá, escribinos por WhatsApp y te responde una persona.</p>
             <div className="mt-8 space-y-3">
@@ -707,7 +716,7 @@ export default function LandingPublicaciones() {
                 { q: "¿Me cobran automáticamente cada semana?", r: "No. Cada semana la contratás vos cuando querés. No hay cobros automáticos ocultos ni suscripción." },
                 { q: "¿Puedo cancelar una semana activa?", r: "No hace falta: no hay suscripción ni cobros automáticos. Cada semana la contratás vos cuando querés, y una vez pagada y en curso se completa hasta el final. Si no querés seguir, simplemente no contratás la siguiente." },
               ].map((item, i) => (
-                <details key={i} className="group rounded-sm border border-borde bg-white p-4 shadow-fintech">
+                <details key={i} className="group rounded-md border border-borde bg-white p-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium">
                     {item.q}
                     <span className="text-lg leading-none text-azul transition group-open:rotate-45">+</span>
@@ -722,12 +731,12 @@ export default function LandingPublicaciones() {
 
       {modalRegistro && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-3 py-4" onMouseDown={e => { if (e.target === e.currentTarget) setModalRegistro(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="registro-titulo" className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-sm bg-white p-5 shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="registro-titulo" className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-md bg-white p-5">
             <div className="mb-4 block">
-              <div className="flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-sm bg-azul-super-claro"><Mail size={16} className="text-azul" /></div>
+              <div className="flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-md bg-azul-super-claro"><Mail size={16} className="text-azul" /></div>
                 <h2 id="registro-titulo" className="text-base font-medium">{modoAcceso === "registro" ? "Crea tu cuenta gratis" : "Bienvenido de vuelta"}</h2>
               </div>
-              <button type="button" aria-label="Cerrar" onClick={() => setModalRegistro(false)} className="rounded-sm p-1.5 text-tinta-apagado hover:bg-slate-100"><X size={17} /></button>
+              <button type="button" aria-label="Cerrar" onClick={() => setModalRegistro(false)} className="rounded-md p-1.5 text-tinta-apagado hover:bg-slate-100"><X size={17} /></button>
             </div>
 
             {pasoRegistro === "email" ? <form onSubmit={enviarCodigo} className="space-y-4">
@@ -747,8 +756,8 @@ export default function LandingPublicaciones() {
                   <VerificacionManual sitekey={turnstileKey} onToken={setTurnstileToken} revision={turnstileRevision} habilitado={formularioCompleto} />
                 </div>
               </>}
-              {errorRegistro && <p role="alert" className="rounded-sm bg-red-50 px-3 py-2 text-xs text-red-700">{errorRegistro}</p>}
-              <button type="submit" disabled={esperandoRegistro || (modoAcceso === "registro" && !ACCESO_SIN_VERIFICACION && !turnstileToken)} className={`${BOTON} w-full bg-azul text-white shadow-boton-azul hover:bg-azul-hover`}>
+              {errorRegistro && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{errorRegistro}</p>}
+              <button type="submit" disabled={esperandoRegistro || (modoAcceso === "registro" && !ACCESO_SIN_VERIFICACION && !turnstileToken)} className={`${BOTON} w-full bg-azul text-white hover:bg-azul-hover`}>
                 {esperandoRegistro ? "Creando cuenta..." : modoAcceso === "registro" ? (ACCESO_SIN_VERIFICACION ? "Crear cuenta y entrar al panel" : "Crear cuenta y probar gratis") : "Enviar código de acceso"}
               </button>
               <button type="button" className="w-full text-xs font-medium text-tinta-suave underline underline-offset-2" onClick={() => { setErrorRegistro(""); setModoAcceso(v => v === "registro" ? "ingreso" : "registro"); setTurnstileToken(""); }}>
@@ -757,8 +766,8 @@ export default function LandingPublicaciones() {
             </form> : <form onSubmit={verificarCodigo} className="space-y-3">
               <p className="text-sm text-tinta-suave">Ingresá el código de seis dígitos enviado a <span className="font-medium text-tinta">{email}</span>.</p>
               <Campo etiqueta="Código de verificación"><input className={`${CAMPO} tracking-widest text-center text-lg`} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" required maxLength={6} value={codigo} onChange={e => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" /></Campo>
-              {errorRegistro && <p role="alert" className="rounded-sm bg-red-50 px-3 py-2 text-xs text-red-700">{errorRegistro}</p>}
-              <button type="submit" disabled={esperandoRegistro} className={`${BOTON} w-full bg-azul text-white shadow-boton-azul hover:bg-azul-hover`}>{esperandoRegistro ? "Verificando..." : "Confirmar y entrar a mi panel"}</button>
+              {errorRegistro && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{errorRegistro}</p>}
+              <button type="submit" disabled={esperandoRegistro} className={`${BOTON} w-full bg-azul text-white hover:bg-azul-hover`}>{esperandoRegistro ? "Verificando..." : "Confirmar y entrar a mi panel"}</button>
               <button type="button" onClick={() => { setPasoRegistro("email"); setCodigo(""); setErrorRegistro(""); setTurnstileToken(""); setTurnstileRevision(v => v + 1); }} className="text-xs font-medium text-tinta-suave underline underline-offset-2">Volver</button>
             </form>}
           </div>
