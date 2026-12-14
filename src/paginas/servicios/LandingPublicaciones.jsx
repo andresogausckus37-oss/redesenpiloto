@@ -190,6 +190,8 @@ export default function LandingPublicaciones() {
   const [seleccion, setSeleccion] = useState(0);
   const [imagenActual, setImagenActual] = useState(0);
   const [negocio, setNegocio] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [mensajeLogo, setMensajeLogo] = useState("");
   const [mensajeArchivo, setMensajeArchivo] = useState("");
   const [modalRegistro, setModalRegistro] = useState(false);
   const [email, setEmail] = useState("");
@@ -293,6 +295,31 @@ export default function LandingPublicaciones() {
     actualizarContenido({ archivos: contenido.archivos.filter((_, i) => i !== indice) });
     setImagenActual(0);
   }
+  function elegirLogo(evento) {
+    const archivo = evento.target.files?.[0];
+    evento.target.value = "";
+    if (!archivo) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(archivo.type)) {
+      setMensajeLogo("Seleccioná un logo JPG, PNG o WebP.");
+      return;
+    }
+    if (archivo.size > 2 * 1024 * 1024) {
+      setMensajeLogo("El logo no puede superar 2 MB.");
+      return;
+    }
+    if (logoUrl) URL.revokeObjectURL(logoUrl);
+    const url = URL.createObjectURL(archivo);
+    urlsTemporales.current.add(url);
+    setLogoUrl(url);
+    setMensajeLogo("");
+  }
+
+  function quitarLogo() {
+    if (logoUrl) URL.revokeObjectURL(logoUrl);
+    setLogoUrl("");
+    setMensajeLogo("");
+  }
+
   function abrirRegistro(modo = "registro") {
     setErrorRegistro(""); setCodigo(""); setPasoRegistro("email"); setModoAcceso(modo); setTurnstileToken(""); setModalRegistro(true);
   }
@@ -570,6 +597,19 @@ export default function LandingPublicaciones() {
                 <Campo etiqueta="Nombre de tu emprendimiento (para la vista previa)">
                   <input className={CAMPO} value={negocio} onChange={(e) => setNegocio(e.target.value)} placeholder="Ej.: Café Central" maxLength={60} />
                 </Campo>
+                <Campo etiqueta="Logo de tu emprendimiento (solo para la vista previa)">
+                  <div className="flex items-center gap-3">
+                    {logoUrl ? <img src={logoUrl} alt="Logo de tu emprendimiento" className="h-11 w-11 shrink-0 rounded-full border border-borde object-cover" /> : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-hoja-bg text-[18px] font-medium text-hoja-texto">{nombreVisible.charAt(0).toUpperCase()}</div>}
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-azul px-3 py-2 text-xs font-medium text-white hover:bg-azul-hover">
+                      <CloudUpload size={14} /> {logoUrl ? "Cambiar logo" : "Subir logo"}
+                      <input type="file" className="hidden" accept="image/jpeg,image/png,image/webp" onChange={elegirLogo} />
+                    </label>
+                    {logoUrl && <button type="button" onClick={quitarLogo} className="text-xs font-medium text-tinta-suave underline">Quitar</button>}
+                  </div>
+                  <p className="mt-2 text-xs leading-5 text-tinta-apagado">JPG, PNG o WebP, hasta 2 MB. Al registrarte lo subís de nuevo en Datos personales de tu panel.</p>
+                  {mensajeLogo && <p className="mt-1 text-xs text-amber-700">{mensajeLogo}</p>}
+                </Campo>
+
 
                 <div className="rounded-md border border-dashed border-borde bg-crema-suave/60 p-3">
                   <div className="mb-2 flex items-center justify-between">
@@ -623,7 +663,7 @@ export default function LandingPublicaciones() {
               </div>
               <div className="overflow-hidden rounded-md border border-borde bg-white">
                 <div className="flex items-center gap-2 px-3 py-3">
-                  <LogoRed red={redVisible} size={27} />
+                  {logoUrl ? <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-full border border-borde object-cover" /> : <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-hoja-bg text-sm font-medium text-hoja-texto">{nombreVisible.charAt(0).toUpperCase()}</div>}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-medium text-tinta">{redVisible === "instagram" ? usuarioVisible : nombreVisible}</p>
                     <p className="text-[11px] font-normal text-tinta-apagado">{redVisible === "instagram" ? "Publicación de Instagram" : "Página de Facebook · Público"}</p>
