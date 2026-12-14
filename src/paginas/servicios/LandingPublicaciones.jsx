@@ -495,13 +495,41 @@ export default function LandingPublicaciones() {
         </div>
       </section>
 
+      {/* COMO FUNCIONA */}
+      <section className="bg-white px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">Cómo funciona</h2>
+          <p className="mt-3 max-w-2xl text-[18px] leading-8 text-tinta-suave">Una sola carga por semana. Después, tu contenido se publica solo.</p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-md border border-borde bg-white p-6">
+              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-azulFondo"><CloudUpload size={22} className="text-azul" /></div>
+              <p className="mt-4 text-[13px] font-medium tracking-wide text-azul">PASO 1</p>
+              <h3 className="mt-1 text-[18px] font-medium">Subís tu semana</h3>
+              <p className="mt-2 leading-7 text-tinta-suave">4 contenidos para el feed y 3 historias de Instagram, en una sola carga.</p>
+            </div>
+            <div className="rounded-md border border-borde bg-white p-6">
+              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#FFE3C2]"><Clock size={22} className="text-naranja-texto" /></div>
+              <p className="mt-4 text-[13px] font-medium tracking-wide text-naranja-texto">PASO 2</p>
+              <h3 className="mt-1 text-[18px] font-medium">Elegís día y horario</h3>
+              <p className="mt-2 leading-7 text-tinta-suave">Programás cada contenido entre las 8 y las 22 h. Lo revisamos antes de publicar.</p>
+            </div>
+            <div className="rounded-md border border-borde bg-white p-6">
+              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-hoja-bg"><Send size={22} className="text-hoja-texto" /></div>
+              <p className="mt-4 text-[13px] font-medium tracking-wide text-hoja-texto">PASO 3</p>
+              <h3 className="mt-1 text-[18px] font-medium">Se publica solo</h3>
+              <p className="mt-2 leading-7 text-tinta-suave">En tu Facebook, tu Instagram o en ambas. Vos seguís vendiendo.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* SECCION CONFIGURADOR */}
       <section className="bg-azulFondo px-4 py-16 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
           <div className="mb-10 max-w-3xl">
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-borde px-2.5 py-1 text-[11px] font-medium tracking-wide text-tinta-suave"><Sparkles size={12} /> SIMULADOR INTERACTIVO</div>
-            <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">Diseña tu semana en minutos, visualiza como tu cliente</h2>
-            <p className="mt-3 text-sm leading-6 text-tinta-suave sm:text-[15px]">Sube tu material, elige el formato y mira al instante cómo se verá en Instagram y Facebook. El mismo flujo que usarás en tu panel privado.</p>
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-md bg-white border border-borde px-2.5 py-1 text-[11px] font-medium tracking-wide text-tinta-suave"><Sparkles size={12} /> PROBALO ACÁ</div>
+            <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">Armá tu semana y mirá cómo se va a ver</h2>
+            <p className="mt-3 text-[18px] leading-8 text-tinta-suave">Subí tu material, elegí el formato y mirá al instante cómo se va a ver en Instagram y Facebook. Es el mismo flujo que vas a usar en tu panel privado.</p>
           </div>
 
           <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_360px] lg:gap-8">
