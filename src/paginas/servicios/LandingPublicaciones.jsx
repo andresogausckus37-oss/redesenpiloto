@@ -273,8 +273,25 @@ export default function LandingPublicaciones() {
           v.onerror = () => { URL.revokeObjectURL(url); resolver({ w: 0, h: 0, duracion: 0 }); };
           v.src = url;
         });
-        if (meta.duracion > 90) { setMensajeArchivo(`El video ${archivo.nombre} dura ${Math.round(meta.duracion)} segundos. Subí una versión de hasta 90 segundos.`); return; }
-        if (meta.w && meta.h && (meta.w > 1080 || meta.h > 1920)) { setMensajeArchivo(`El video ${archivo.nombre} es ${meta.w}x${meta.h}. Exportalo en 1080x1920 como máximo.`); return; }
+        if (meta.duracion > 90) { setMensajeArchivo(`El video ${archivo.name} dura ${Math.round(meta.duracion)} segundos. Subí una versión de hasta 90 segundos.`); return; }
+        if (meta.w && meta.h && (meta.w > 1080 || meta.h > 1920)) { setMensajeArchivo(`El video ${archivo.name} es ${meta.w}x${meta.h}. Exportalo en 1080x1920 como máximo.`); return; }
+        if (meta.w && meta.h && Math.abs((meta.w / meta.h) - 0.5625) / 0.5625 > 0.03) { setMensajeArchivo(`El video ${archivo.name} no es 9:16. Recortalo a esa proporción y volvé a subirlo.`); return; }
+      }
+    }
+    if (!esReel) {
+      const esperado = contenido.formato === "1:1" ? 1 : 0.8;
+      for (const archivo of validos) {
+        const meta = await new Promise((resolver) => {
+          const url = URL.createObjectURL(archivo);
+          const img = new Image();
+          img.onload = () => { URL.revokeObjectURL(url); resolver({ w: img.naturalWidth || 0, h: img.naturalHeight || 0 }); };
+          img.onerror = () => { URL.revokeObjectURL(url); resolver({ w: 0, h: 0 }); };
+          img.src = url;
+        });
+        if (meta.w && meta.h && Math.abs((meta.w / meta.h) - esperado) > 0.02) {
+          setMensajeArchivo(`La imagen ${archivo.name} es ${meta.w}x${meta.h} y no es ${contenido.formato}. Recortala a ${contenido.formato} y volvé a subirla.`);
+          return;
+        }
       }
     }
     const esCarrusel = contenido.tipo === "carrusel";
@@ -339,19 +356,30 @@ export default function LandingPublicaciones() {
     }
     const url = URL.createObjectURL(archivo);
     let duracion = 0;
-    if (esVideo) {
-      duracion = await new Promise((resolver) => {
+    const meta = await new Promise((resolver) => {
+      if (esVideo) {
         const v = document.createElement("video");
         v.preload = "metadata";
-        v.onloadedmetadata = () => resolver(v.duration || 0);
-        v.onerror = () => resolver(0);
+        v.onloadedmetadata = () => resolver({ w: v.videoWidth || 0, h: v.videoHeight || 0, duracion: v.duration || 0 });
+        v.onerror = () => resolver({ w: 0, h: 0, duracion: 0 });
         v.src = url;
-      });
-      if (duracion > 60) {
-        URL.revokeObjectURL(url);
-        setMensajeHistoria(`El video dura ${Math.round(duracion)} segundos. Instagram corta las historias a los 60 segundos.`);
-        return;
+      } else {
+        const img = new Image();
+        img.onload = () => resolver({ w: img.naturalWidth || 0, h: img.naturalHeight || 0, duracion: 0 });
+        img.onerror = () => resolver({ w: 0, h: 0, duracion: 0 });
+        img.src = url;
       }
+    });
+    duracion = meta.duracion;
+    if (esVideo && duracion > 60) {
+      URL.revokeObjectURL(url);
+      setMensajeHistoria(`El video dura ${Math.round(duracion)} segundos. Instagram corta las historias a los 60 segundos.`);
+      return;
+    }
+    if (meta.w && meta.h && Math.abs((meta.w / meta.h) - 0.5625) / 0.5625 > 0.03) {
+      URL.revokeObjectURL(url);
+      setMensajeHistoria(`Ese archivo es ${meta.w}x${meta.h} y no es 9:16. Recortalo a 9:16 y volvé a subirlo.`);
+      return;
     }
     urlsTemporales.current.add(url);
     setHistorias((actuales) => actuales.map((h, i) => {
