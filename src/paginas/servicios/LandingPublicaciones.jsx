@@ -503,10 +503,10 @@ export default function LandingPublicaciones() {
 
           <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_360px] lg:gap-8">
             <div className={`${CAJA} p-5 sm:p-6`}>
-              <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-borde pb-4">
-                <span className="mr-2 text-xs font-medium text-tinta-suave">REDES:</span>
+              <div className="mb-5 flex flex-nowrap items-center gap-2 border-b border-borde pb-4">
+                <span className="shrink-0 text-xs font-medium text-tinta-suave">REDES:</span>
                 {["instagram", "facebook"].map((red) => (
-                  <button key={red} type="button" onClick={() => alternarRed(red)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${redes.includes(red) ? "border-naranja bg-[#FFE3C2] text-naranja-texto" : "border-borde bg-white text-tinta-suave hover:bg-slate-50"}`}>
+                  <button key={red} type="button" onClick={() => alternarRed(red)} className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-1.5 text-xs font-medium transition ${redes.includes(red) ? "border-naranja bg-[#FFE3C2] text-naranja-texto" : "border-borde bg-white text-tinta-suave hover:bg-slate-50"}`}>
                     <LogoRed red={red} size={16} /> {red === "instagram" ? "Instagram" : "Facebook"} {redes.includes(red) && <Check size={12} />}
                   </button>
                 ))}
