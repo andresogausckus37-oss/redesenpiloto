@@ -122,7 +122,7 @@ export async function ejecutarRenovacionTransferencia(request,env){
     if(existente?.metodoPago==='paypal'&&!esHuerfanoPaypal&&existente.configuracionEstado!=='programada'&&existente.estadoSemana!=='finalizada')
           return resp({ok:false,error:'Tenés un pago PayPal pendiente o una semana PayPal en preparación. Completala primero.'},409);
         if(!redesValidas(datos?.redes))return resp({ok:false,error:'Elegí una o ambas redes.'},400);
-        const redes=[...datos.redes].sort(),importe=redes.length===2?15000:10000;
+        const redes=[...datos.redes].sort(),importe=redes.length===2?7990:5990;
         // No cobrar por una red sin conexión disponible desde el pedido original.
         // Ampliar redes requiere primero un flujo de vinculación autorizado.
         if(redes.some(red=>!padre.redes?.includes(red)))return resp({ok:false,

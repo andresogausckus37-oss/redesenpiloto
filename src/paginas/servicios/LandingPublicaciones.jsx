@@ -605,33 +605,25 @@ export default function LandingPublicaciones() {
                   <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Images size={16} className="text-naranja-texto" /></div> Imágenes, carruseles y Reels</div>
                   <div className="flex items-center gap-2.5 text-[15px] text-tinta"><div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/70"><Eye size={16} className="text-naranja-texto" /></div> Vista previa real</div>
                 </div>
+            <div className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+              <div className="border-t border-white/60 pt-4">
+                <p className="text-center text-[16px] font-medium leading-6 text-tinta">Hecho en Argentina, pensado para emprendedores, comerciantes y pymes de toda Latinoamérica.</p>
+                <p className="mt-4 text-[15px] font-medium text-tinta">¿Para quién es ideal?</p>
+                <p className="mt-1 text-[15px] leading-6 text-tinta">Si tenés un negocio y publicás cuando te acordás, o pasás horas subiendo contenido uno por uno, esto es para vos. Cargás tu semana completa en una sola vez, elegís día y horario, y tu contenido se publica solo. Vos seguís atendiendo tu negocio.</p>
+              </div>
+            </div>
         </div>
       </section>
 
       {/* COMO FUNCIONA */}
       <section className="bg-white px-4 py-10 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-6xl">
-          <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">Cómo funciona</h2>
+          <h2 className="text-[22px] font-medium tracking-tight sm:text-[28px]">Cómo funciona</h2>
           <p className="mt-2 max-w-2xl text-[15px] leading-6 text-tinta-suave">Una sola carga por semana. Después, tu contenido se publica solo.</p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-md border border-borde bg-white p-5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-azulFondo"><CloudUpload size={22} className="text-azul" /></div>
-              <p className="mt-4 text-[13px] font-medium tracking-wide text-azul">PASO 1</p>
-              <h3 className="mt-1 text-[16px] font-medium">Subís tu semana</h3>
-              <p className="mt-2 text-[15px] leading-6 text-tinta-suave">4 contenidos para el feed y 3 historias de Instagram, en una sola carga.</p>
-            </div>
-            <div className="rounded-md border border-borde bg-white p-5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[#FFE3C2]"><Clock size={22} className="text-naranja-texto" /></div>
-              <p className="mt-4 text-[13px] font-medium tracking-wide text-naranja-texto">PASO 2</p>
-              <h3 className="mt-1 text-[16px] font-medium">Elegís día y horario</h3>
-              <p className="mt-2 text-[15px] leading-6 text-tinta-suave">Programás cada contenido entre las 8 y las 22 h. Lo revisamos antes de publicar.</p>
-            </div>
-            <div className="rounded-md border border-borde bg-white p-5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-md bg-hoja-bg"><Send size={22} className="text-hoja-texto" /></div>
-              <p className="mt-4 text-[13px] font-medium tracking-wide text-hoja-texto">PASO 3</p>
-              <h3 className="mt-1 text-[16px] font-medium">Se publica solo</h3>
-              <p className="mt-2 text-[15px] leading-6 text-tinta-suave">En tu Facebook, tu Instagram o en ambas. Vos seguís vendiendo.</p>
-            </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-md border border-borde bg-white p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-[13px] font-medium tracking-wide text-azul">PASO 1</p><h3 className="mt-1 text-[16px] font-medium">Subís tu semana</h3></div><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-azulFondo"><CloudUpload size={18} className="text-azul" /></div></div><p className="mt-2 text-[15px] leading-6 text-tinta-suave">4 contenidos para el feed y 3 historias de Instagram, en una sola carga.</p></div>
+            <div className="rounded-md border border-borde bg-white p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-[13px] font-medium tracking-wide text-naranja-texto">PASO 2</p><h3 className="mt-1 text-[16px] font-medium">Elegís día y horario</h3></div><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#FFE3C2]"><Clock size={18} className="text-naranja-texto" /></div></div><p className="mt-2 text-[15px] leading-6 text-tinta-suave">Programás cada contenido entre las 8 y las 22 h. Lo revisamos antes de publicar.</p></div>
+            <div className="rounded-md border border-borde bg-white p-4"><div className="flex items-start justify-between gap-3"><div><p className="text-[13px] font-medium tracking-wide text-hoja-texto">PASO 3</p><h3 className="mt-1 text-[16px] font-medium">Se publica solo</h3></div><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-hoja-bg"><Send size={18} className="text-hoja-texto" /></div></div><p className="mt-2 text-[15px] leading-6 text-tinta-suave">En tu Facebook, tu Instagram o en ambas. Vos seguís vendiendo.</p></div>
           </div>
         </div>
       </section>
@@ -699,8 +691,8 @@ export default function LandingPublicaciones() {
                 <div className="rounded-md border border-dashed border-borde bg-crema-suave/60 p-3">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-xs font-medium">Archivos {contenido.tipo === "carrusel" ? `(${contenido.archivos.length}/10)` : "(1 máximo)"}</span>
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-azul px-3 py-1.5 text-xs font-medium text-white hover:bg-azul-hover">
-                      <CloudUpload size={14} /> Subir <input type="file" className="hidden" accept={contenido.tipo === "reel" ? "video/mp4" : "image/jpeg,image/png,image/webp"} multiple={contenido.tipo === "carrusel"} onChange={elegirArchivo} />
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-azul px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-azul-hover">
+                      <CloudUpload size={12} /> Subir <input type="file" className="hidden" accept={contenido.tipo === "reel" ? "video/mp4" : "image/jpeg,image/png,image/webp"} multiple={contenido.tipo === "carrusel"} onChange={elegirArchivo} />
                     </label>
                   </div>
                   {contenido.archivos.length > 0 ? (
@@ -761,7 +753,7 @@ export default function LandingPublicaciones() {
                 </div>
                 {redVisible === "facebook" && textoVistaPrevia}
                 <div className="bg-crema px-3 py-3">
-                  <div className={`relative mx-auto overflow-hidden rounded-md bg-slate-100 ${contenido.formato === "9:16" ? "w-full max-w-[225px]" : "w-full max-w-[300px]"}`} style={{ aspectRatio: contenido.formato.replace(":", " / ") }}>
+                  <div className={`relative mx-auto overflow-hidden rounded-md border-2 border-dashed border-tinta-apagado bg-slate-100 ${contenido.formato === "9:16" ? "w-full max-w-[225px]" : "w-full max-w-[300px]"}`} style={{ aspectRatio: contenido.formato.replace(":", " / ") }}>
                     {media ? (
                       contenido.tipo === "reel" ? <video key={media.url} src={media.url} controls playsInline preload="metadata" className="h-full w-full object-contain" /> : <img src={media.url} alt={`Imagen ${imagenActual + 1}`} className="h-full w-full object-contain" />
                     ) : (
@@ -788,12 +780,12 @@ export default function LandingPublicaciones() {
             </aside>
             <div className="lg:col-start-1">
               {redes.includes("instagram") ? (
-                  <div className="rounded-md border border-borde bg-hoja-bg p-4">
+                  <div className="rounded-md border border-borde bg-white p-4">
                     <h3 className="text-[16px] font-medium text-tinta">También incluye 3 historias de Instagram</h3>
-                    <p className="mt-1 text-xs leading-5 text-tinta-suave">Imagen o video vertical 9:16. Es una demostración: en tu panel elegís día y horario de cada historia.</p>
+                    <p className="mt-1 text-xs leading-5 text-tinta-suave">Imagen o video vertical 9:16, video de hasta 60 segundos. Es una demostración interactiva: en tu panel elegís día y horario de cada historia y ves su vista previa real.</p>
                     <div className="mt-3 grid grid-cols-3 gap-2">
                       {historias.map((h, i) => (
-                        <div key={i} className={`relative overflow-hidden rounded-md border bg-white ${historiaSel === i ? "border-tinta-suave" : "border-borde"}`} style={{ aspectRatio: "9 / 16" }}>
+                        <div key={i} onClick={() => setHistoriaSel(i)} className={`relative cursor-pointer overflow-hidden rounded-md border bg-white ${historiaSel === i ? "border-tinta-suave" : "border-borde"}`} style={{ aspectRatio: "9 / 16" }}>
                           {h.url ? (
                             <>
                               {h.tipo === "video" ? <><video src={h.url} className="h-full w-full object-cover" playsInline preload="auto" onLoadedMetadata={(e) => { e.currentTarget.currentTime = 0.1; }} onClick={(e) => { setHistoriaSel(i); if (e.currentTarget.paused) e.currentTarget.play(); else e.currentTarget.pause(); }} /><span className="absolute left-1 top-1 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white">Video{h.duracion ? ` · ${Math.round(h.duracion)} s` : ""}</span></> : <img src={h.url} alt={`Historia ${i + 1}`} className="h-full w-full object-cover" />}

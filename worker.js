@@ -200,7 +200,7 @@ const PLAN_PUBLICACIONES = Object.freeze({
 
 // Los precios del Worker son la fuente de verdad; no usar precioMostrado.
 const PRECIOS_PUBLICACIONES = Object.freeze({
-  ARS: Object.freeze({ 1: 10000, 2: 15000 }),
+  ARS: Object.freeze({ 1: 5990, 2: 7990 }),
   USD: Object.freeze({ 1: 10, 2: 15 }),
 });
 

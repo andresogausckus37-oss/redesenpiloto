@@ -1332,7 +1332,7 @@ function RenovacionTransferenciaReal({ pedidoId, seleccion, alActualizar }) {
   const redesSelVisibleStr = redesSelVisible.slice().sort().join(",");
   const estaActualizandoRedes = (pedido?.estado === "pendiente_comprobante" || pedido?.estado === "pendiente_paypal") && redesPedidoVisible !== "" && redesPedidoVisible !== redesSelVisibleStr;
   const pedidoVisible = (pedido?.configuracionEstado === "programada" && creandoRenovacion) || estaActualizandoRedes
-    ? { estado: "pendiente_comprobante", redes: seleccion === "ambas" ? ["facebook", "instagram"] : [seleccion], importe: seleccion === "ambas" ? 15000 : 10000, configuracionEstado: "en_preparacion" }
+    ? { estado: "pendiente_comprobante", redes: seleccion === "ambas" ? ["facebook", "instagram"] : [seleccion], importe: seleccion === "ambas" ? 7990 : 5990, configuracionEstado: "en_preparacion" }
     : pedido;
   useEffect(() => {
     if (!datosRenovacion?.habilitada) return;
@@ -2417,7 +2417,7 @@ function infoPersonal(datos, pedido) {
                 <p className="text-xs text-tinta-apagado">Elegí en cuáles de tus redes vinculadas querés publicar</p>
                 {!autorizacionLista && <p role="status" className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Primero marcá el check de autorización y autorizá la programación de tu semana de prueba. Después de eso vas a poder configurar otra semana adicional.</p>}
                 <div className="grid gap-2 sm:grid-cols-3">
-                  {[{nombre:"Solo Facebook",red:"facebook",publicaciones:"Hasta 4 publicaciones",precioARS:"$5.990/semana",precioUSD:"$5 USD"},{nombre:"Solo Instagram",red:"instagram",publicaciones:"Hasta 7 publicaciones",precioARS:"$5.990/semana",precioUSD:"$5 USD"},{nombre:"Duo",red:"ambas",publicaciones:"Hasta 11 publicaciones",precioARS:"$7.990/semana",precioUSD:"$7 USD",descuento:"25% de ahorro"}].map(op=><button type="button" key={op.red}
+                  {[{nombre:"Solo Facebook",red:"facebook",publicaciones:"Hasta 4 publicaciones",precioARS:"$5.990/semana",precioUSD:"$5 USD"},{nombre:"Solo Instagram",red:"instagram",publicaciones:"Hasta 7 publicaciones",precioARS:"$5.990/semana",precioUSD:"$5 USD"},{nombre:"Dúo",red:"ambas",publicaciones:"Hasta 11 publicaciones",precioARS:"$7.990/semana",precioUSD:"$7 USD",descuento:"Ahorrás $3.990/semana"}].map(op=><button type="button" key={op.red}
                     disabled={!autorizacionLista || (op.red==="ambas" ? !(redesConectadas.includes("instagram")&&redesConectadas.includes("facebook")) : !redesConectadas.includes(op.red))}
                     title={op.red==="ambas" ? "Conectá Facebook e Instagram en Cuentas para elegir Ambas" : "Conectá esta red en Cuentas para elegirla en la próxima semana"}
                     onClick={()=>setPlanSemanal(v=>({...v,[p.pedidoId]:op.red}))}

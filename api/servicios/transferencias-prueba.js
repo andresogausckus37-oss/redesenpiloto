@@ -144,7 +144,7 @@ export async function ejecutarTransferenciaEnsayo(request, env){
         const actual=await col.findOne({clienteUsuarioId:usuario.id,estado:{$in:['pendiente','en_revision']}},{sort:{creadoEn:-1}});
         if(actual)return json({ok:true,pedido:soloPublico(actual),reutilizado:true});
         const pedido={_id:`REN-TEST-${crypto.randomUUID()}`,clienteUsuarioId:usuario.id,
-          email:usuario.email,redes,precio:0,precioHabitual:redes.length===2?15000:10000,
+          email:usuario.email,redes,precio:0,precioHabitual:redes.length===2?7990:5990,
           estado:'pendiente',comprobante:null,publicacionHabilitada:false,pagoReal:false,
           creadoEn:new Date(),actualizadoEn:new Date()};
         await col.insertOne(pedido);return json({ok:true,pedido:soloPublico(pedido)},201);
