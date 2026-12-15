@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 
-const RUTA_LANDING = "/servicios/publicacion-automatica";
+const RUTA_LANDING = "/publicacion-automatica";
 const WHATSAPP = "5493548619293";
 const FUENTE = "'Inter', ui-sans-serif, system-ui, sans-serif";
 
