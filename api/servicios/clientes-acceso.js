@@ -657,8 +657,8 @@ export async function ejecutarPanelClientes(request, env) {
 // Desconectar NO borra de esta colección: si se borrara, bastaría desconectar
 // desde Facebook para volver a reclamar otra semana gratuita con otro correo.
 // Solo un admin puede transferir manualmente una cuenta a otro correo.
-export const MENSAJE_CUENTA_ASOCIADA = "Las cuentas que intentas conectar están asociadas a otro correo. Inicia sesión y contrata una semana adicional para continuar programando y publicando tus contenidos en Redes en Piloto";
-export const MENSAJE_SEMANA_GRATUITA_USADA = "Esta cuenta ya utilizó su semana gratuita. Inicia sesión con el correo original y contrata una semana adicional para continuar programando y publicando tus contenidos en Redes en Piloto";
+export const MENSAJE_CUENTA_ASOCIADA = "La cuenta que intentás conectar está asociada a otro correo. Iniciá sesión y contratá una semana adicional para continuar programando y publicando tus contenidos en Redes en Piloto";
+export const MENSAJE_SEMANA_GRATUITA_USADA = "Esta cuenta ya utilizó su semana gratuita. Iniciá sesión con el correo original y contratá una semana adicional para continuar programando y publicando tus contenidos en Redes en Piloto";
 
 export async function verificarYAsociarCuentaMeta(db, { plataforma, idCuentaMeta, correoActual, pedido }) {
   const plataformaNorm = plataforma === "instagram" ? "instagram" : "facebook";

@@ -22,8 +22,10 @@ const LOGOS = {
 };
 
 const CAMPO = "w-full rounded-md border border-borde bg-white px-3.5 py-2.5 text-sm font-normal text-tinta outline-none transition-all focus:border-azul focus:ring-2 focus:ring-azul-super-claro placeholder:text-tinta-apagado/60";
+const CAMPO_MODAL = CAMPO.replace("py-2.5", "py-1.5") + " placeholder:text-[13px]";
 const CAJA = "min-w-0 rounded-md border border-borde bg-white p-4 sm:p-5";
 const BOTON = "inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60";
+const BOTON_MODAL = BOTON.replace("inline-flex", "flex w-fit mx-auto").replace("min-h-10", "min-h-9").replace("px-5 py-2.5", "px-4 py-2").replace("text-sm", "text-[13px]");
 const PAISES_REGISTRO = [
   "Argentina", "Belice", "Bolivia", "Brasil", "Chile", "Colombia", "Costa Rica",
   "Cuba", "Ecuador", "El Salvador", "España", "Estados Unidos", "Guatemala",
@@ -102,8 +104,8 @@ function VerificacionManual({ sitekey, onToken, revision, habilitado }) {
   useEffect(() => () => { limpiar(); }, []);
 
   return (
-    <div className="space-y-3 rounded-md border border-borde bg-crema-suave p-3">
-      <label className={`flex cursor-pointer items-start gap-2.5 ${!habilitado ? "opacity-50" : ""}`}>
+    <div className="space-y-3 rounded-md border border-borde bg-white p-3">
+      <label className="flex cursor-pointer items-start gap-2.5">
         <input
           type="checkbox"
           disabled={!habilitado}
@@ -116,13 +118,10 @@ function VerificacionManual({ sitekey, onToken, revision, habilitado }) {
           className="mt-0.5 h-4 w-4 rounded-md border-borde text-azul focus:ring-azul-super-claro"
         />
         <span className="text-xs font-medium leading-4 text-tinta">
-          Confirmo que completé el formulario y quiero verificar que no soy un robot
+          Confirmo que no soy un robot
         </span>
       </label>
-      {!habilitado && (
-        <p className="text-[11px] leading-4 text-tinta-apagado">Completa todos los campos obligatorios para habilitar la verificación.</p>
-      )}
-      {checkManual && habilitado && (
+            {checkManual && habilitado && (
         <div className="space-y-2 pt-1">
           {!sitekey ? (
             <p className="text-xs text-tinta-suave">Cargando verificación segura...</p>
@@ -925,24 +924,24 @@ export default function LandingPublicaciones() {
       {modalRegistro && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-3 py-4" onMouseDown={e => { if (e.target === e.currentTarget) setModalRegistro(false); }}>
           <div role="dialog" aria-modal="true" aria-labelledby="registro-titulo" className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-md bg-white p-5">
-            <div className="mb-4 block">
-              <div className="flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-md bg-azul-super-claro"><Mail size={16} className="text-azul" /></div>
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-md bg-azul-super-claro"><UserRoundPlus size={16} className="text-azul" /></div>
                 <h2 id="registro-titulo" className="text-base font-medium">{modoAcceso === "registro" ? "Crea tu cuenta gratis" : "Bienvenido de vuelta"}</h2>
               </div>
               <button type="button" aria-label="Cerrar" onClick={() => setModalRegistro(false)} className="rounded-md p-1.5 text-tinta-apagado hover:bg-slate-100"><X size={17} /></button>
             </div>
 
-            {pasoRegistro === "email" ? <form onSubmit={enviarCodigo} className="space-y-4">
+            {pasoRegistro === "email" ? <form onSubmit={enviarCodigo} className="space-y-3">
               {modoAcceso === "registro" && <>
-                <Campo etiqueta="Nombre y apellido *"><input className={CAMPO} required autoComplete="name" maxLength={100} placeholder="Ej.: Juan Pérez" value={nombreRegistro} onChange={e => setNombreRegistro(e.target.value)} /></Campo>
-                <Campo etiqueta="Nombre del emprendimiento *"><input className={CAMPO} required maxLength={120} autoComplete="organization" value={emprendimientoRegistro} onChange={e => setEmprendimientoRegistro(e.target.value)} placeholder="Ej.: Mi emprendimiento" /></Campo>
+                <Campo etiqueta="Nombre y apellido *"><input className={CAMPO_MODAL} required autoComplete="name" maxLength={100} placeholder="Ej.: Juan Pérez" value={nombreRegistro} onChange={e => setNombreRegistro(e.target.value)} /></Campo>
+                <Campo etiqueta="Nombre del emprendimiento *"><input className={CAMPO_MODAL} required maxLength={120} autoComplete="organization" value={emprendimientoRegistro} onChange={e => setEmprendimientoRegistro(e.target.value)} placeholder="Ej.: Mi emprendimiento" /></Campo>
               </>}
-              <Campo etiqueta="Correo electrónico *"><input className={CAMPO} required type="email" autoComplete="email" maxLength={160} value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" /></Campo>
+              <Campo etiqueta="Correo electrónico *"><input className={CAMPO_MODAL} required type="email" autoComplete="email" maxLength={160} value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" /></Campo>
               {modoAcceso === "registro" && <>
-                <Campo etiqueta="Repetir correo electrónico *"><input className={CAMPO} required type="email" autoComplete="email" maxLength={160} value={repetirEmail} onChange={e => setRepetirEmail(e.target.value)} placeholder="tu@email.com" /></Campo>
-                <Campo etiqueta="WhatsApp *" nota="Solo números; podés incluir el prefijo internacional +."><input className={CAMPO} required type="tel" inputMode="tel" maxLength={18} value={whatsappRegistro} onChange={e => setWhatsappRegistro(e.target.value.replace(/[^+0-9]/g, "").replace(/(?!^)\+/g, ""))} placeholder="5493511234567" /></Campo>
-                <Campo etiqueta="País *"><select className={CAMPO} value={paisRegistro} onChange={e => setPaisRegistro(e.target.value)}>{PAISES_REGISTRO.map(pais => <option key={pais} value={pais}>{pais}</option>)}</select></Campo>
-                <Campo etiqueta="Web o enlace principal (opcional)"><input className={CAMPO} type="text" maxLength={300} value={webRegistro} onChange={e => setWebRegistro(e.target.value)} placeholder="tusitio.com" /></Campo>
+                <Campo etiqueta="Repetir correo electrónico *"><input className={CAMPO_MODAL} required type="email" autoComplete="email" maxLength={160} value={repetirEmail} onChange={e => setRepetirEmail(e.target.value)} placeholder="tu@email.com" /></Campo>
+                <Campo etiqueta="WhatsApp *" nota="Solo números; podés incluir el prefijo internacional +."><input className={CAMPO_MODAL} required type="tel" inputMode="tel" maxLength={18} value={whatsappRegistro} onChange={e => setWhatsappRegistro(e.target.value.replace(/[^+0-9]/g, "").replace(/(?!^)\+/g, ""))} placeholder="5493511234567" /></Campo>
+                <Campo etiqueta="País *"><select className={CAMPO_MODAL} value={paisRegistro} onChange={e => setPaisRegistro(e.target.value)}>{PAISES_REGISTRO.map(pais => <option key={pais} value={pais}>{pais}</option>)}</select></Campo>
+                <Campo etiqueta="Web o enlace principal (opcional)"><input className={CAMPO_MODAL} type="text" maxLength={300} value={webRegistro} onChange={e => setWebRegistro(e.target.value)} placeholder="tusitio.com" /></Campo>
                 
                 <div>
                   <div className="mb-2 flex items-center gap-1.5 text-xs font-medium"><ShieldCheck size={15} className="text-azul"/> Verificación de seguridad</div>
@@ -950,10 +949,10 @@ export default function LandingPublicaciones() {
                 </div>
               </>}
               {errorRegistro && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{errorRegistro}</p>}
-              <button type="submit" disabled={esperandoRegistro || (modoAcceso === "registro" && !ACCESO_SIN_VERIFICACION && !turnstileToken)} className={`${BOTON} w-full bg-azul text-white hover:bg-azul-hover`}>
-                {esperandoRegistro ? "Creando cuenta..." : modoAcceso === "registro" ? (ACCESO_SIN_VERIFICACION ? "Crear cuenta y entrar al panel" : "Crear cuenta y probar gratis") : "Enviar código de acceso"}
+              <button type="submit" disabled={esperandoRegistro || (modoAcceso === "registro" && !ACCESO_SIN_VERIFICACION && !turnstileToken)} className={`${BOTON_MODAL} bg-azul text-white hover:bg-azul-hover`}>
+                {esperandoRegistro ? "Creando cuenta..." : modoAcceso === "registro" ? (ACCESO_SIN_VERIFICACION ? "Crear cuenta y entrar al panel" : "Crear cuenta") : "Enviar código de acceso"}
               </button>
-              <button type="button" className="w-full text-xs font-medium text-tinta-suave underline underline-offset-2" onClick={() => { setErrorRegistro(""); setModoAcceso(v => v === "registro" ? "ingreso" : "registro"); setTurnstileToken(""); }}>
+              <button type="button" className="w-full text-xs font-medium text-tinta underline underline-offset-2" onClick={() => { setErrorRegistro(""); setModoAcceso(v => v === "registro" ? "ingreso" : "registro"); setTurnstileToken(""); }}>
                 {modoAcceso === "registro" ? "Ya tengo cuenta · Iniciar sesión" : "Crear una cuenta nueva"}
               </button>
             </form> : <form onSubmit={verificarCodigo} className="space-y-3">
