@@ -13,7 +13,7 @@ const RUTA_PANEL = `${RUTA_BASE}/mi-panel`;
 const API_SOLICITAR_CODIGO = "/api/servicios/clientes/acceso/solicitar";
 const API_VERIFICAR_CODIGO = "/api/servicios/clientes/acceso/verificar";
 // MODO PRUEBA: true = sin Turnstile ni codigo de 6 digitos. Para reactivar, poner false.
-const ACCESO_SIN_VERIFICACION = true;
+const ACCESO_SIN_VERIFICACION = false;
 
 
 const LOGOS = {
@@ -59,11 +59,11 @@ function VerificacionManual({ sitekey, onToken, revision, habilitado }) {
         theme: "light",
         callback: (token) => { setError(""); setCargando(false); onToken(token); },
         "expired-callback": () => { onToken(""); },
-        "error-callback": () => {
+        "error-callback": (codigo) => {
           onToken("");
           setCargando(false);
           // Error típico: sitekey no autorizado para este dominio
-          setError("No fue posible conectar con la verificación. Verifica que este dominio esté autorizado en Cloudflare Turnstile y presiona Reintentar.");
+          setError(`No fue posible conectar con la verificación (código ${codigo}). Presiona Reintentar.`);
         },
       });
     } catch {

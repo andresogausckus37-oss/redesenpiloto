@@ -11,7 +11,7 @@
 	"main": "worker.js",
 	"keep_vars": true,
 	"vars": {
-    "SERVICIO_ACCESO_SIN_VERIFICACION": "1",
+    "SERVICIO_ACCESO_SIN_VERIFICACION": "0",
     "SERVICIO_CLIENTES_MEDIA_BASE_URL": "https://redesenpiloto.com.ar",
 		"SERVICIO_CLIENTES_CORREO_DESDE": "Redes en Piloto <notificaciones@redesenpiloto.com.ar>",
 		"SERVICIO_PEDIDOS_HABILITADOS": "true",
