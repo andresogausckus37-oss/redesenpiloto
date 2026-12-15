@@ -201,7 +201,7 @@ const PLAN_PUBLICACIONES = Object.freeze({
 // Los precios del Worker son la fuente de verdad; no usar precioMostrado.
 const PRECIOS_PUBLICACIONES = Object.freeze({
   ARS: Object.freeze({ 1: 5990, 2: 7990 }),
-  USD: Object.freeze({ 1: 10, 2: 15 }),
+  USD: Object.freeze({ 1: 5, 2: 7 }),
 });
 
 // Identificadores IANA admitidos en el configurador (América y España).
