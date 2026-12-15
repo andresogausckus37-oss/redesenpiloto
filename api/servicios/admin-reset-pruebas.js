@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 const DB = "andres_imprimibles";
-const CORREO_PRUEBA = "andresogausckus37@gmail.com";
+const CORREOS_PRUEBA = ["andresogausckus37@gmail.com", "andreshousesitter@gmail.com"];
 const CONFIRMAR = "BORRAR TODO";
 function responder(datos, status = 200) {
   return new Response(JSON.stringify(datos), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -11,7 +11,7 @@ export async function ejecutarAdminResetPruebas(request, env, adminAutorizado) {
   let cuerpo = {};
   try { cuerpo = await request.json(); } catch { return responder({ ok: false, error: "Cuerpo invalido." }, 400); }
   const correo = String(cuerpo.correo || "").trim().toLowerCase();
-  if (correo !== CORREO_PRUEBA) return responder({ ok: false, error: "Solo se puede resetear el correo de prueba." }, 403);
+  if (!CORREOS_PRUEBA.includes(correo)) return responder({ ok: false, error: "Solo se puede resetear el correo de prueba." }, 403);
   const soloVista = cuerpo.vistaPrevia === true;
   if (!soloVista && cuerpo.confirmar !== CONFIRMAR) return responder({ ok: false, error: "Escribi BORRAR TODO para confirmar." }, 400);
   if (!env?.MONGODB_URI) return responder({ ok: false, error: "Sin base de datos." }, 503);

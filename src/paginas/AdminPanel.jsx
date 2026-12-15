@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-const CORREO_PRUEBA = "andresogausckus37@gmail.com";
+const CORREOS_PRUEBA = ["andresogausckus37@gmail.com", "andreshousesitter@gmail.com"];
 export default function AdminPanel() {
   const [cargando, setCargando] = useState(false);
   const [resultado, setResultado] = useState(null);
@@ -18,21 +18,25 @@ export default function AdminPanel() {
   const resetear = async () => {
     setCargando(true); setError(""); setResultado(null);
     try {
-      const vista = await fetch("/api/admin/servicios/publicaciones/reset-pruebas", {
-        method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ correo: CORREO_PRUEBA, vistaPrevia: true }),
-      }).then(r => r.json());
-      if (!vista.ok) throw new Error(vista.error || "No se pudo consultar.");
-      const total = Object.values(vista.conteo || {}).reduce((a, b) => a + b, 0);
-      if (total === 0) { setResultado({ mensaje: "No hay nada para borrar de la prueba." }); return; }
-      const res = await fetch("/api/admin/servicios/publicaciones/reset-pruebas", {
-        method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ correo: CORREO_PRUEBA, confirmar: "BORRAR TODO" }),
-      }).then(r => r.json());
-      if (!res.ok) throw new Error(res.error || "No se pudo resetear.");
-      setResultado({ mensaje: "Prueba borrada. Podes registrar de nuevo con el mismo correo.", borrados: res.borrados });
+      const resultados = [];
+      for (const correo of CORREOS_PRUEBA) {
+        const vista = await fetch("/api/admin/servicios/publicaciones/reset-pruebas", {
+          method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ correo, vistaPrevia: true }),
+        }).then(r => r.json());
+        if (!vista.ok) throw new Error(vista.error || "No se pudo consultar.");
+        const total = Object.values(vista.conteo || {}).reduce((a, b) => a + b, 0);
+        if (total === 0) { resultados.push({ correo, mensaje: "No hay nada para borrar." }); continue; }
+        const res = await fetch("/api/admin/servicios/publicaciones/reset-pruebas", {
+          method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ correo, confirmar: "BORRAR TODO" }),
+        }).then(r => r.json());
+        if (!res.ok) throw new Error(res.error || "No se pudo resetear.");
+        resultados.push({ correo, borrados: res.borrados });
+      }
+      setResultado({ mensaje: "Pruebas borradas. Podes registrar de nuevo con los mismos correos.", resultados });
     } catch (e) { setError(e.message || "No se pudo resetear."); }
     finally { setCargando(false); }
   };
