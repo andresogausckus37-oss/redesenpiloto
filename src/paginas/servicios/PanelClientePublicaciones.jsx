@@ -826,8 +826,13 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
   return <form onSubmit={pedirConfirmacion} className="space-y-4 font-normal">
     <div className={`${CARD} p-4 sm:p-5`}>
       <h2 className="text-sm font-medium">{modoRenovacion ? `Programar nueva semana · Semana ${pedidoRenovacion.numeroSemana || 2}` : "Programá tu primera semana"}</h2>
-      <p className="mt-1 text-xs leading-5 text-tinta-apagado">{modoRenovacion ? "Configurá los cuatro contenidos de tu semana pagada. Se enviarán a revisión administrativa antes de publicarse." : "Prepará tu contenido semanal y envialo para que lo revisemos y publiquemos en tus cuentas."}</p>
-      <p className="mt-2 rounded-sm border border-azul-claro bg-azul-super-claro px-3 py-2 text-xs leading-5 text-tinta"><strong>Cómo funcionan los días:</strong> hoy no se puede publicar. Si enviás antes de las 18:00 (tu hora local), tu semana puede empezar mañana. Si enviás después de las 18:00 (tu hora local), tu semana empieza pasado mañana, para que podamos revisarla y publicarla a tiempo. </p>
+          <details className="mt-2 rounded-sm border border-naranja bg-naranja-bg px-3 py-2 text-xs leading-5 text-tinta">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-naranja-texto">
+              <span>¿Cómo funcionan los días?</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-naranja text-[11px] font-bold text-naranja">?</span>
+            </summary>
+            <p className="mt-2">Hoy no se puede publicar. Si enviás antes de las 18:00 (tu hora local), tu semana puede empezar mañana. Si enviás después de las 18:00 (tu hora local), tu semana empieza pasado mañana, para que podamos revisarla y publicarla a tiempo.</p>
+          </details>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
           <p className="mb-2 text-xs font-medium">Facebook e Instagram</p>
@@ -854,11 +859,6 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
       </div>
     </div>
 
-    <div className={`${CARD} p-4 sm:p-5`}>
-      <h2 className="text-sm font-medium">Elegí el contenido que querés publicar</h2>
-      <p className="mt-1 text-xs leading-5 text-tinta-apagado">Cada contenido conserva sus propios archivos, formato, textos, día, horario y hagstags.</p>
-    </div>
-
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_350px]">
       <div className="min-w-0 space-y-4">
         <details open className={`${CARD} group`}>
@@ -866,7 +866,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
             Contenidos <ChevronDown size={14} className="transition group-open:rotate-180" />
           </summary>
           <div className="border-t border-borde p-4">
-            <p className="mb-3 text-xs text-tinta-apagado">Formato, archivos, día y hora.</p>
+            <p className="mb-3 text-xs text-tinta-apagado">Cada contenido conserva sus propios archivos, formato, textos, día, horario y hashtags.</p>
             <div className="grid grid-cols-4 gap-2" role="group" aria-label="Elegir contenido">
               {contenidos.map((c, i) => {
                 const Icono = (TIPOS_EDITOR[c.tipo] || TIPOS_EDITOR.imagen).icono;
@@ -878,16 +878,27 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
               })}
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <label className="text-xs font-medium">Tipo de publicación
-                <select className={`mt-1 ${CAMPO}`} value={item.tipo} disabled={sinEdicion} onChange={e => cambiarTipo(e.target.value)}>
-                  <option value="imagen">Imagen</option><option value="carrusel">Carrusel</option><option value="reel">Reel</option>
-                </select>
-              </label>
-              <label className="text-xs font-medium">Formato
-                <select className={`mt-1 ${CAMPO}`} value={item.formato} disabled={sinEdicion} onChange={e => { actualizar({ formato: e.target.value }); setErrorEditor(""); }}>
-                  {(item.tipo === "reel" ? ["9:16"] : ["4:5", "1:1"]).map(x => <option key={x} value={x}>{FORMATO_TEXTO[x] || x}</option>)}
-                </select>
-              </label>
+              <div>
+            <span className="text-xs font-medium">Tipo de publicación</span>
+            <div className="mt-1 grid grid-cols-3 gap-2" role="group" aria-label="Tipo de publicación">
+              {["imagen", "carrusel", "reel"].map(t => {
+                const Icono = (TIPOS_EDITOR[t] || TIPOS_EDITOR.imagen).icono;
+                return <button key={t} type="button" disabled={sinEdicion} aria-pressed={item.tipo === t} onClick={() => cambiarTipo(t)} className={`flex items-center justify-center gap-1.5 rounded-sm border px-2 py-2 text-xs font-medium transition ${item.tipo === t ? "border-azul bg-azul-suave text-azul" : "border-borde bg-white text-tinta-suave hover:border-tinta-apagado"}`}>
+                  <Icono size={15} /> {t === "imagen" ? "Imagen" : t === "carrusel" ? "Carrusel" : "Reel"}
+                </button>;
+              })}
+            </div>
+          </div>
+              <div>
+            <span className="text-xs font-medium">Formato</span>
+            <div className="mt-1 grid grid-cols-2 gap-2" role="group" aria-label="Formato">
+              {(item.tipo === "reel" ? ["9:16"] : ["4:5", "1:1"]).map(x => (
+                <button key={x} type="button" disabled={sinEdicion} aria-pressed={item.formato === x} onClick={() => { actualizar({ formato: x }); setErrorEditor(""); }} className={`flex items-center justify-center rounded-sm border px-2 py-2 text-xs font-medium transition ${item.formato === x ? "border-azul bg-azul-suave text-azul" : "border-borde bg-white text-tinta-suave hover:border-tinta-apagado"}`}>
+                  {FORMATO_TEXTO[x] || x}
+                </button>
+              ))}
+            </div>
+          </div>
               <label className="text-xs font-medium">Día
                 <select className={`mt-1 ${CAMPO}`} value={item.dia} disabled={sinEdicion} onChange={e => { const nuevoDia = e.target.value; const disp = horasDisponiblesParaDia(nuevoDia, zonaHoraria, baseSemana); actualizar({ dia: nuevoDia, hora: disp.includes(item.hora) ? item.hora : (disp[0] || item.hora) }); }}>
                   {diasEnOrdenCronologico(zonaHoraria, baseSemana).map(x => <option key={x} value={x} disabled={esDiaBloqueado(x)}>{etiquetaDiaConFecha(x, zonaHoraria, baseSemana)}</option>)}
