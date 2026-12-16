@@ -2379,7 +2379,7 @@ function infoPersonal(datos, pedido) {
               </section>
             )}
             {p.pedidoId === pedidoPrincipal?.pedidoId && renovacionReal?.estado === "activada" && renovacionReal.configuracionEstado !== "programada" && (
-              <section className={`${CARD} space-y-3 p-4 sm:p-5`} aria-label="Semana pagada">
+              <section className="space-y-3" aria-label="Semana pagada">
                 <h2 className="text-sm font-medium">Semana {renovacionReal.numeroSemana || 2} · pagada</h2>
                 {renovacionReal.configuracionEstado === "programada" ?
                   <p role="status" className="text-xs text-emerald-700">Contenidos aprobados y programados. Consultá los detalles de la semana debajo de Semana 1.</p> :
