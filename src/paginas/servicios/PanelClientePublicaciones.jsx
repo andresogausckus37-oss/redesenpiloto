@@ -5,7 +5,7 @@ import {
   ArrowRight, ChevronDown, ExternalLink, LogOut,
   RefreshCw, ShieldCheck, UserRound, Globe, Send,
   Check, ChevronLeft, ChevronRight, CloudUpload, FileImage, Film, Images, Camera, Video,
-  Heart, MessageCircle, MoreHorizontal, ThumbsUp, Trash2, Landmark,
+  Heart, MessageCircle, MoreHorizontal, ThumbsUp, Trash2, Landmark, Link2,
 } from "lucide-react";
 
 // Diseño del panel de cliente. Las rutas, los contratos de API y las autorizaciones
@@ -1050,7 +1050,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
             <p className="mt-2">Las historias son aparte de los 4 contenidos del feed. Podés usar el mismo día para todas, pero no el mismo día y horario. Podés dejar las 3 vacías: la semana se envía solo con los 4 contenidos del feed.</p>
             <p className="mt-2">Si la historia lleva enlace o sticker, se publica con notificación: te avisamos por email y en el panel a la hora programada para que la publiques a mano desde Instagram. Si no lleva, se publica sola.</p>
           </details>
-        {historiasDeshabilitadas ? <div className="flex min-h-[220px] items-center justify-center rounded-sm border border-borde bg-crema px-4 py-8 text-center"><p className="max-w-sm leading-5 text-tinta">Las historias son solo para Instagram. Esta semana es solo para Facebook, por eso no necesitás subir historias.</p></div> : <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
+        {historiasDeshabilitadas ? <div className="flex min-h-[220px] items-center justify-center rounded-sm border border-borde bg-crema px-4 py-8 text-center"><p className="max-w-sm leading-5 text-tinta">Por el momento las historias no están disponibles para Facebook, solo para Instagram. Agregá también Instagram para habilitar esta sección.</p></div> : <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
           <div className="space-y-3">
             <div className="flex gap-2" role="group" aria-label="Elegir historia">
               {historias.map((h, i) => <button key={h.id} type="button" disabled={sinEdicion} onClick={() => setHistoriaSeleccionada(i)} className={`flex-1 rounded-sm border px-2 py-2 text-xs font-medium ${historiaSeleccionada === i ? "border-azul bg-azul-suave text-azul" : "border-borde text-tinta-suave"}`}>Historia {i + 1} {h.archivos.length ? "✓" : ""}</button>)}
@@ -1072,7 +1072,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
                 <label>Hora<select className={CAMPO} value={h.hora} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { hora: e.target.value })}>{HORAS_SEMANA.map(hh => <option key={hh} value={hh}>{a12h(hh)}</option>)}</select></label>
               </div>
               <label className="flex items-center gap-2"><input type="checkbox" className="accent-azul" checked={h.llevaEnlace} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { llevaEnlace: e.target.checked })} /> ¿Esta historia lleva enlace o sticker?</label>
-              {h.llevaEnlace && <div><input className={CAMPO} value={h.textoEnlace} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { textoEnlace: e.target.value })} placeholder="¿Qué sticker o enlace agregás a mano? Ej: link a la promo" /></div>}
+              {h.llevaEnlace && <div><input className={CAMPO} value={h.textoEnlace} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { textoEnlace: e.target.value })} placeholder="¿Qué sticker o enlace agregás a mano?" /></div>}
             </div>; })()}
             {errorHistoria && <p role="alert" className="text-red-700">{errorHistoria}</p>}
             {duplicadoHistoria() && <p role="alert" className="text-amber-700">La historia {duplicadoHistoria().primero} y la historia {duplicadoHistoria().segundo} tienen el mismo día y hora. Cambiá una.</p>}
@@ -1097,7 +1097,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
                 <span className="flex-1 rounded-full border border-white/50 px-3 py-2 text-xs text-white/80">Enviar mensaje</span>
                 <Heart size={20} /><Send size={20} />
               </div>
-              {historias[historiaSeleccionada].llevaEnlace && <span className="absolute left-3 top-16 rounded-sm bg-amber-400 px-2 py-1 text-[11px] font-medium text-black">Con notificación · Enlace / sticker a mano</span>}
+              {historias[historiaSeleccionada].llevaEnlace && <span className="absolute left-1/2 top-1/2 flex max-w-[90%] -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-sm bg-white px-2 py-1 text-[11px] font-medium uppercase text-[#0095F6] shadow"><Link2 size={12} className="shrink-0" /><span className="truncate">{historias[historiaSeleccionada].textoEnlace?.trim() ? historias[historiaSeleccionada].textoEnlace : "Acá va tu sticker o enlace"}</span></span>}
             </div>
           </div>
         </div>}
