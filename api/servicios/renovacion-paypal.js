@@ -198,7 +198,15 @@ export async function ejecutarRenovacionPaypal(request,env){
     if(pathname===BASE+'/crear'){
       if(!redesValidas(datos?.redes))return json({ok:false,error:'Elegí una o ambas redes.'},400);
       const redes=[...datos.redes].sort();
-      if(redes.some(red=>!padre.redes?.includes(red)))return json({ok:false,error:'La red elegida no pertenece a tu pedido original.'},409);
+      const redesNuevas=redes.filter(red=>!padre.redes?.includes(red));
+        if(redesNuevas.length){
+          const correoCliente=String(usuario.email||'').trim().toLowerCase();
+          const vinculadas=await db.collection('cuentas_conectadas')
+            .find({primerCorreo:correoCliente,plataforma:{$in:redesNuevas}},{projection:{plataforma:1}}).toArray();
+          const plataformasVinculadas=new Set(vinculadas.map(c=>c.plataforma));
+          if(redesNuevas.some(red=>!plataformasVinculadas.has(red)))
+            return json({ok:false,error:'La red elegida no pertenece a tu pedido original.'},409);
+        }
       let doc=ultimo;
       const esHuerfanoTransferencia=doc&&doc.metodoPago!=='paypal'&&!doc.comprobante&&doc.estado==='pendiente_comprobante'&&!doc.pagoConfirmado;
     if(doc&&doc.configuracionEstado!=='programada'&&doc.estadoSemana!=='finalizada'&&!esHuerfanoTransferencia){
