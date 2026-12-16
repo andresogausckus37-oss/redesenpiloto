@@ -4,7 +4,7 @@ import ArchivosPedido, { subirArchivosSemana } from "./ArchivosPedido";
 import {
   ArrowRight, ChevronDown, ExternalLink, LogOut,
   RefreshCw, ShieldCheck, UserRound, Globe, Send,
-  Check, ChevronLeft, ChevronRight, CloudUpload, FileImage, Film, Images, Camera,
+  Check, ChevronLeft, ChevronRight, CloudUpload, FileImage, Film, Images, Camera, Video,
   Heart, MessageCircle, MoreHorizontal, ThumbsUp, Trash2, Landmark,
 } from "lucide-react";
 
@@ -472,6 +472,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
       if (esVideo) {
         const duracion = await new Promise(res => { const url = URL.createObjectURL(archivo); const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => { URL.revokeObjectURL(url); res(v.duration || 0); }; v.onerror = () => { URL.revokeObjectURL(url); res(0); }; v.src = url; });
         if (duracion > 60) { setErrorHistoria(`El video de historia dura ${Math.round(duracion)} segundos. Instagram corta las historias a los 60 segundos.`); return; }
+          if (medida.w > 1080 || medida.h > 1920) { setErrorHistoria(`El video de historia es ${medida.w}x${medida.h}. Exportalo en 1080x1920 como máximo y volvé a subirlo.`); return; }
       }
     } catch {}
     setErrorHistoria("");
@@ -1041,8 +1042,14 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
         Historias · 3 por semana (opcional) <ChevronDown size={14} className="transition group-open:rotate-180" />
       </summary>
       <div className="space-y-4 border-t border-borde p-4 text-xs">
-        <p className="leading-5 text-tinta-apagado">Las historias son aparte de los 4 contenidos del feed. Podés usar el mismo día para todas, pero no el mismo día y horario. Para maximizar visibilidad, te sugerimos programar una historia por día. Podés dejar las 3 vacías: la semana se envía solo con los 4 contenidos del feed, sin reembolso por las historias no usadas.</p>
-        <p className="leading-5 text-tinta-apagado">Si la historia lleva enlace o sticker, se publica con notificación: te avisamos por email y en el panel a la hora programada para que la publiques a mano desde Instagram. Si no lleva, se publica sola.</p>
+<details className="rounded-sm border border-naranja bg-naranja-bg px-3 py-2 text-xs leading-5 text-tinta">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-medium text-naranja-texto">
+              <span>¿Cómo funcionan las historias?</span>
+              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-naranja text-[11px] font-bold text-naranja">?</span>
+            </summary>
+            <p className="mt-2">Las historias son aparte de los 4 contenidos del feed. Podés usar el mismo día para todas, pero no el mismo día y horario. Podés dejar las 3 vacías: la semana se envía solo con los 4 contenidos del feed.</p>
+            <p className="mt-2">Si la historia lleva enlace o sticker, se publica con notificación: te avisamos por email y en el panel a la hora programada para que la publiques a mano desde Instagram. Si no lleva, se publica sola.</p>
+          </details>
         {historiasDeshabilitadas ? <div className="flex min-h-[220px] items-center justify-center rounded-sm border border-borde bg-crema px-4 py-8 text-center"><p className="max-w-sm leading-5 text-tinta">Las historias son solo para Instagram. Esta semana es solo para Facebook, por eso no necesitás subir historias.</p></div> : <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
           <div className="space-y-3">
             <div className="flex gap-2" role="group" aria-label="Elegir historia">
@@ -1050,18 +1057,22 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
             </div>
             {(() => { const h = historias[historiaSeleccionada]; return <div className="space-y-3">
               <div className="flex gap-2">
-                <button type="button" disabled={sinEdicion} onClick={() => actualizarHistoria(historiaSeleccionada, { tipo: "imagen", archivos: [] })} className={`flex-1 rounded-sm border px-2 py-2 ${h.tipo === "imagen" ? "border-azul bg-azul-suave text-azul" : "border-borde"}`}>Imagen 9:16</button>
-                <button type="button" disabled={sinEdicion} onClick={() => actualizarHistoria(historiaSeleccionada, { tipo: "reel", archivos: [] })} className={`flex-1 rounded-sm border px-2 py-2 ${h.tipo === "reel" ? "border-azul bg-azul-suave text-azul" : "border-borde"}`}>Video 9:16 · hasta 60 seg</button>
+                <button type="button" disabled={sinEdicion} onClick={() => actualizarHistoria(historiaSeleccionada, { tipo: "imagen", archivos: [] })} className={`flex flex-1 items-center justify-center gap-1.5 rounded-sm border px-2 py-2 ${h.tipo === "imagen" ? "border-azul bg-azul-suave text-azul" : "border-borde"}`}><FileImage size={15} /> Imagen 9:16</button>
+                <button type="button" disabled={sinEdicion} onClick={() => actualizarHistoria(historiaSeleccionada, { tipo: "reel", archivos: [] })} className={`flex flex-1 items-center justify-center gap-1.5 rounded-sm border px-2 py-2 ${h.tipo === "reel" ? "border-azul bg-azul-suave text-azul" : "border-borde"}`}><Video size={15} /> Video 9:16</button>
               </div>
-              <label className="block cursor-pointer rounded-sm border border-dashed border-borde bg-crema px-3 py-3 text-center text-tinta">Subir {h.tipo === "reel" ? "video MP4" : "imagen"}<input type="file" accept={h.tipo === "reel" ? "video/mp4" : "image/jpeg,image/png,image/webp"} className="hidden" onChange={e => elegirArchivoHistoria(historiaSeleccionada, e)} disabled={sinEdicion} /></label>
-              {h.archivos[0] && <p className="truncate">Archivo: {h.archivos[0].name}</p>}
-              <div className="grid grid-cols-2 gap-3">
+              {h.tipo === "reel" && <p className="text-xs text-tinta-apagado">hasta 60 seg · máx. 1080×1920</p>}
+              <label className="block cursor-pointer rounded-sm bg-azul px-3 py-3 text-center font-medium text-white transition hover:bg-azul-oscuro">Subir {h.tipo === "reel" ? "video MP4" : "imagen"}<input type="file" accept={h.tipo === "reel" ? "video/mp4" : "image/jpeg,image/png,image/webp"} className="hidden" onChange={e => elegirArchivoHistoria(historiaSeleccionada, e)} disabled={sinEdicion} /></label>
+              {h.archivos[0] && <div className="mt-2 flex items-center gap-2">
+              <p className="min-w-0 flex-1 truncate text-xs">{h.archivos[0].name}</p>
+              <button type="button" aria-label={`Quitar ${h.archivos[0].name}`} disabled={sinEdicion} onClick={() => actualizarHistoria(historiaSeleccionada, { archivos: [] })} className="shrink-0 rounded-full bg-red-600 p-1.5 text-white disabled:opacity-50"><Trash2 size={12} /></button>
+            </div>}
+            <div className="mt-3 mb-5 border-t border-borde" />
+            <div className="grid grid-cols-2 gap-3">
                 <label>Día<select className={CAMPO} value={h.dia} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { dia: e.target.value })}>{diasEnOrdenCronologico(zonaHoraria, baseSemana).map(d => <option key={d} value={d}>{etiquetaDiaConFecha(d, zonaHoraria, baseSemana)}</option>)}</select></label>
                 <label>Hora<select className={CAMPO} value={h.hora} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { hora: e.target.value })}>{HORAS_SEMANA.map(hh => <option key={hh} value={hh}>{a12h(hh)}</option>)}</select></label>
               </div>
-              <label className="flex items-center gap-2"><input type="checkbox" checked={h.llevaEnlace} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { llevaEnlace: e.target.checked })} /> ¿Esta historia lleva enlace o sticker?</label>
-              {h.llevaEnlace && <div><p className="mb-1 text-amber-700">Va con notificación: te avisamos por email y en el panel para que la publiques a mano.</p><input className={CAMPO} value={h.textoEnlace} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { textoEnlace: e.target.value })} placeholder="¿Qué sticker o enlace agregás a mano? Ej: link a la promo" /></div>}
-              {!h.llevaEnlace && h.archivos.length > 0 && <p className="text-emerald-700">Sin enlace: se publica sola a la hora programada.</p>}
+              <label className="flex items-center gap-2"><input type="checkbox" className="accent-azul" checked={h.llevaEnlace} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { llevaEnlace: e.target.checked })} /> ¿Esta historia lleva enlace o sticker?</label>
+              {h.llevaEnlace && <div><input className={CAMPO} value={h.textoEnlace} disabled={sinEdicion} onChange={e => actualizarHistoria(historiaSeleccionada, { textoEnlace: e.target.value })} placeholder="¿Qué sticker o enlace agregás a mano? Ej: link a la promo" /></div>}
             </div>; })()}
             {errorHistoria && <p role="alert" className="text-red-700">{errorHistoria}</p>}
             {duplicadoHistoria() && <p role="alert" className="text-amber-700">La historia {duplicadoHistoria().primero} y la historia {duplicadoHistoria().segundo} tienen el mismo día y hora. Cambiá una.</p>}
