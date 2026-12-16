@@ -125,8 +125,15 @@ export async function ejecutarRenovacionTransferencia(request,env){
         const redes=[...datos.redes].sort(),importe=redes.length===2?7990:5990;
         // No cobrar por una red sin conexión disponible desde el pedido original.
         // Ampliar redes requiere primero un flujo de vinculación autorizado.
-        if(redes.some(red=>!padre.redes?.includes(red)))return resp({ok:false,
-          error:'Para agregar una red nueva, primero debe vincularse con ayuda de Administración. No se creó ningún cobro.'},409);
+        const redesNuevas=redes.filter(red=>!padre.redes?.includes(red));
+        if(redesNuevas.length){
+          const correoCliente=String(usuario.email||'').trim().toLowerCase();
+          const vinculadas=await db.collection('cuentas_conectadas')
+            .find({primerCorreo:correoCliente,plataforma:{$in:redesNuevas}},{projection:{plataforma:1}}).toArray();
+          const plataformasVinculadas=new Set(vinculadas.map(c=>c.plataforma));
+          if(redesNuevas.some(red=>!plataformasVinculadas.has(red)))
+            return resp({ok:false,error:'Para agregar una red nueva, primero debe vincularse con ayuda de Administración. No se creó ningún cobro.'},409);
+        }
         if(existente&&existente.configuracionEstado!=='programada'&&!esHuerfanoPaypal && existente.estadoSemana!=='finalizada'){
           if(JSON.stringify(existente.redes)!==JSON.stringify(redes)){
       if(existente.estado==='pendiente_comprobante' && !existente.comprobante && existente.metodoPago!=='paypal'){
