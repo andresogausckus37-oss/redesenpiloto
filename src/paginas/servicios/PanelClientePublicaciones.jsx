@@ -1120,8 +1120,8 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
         {!consultando && !habilitada && <p className="text-tinta-suave">La programación gratuita todavía no está habilitada en el servidor.</p>}
         {!datosCompletos && <p className="text-amber-700">Revisá tus datos personales y el nombre del emprendimiento en el registro.</p>}
         {subida && <p role="status" className="text-tinta-suave">{(subida?.archivo ?? "")} · {(subida?.porcentaje ?? 0)}%</p>}<div className="mt-1 h-2 overflow-hidden rounded-sm bg-borde"><div className="h-full rounded-sm bg-terracota transition-all" style={{ width: `${(subida?.porcentaje ?? 0)}%` }} /></div>
-        {!enviando && <button type="submit" className={BTN_PRIMARIO} disabled={consultando || !habilitada || !datosCompletos || !redes.length}>
-          {pedidoCreado ? "Reintentar subida de archivos" : modoRenovacion ? "Programar semana" : "Programar semana gratuita"}
+        {!enviando && <button type="submit" className={`${BTN_PRIMARIO} text-[12px]`} disabled={consultando || !habilitada || !datosCompletos || !redes.length}>
+          {pedidoCreado ? "Reintentar subida de archivos" : modoRenovacion ? "Programar semana" : "Programar semana"}
         </button>}
         {enviando && <p role="status" className="text-xs leading-5 text-tinta">Por favor, no cierres la pestaña ni cambies de ventana hasta completar el proceso.</p>}
         {modoRenovacion && (pedidoCreado || pedidoRenovacion?.configuracionEstado === "en_preparacion") &&
@@ -1142,9 +1142,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
             </div>
           </div>
         )}
-        <p className="text-[11px] text-tinta">{modoRenovacion
-          ? "Si tus archivos ya quedaron cargados, podés finalizar el envío anterior sin seleccionarlos otra vez."
-          : "El pedido queda pendiente de revisión. Los 7 días de prueba comienzan luego de la aprobación."}</p>
+        {modoRenovacion && <p className="text-[11px] text-tinta">Si tus archivos ya quedaron cargados, podés finalizar el envío anterior sin seleccionarlos otra vez.</p>}
       </div>
     </details>
   </form>;
@@ -2141,7 +2139,7 @@ function infoPersonal(datos, pedido) {
           <section className={`${CARD} space-y-3 p-4`}>
             <h2 className="text-sm font-medium">Programá tu primera semana</h2>
             <p className="text-xs leading-5 text-tinta-apagado">Prepará tu contenido semanal y envialo para que lo revisemos y publiquemos en tus cuentas.</p>
-            <button type="button" className={BTN_PRIMARIO} onClick={() => setConfigurando(v=>!v)}>
+            <button type="button" className={`${BTN_PRIMARIO} text-[12px]`} onClick={() => setConfigurando(v=>!v)}>
               {configurando ? "Cerrar" : "Programá tu primera semana"} <ChevronDown size={13}/>
             </button>
           </section>
