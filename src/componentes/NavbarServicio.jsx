@@ -73,7 +73,7 @@ export default function NavbarServicio() {
             alt="Logo de Redes en Piloto"
             className="h-10 w-10 rounded-full object-cover"
           />
-          <span className="text-sm font-semibold tracking-tight text-tinta md:hidden">
+          <span className="flex h-10 items-center text-sm font-semibold leading-none tracking-tight text-tinta md:hidden">
             Redes en Piloto
           </span>
         </button>
