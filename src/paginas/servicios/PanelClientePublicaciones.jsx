@@ -340,6 +340,29 @@ const crearSemana = () => SEMANA_BASE.map(([tipo, dia, hora], i) => ({
   ctaInstagram: "", ctaFacebook: "", urlFacebook: "", hashtags: "", archivos: [],
 }));
 
+function MiniaturaArchivo({ archivo, tipo, onQuitar, sinEdicion }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!archivo) { setUrl(""); return; }
+    if (tipo !== "reel") {
+      const lector = new FileReader();
+      lector.onload = () => { setUrl(String(lector.result || "")); };
+      lector.readAsDataURL(archivo);
+      return;
+    }
+    const nueva = URL.createObjectURL(archivo);
+    setUrl(nueva);
+    return () => URL.revokeObjectURL(nueva);
+  }, [archivo, tipo]);
+  return <div className="group relative rounded-md border border-borde bg-white p-1">
+    {tipo === "reel"
+      ? <><video className="h-12 w-12 object-cover rounded-md" src={url} muted playsInline preload="auto" onLoadedMetadata={(e) => { e.currentTarget.currentTime = 0.1; }} />
+        <span className="absolute bottom-1 left-1 rounded-md bg-black/65 px-1 py-px text-[9px] font-medium text-white">Video</span></>
+      : <img className="h-12 w-12 object-cover rounded-md" src={url} alt={archivo.name} />}
+    <button type="button" aria-label={`Quitar ${archivo.name}`} disabled={sinEdicion} onClick={onQuitar} className="absolute -right-1 -top-1 rounded-full bg-red-600 p-1 text-white disabled:opacity-50"><Trash2 size={10} /></button>
+  </div>;
+}
+
 function VistaArchivoLocal({ archivo, tipo }) {
   const [url, setUrl] = useState("");
   const [errorPrevia, setErrorPrevia] = useState(false);
@@ -847,7 +870,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
             })}
           </div>
           <p className="mt-2 text-[11px] text-tinta-apagado">{cantidad} publicaciones · {redes.length} {redes.length === 1 ? "red" : "redes"}</p>
-          {modoRenovacion && <p className="mt-1 text-[11px] leading-5 text-tinta-apagado">Las redes de esta semana son las que elegiste al pagar. Para cambiarlas, elegí otras redes antes de pagar la próxima semana.</p>}
+          {modoRenovacion && <p className="mt-1 text-xs leading-5 text-tinta-apagado">Las redes de esta semana son las que elegiste al pagar. Para cambiarlas, elegí otras redes antes de pagar la próxima semana.</p>}
         </div>
         <div>
           <label className="mb-2 block text-xs font-medium" htmlFor="zona-horaria">Zona horaria</label>
@@ -916,22 +939,18 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
             
             <div className="mt-4 border-t border-borde pt-4">
               <p className="mb-2 text-xs font-medium">{item.tipo === "reel" ? "Video del reel" : esCarrusel ? "Imágenes del carrusel" : "Imagen de la publicación"}</p>
-              <label className={`flex items-center justify-center gap-2 rounded-sm border border-dashed border-borde bg-white px-3 py-3 text-center transition ${sinEdicion ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-azul"}`}>
-                <CloudUpload size={19} className="shrink-0 text-azul" />
+              <label className={`flex w-full items-center justify-center gap-2 rounded-sm bg-azul px-3 py-3 text-center text-white transition ${sinEdicion ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-azul-oscuro"}`}>
+                <CloudUpload size={19} className="shrink-0 text-white" />
                 <span className="text-xs font-medium">{item.archivos.length ? "Agregar o cambiar archivos" : "Elegir archivos"}</span>
-                <span className="hidden text-xs text-tinta-apagado sm:inline">{item.tipo === "reel" ? "MP4 · Máx. 100 MB · Máx. 90 seg · Máx. 1080x1920" : "JPG, PNG, WebP · 20 MB"}</span>
+                <span className="hidden text-xs text-white/80 sm:inline">{item.tipo === "reel" ? "MP4 · Máx. 100 MB · Máx. 90 seg · Máx. 1080x1920" : "JPG, PNG, WebP · 20 MB"}</span>
                 <input type="file" className="sr-only" disabled={sinEdicion}
                   accept={item.tipo === "reel" ? "video/mp4,.mp4" : "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"}
                   multiple={esCarrusel} onChange={seleccionarArchivos} />
               </label>
-              <p className="mt-2 text-[11px] text-tinta-apagado">{esCarrusel ? "De 2 a 10 imágenes" : item.tipo === "reel" ? "Un video MP4 de hasta 100 MB, hasta 90 segundos, 1080x1920 como máximo" : "Una imagen"}.</p>
-              {item.archivos.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">
-                {item.archivos.map((archivo, indice) => <span key={`${item.id}-${indice}-${archivo.name}`} className="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-borde px-2 py-1 text-xs">
-                  <span className="max-w-36 truncate" title={archivo.name}>{archivo.name}</span>
-                  <button type="button" aria-label={`Quitar ${archivo.name}`} disabled={sinEdicion} className="text-tinta-apagado hover:text-red-700 disabled:opacity-50"
-                    onClick={() => quitarArchivo(indice)}><Trash2 size={13} /></button>
-                </span>)}
-              </div>}
+              <p className="mt-2 text-xs text-tinta-apagado">{esCarrusel ? "De 2 a 10 imágenes" : item.tipo === "reel" ? "Un video MP4 de hasta 100 MB, hasta 90 segundos, 1080x1920 como máximo" : "Una imagen"}.</p>
+{item.archivos.length > 0 && <div className="mt-2 flex flex-wrap gap-2">
+              {item.archivos.map((archivo, indice) => <MiniaturaArchivo key={`${item.id}-${indice}-${archivo.name}-${archivo.size}-${archivo.lastModified}`} archivo={archivo} tipo={item.tipo} sinEdicion={sinEdicion} onQuitar={() => quitarArchivo(indice)} />)}
+            </div>}
               {errorEditor && <p className="mt-2 text-xs text-red-700" role="alert">{errorEditor}</p>}
             </div>
           </div>
@@ -993,7 +1012,6 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
                 <div className={`relative mx-auto border-2 border-dashed border-tinta-apagado overflow-hidden rounded-sm border-2 border-tinta bg-borde ${item.formato === "9:16" ? "w-full max-w-[225px]" : "w-full max-w-[300px]"}`}
                   style={{ aspectRatio: item.formato.replace(":", " / ") }}>
                   <VistaArchivoLocal key={`${item.id}-${(item.archivos[mediaVista] || item.archivos[0])?.name}-${(item.archivos[mediaVista] || item.archivos[0])?.size}-${(item.archivos[mediaVista] || item.archivos[0])?.lastModified}`} archivo={item.archivos[mediaVista] || item.archivos[0]} tipo={item.tipo} />
-                  <span className="absolute right-2 top-2 z-10 rounded-sm border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700">✓ {FORMATO_TEXTO[item.formato] || item.formato}</span>
                   {esCarrusel && item.archivos.length > 1 && <>
                     <button type="button" aria-label="Imagen anterior" onClick={() => setMediaVista(i => (i - 1 + item.archivos.length) % item.archivos.length)}
                       className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-sm bg-white/90 p-1.5 text-tinta"><ChevronLeft size={16} /></button>
