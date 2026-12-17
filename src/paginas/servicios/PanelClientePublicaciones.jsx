@@ -1050,7 +1050,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
             <p className="mt-2">Las historias son aparte de los 4 contenidos del feed. Podés usar el mismo día para todas, pero no el mismo día y horario. Podés dejar las 3 vacías: la semana se envía solo con los 4 contenidos del feed.</p>
             <p className="mt-2">Si la historia lleva enlace o sticker, se publica con notificación: te avisamos por email y en el panel a la hora programada para que la publiques a mano desde Instagram. Si no lleva, se publica sola.</p>
           </details>
-        {historiasDeshabilitadas ? <div className="flex min-h-[220px] items-center justify-center rounded-sm border border-borde bg-crema px-4 py-8 text-center"><p className="max-w-sm leading-5 text-tinta">Por el momento las historias no están disponibles para Facebook, solo para Instagram. Agregá también Instagram para habilitar esta sección.</p></div> : <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
+        {historiasDeshabilitadas ? <div className="flex min-h-[220px] items-center justify-center rounded-sm border border-borde bg-crema px-4 py-8 text-center"><p className="max-w-sm leading-5 text-tinta">Por el momento las historias no están disponibles para Facebook, solo para Instagram. Agregá también Instagram para habilitar esta sección.</p></div> : <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="space-y-3">
             <div className="flex gap-2" role="group" aria-label="Elegir historia">
               {historias.map((h, i) => <button key={h.id} type="button" disabled={sinEdicion} onClick={() => setHistoriaSeleccionada(i)} className={`flex-1 rounded-sm border px-2 py-2 text-xs font-medium ${historiaSeleccionada === i ? "border-azul bg-azul-suave text-azul" : "border-borde text-tinta-suave"}`}>Historia {i + 1} {h.archivos.length ? "✓" : ""}</button>)}
@@ -1063,7 +1063,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
               {h.tipo === "reel" && <p className="text-xs text-tinta-apagado">hasta 60 seg · máx. 1080×1920</p>}
               <label className="block cursor-pointer rounded-sm bg-azul px-3 py-3 text-center font-medium text-white transition hover:bg-azul-oscuro">Subir {h.tipo === "reel" ? "video MP4" : "imagen"}<input type="file" accept={h.tipo === "reel" ? "video/mp4" : "image/jpeg,image/png,image/webp"} className="hidden" onChange={e => elegirArchivoHistoria(historiaSeleccionada, e)} disabled={sinEdicion} /></label>
               {h.archivos[0] && <div className="mt-2 flex items-center gap-2">
-              <p className="min-w-0 flex-1 truncate text-xs">{h.archivos[0].name}</p>
+              <p className="min-w-0 flex-1 truncate text-xs"><span className="min-w-0 flex-1 truncate">{h.archivos[0].name}</span></p>
               <button type="button" aria-label={`Quitar ${h.archivos[0].name}`} disabled={sinEdicion} onClick={() => actualizarHistoria(historiaSeleccionada, { archivos: [] })} className="shrink-0 rounded-full bg-red-600 p-1.5 text-white disabled:opacity-50"><Trash2 size={12} /></button>
             </div>}
             <div className="mt-3 mb-5 border-t border-borde" />
