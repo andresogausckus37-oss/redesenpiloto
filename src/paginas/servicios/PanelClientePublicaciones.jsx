@@ -1277,7 +1277,7 @@ function RetornoPaypalRenovacion({alActualizar}) {
     })();
   },[alActualizar]);
   if(!resultado&&!error)return null;
-  if(resultado==="Pago cancelado correctamente") return <div role="status" className="mb-4 flex items-center justify-between gap-2 rounded-sm border border-red-300 bg-white px-2 py-1.5"><p className="text-xs text-red-700">Pago cancelado correctamente</p><button type="button" aria-label="Cerrar aviso" onClick={() => setResultado("")} className="shrink-0 text-sm leading-none text-red-700 hover:text-red-900">X</button></div>;
+  if(resultado==="Pago cancelado correctamente") return <div role="status" className="relative mb-4 flex items-center justify-between gap-2 rounded-sm border border-red-300 bg-white px-2 py-1.5"><p className="pr-6 text-xs text-red-700">Pago cancelado correctamente</p><button type="button" aria-label="Cerrar aviso" onClick={() => setResultado("")} className="absolute right-2 top-1.5 text-sm leading-none text-red-700 hover:text-red-900">X</button></div>;
   return <p className={`mb-4 text-sm ${error?"text-red-700":"text-green-800"}`} role="status">{error||resultado}</p>;
 }
 
@@ -2046,7 +2046,7 @@ function infoPersonal(datos, pedido) {
 
 
 
-      {pedidoConPendientes && !bannerArchivosCerrado && <div role="status" className="relative flex flex-wrap items-center justify-between gap-2 rounded-sm border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+      {pedidoConPendientes && solicitudes[pedidoConPendientes.pedidoId] && !bannerArchivosCerrado && <div role="status" className="relative flex flex-wrap items-center justify-between gap-2 rounded-sm border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
         <p className="pr-6 font-medium">Te quedaron archivos por subir. Podés continuar donde quedaste.</p>
         <div className="flex items-center gap-2">
           <button type="button" className="rounded-sm border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-medium text-amber-900" onClick={() => {
@@ -2081,12 +2081,12 @@ function infoPersonal(datos, pedido) {
       {cargando && <p className="text-xs text-tinta-apagado">Cargando tu panel...</p>}
       {error && <div role="alert" className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">{error}</div>}
       {mensaje && (mensaje.includes("La solicitud quedó confirmada") ? (
-        <div role="status" className="flex items-center justify-between gap-2 rounded-sm border border-green-500 bg-white px-3 py-1.5">
-          <p className="text-xs text-emerald-700">{mensaje}</p>
-          <button type="button" aria-label="Cerrar aviso" className="shrink-0 text-sm leading-none text-emerald-700 hover:text-emerald-900" onClick={() => setMensaje("")}>X</button>
+        <div role="status" className="relative flex items-center justify-between gap-2 rounded-sm border border-green-500 bg-white px-3 py-1.5">
+          <p className="pr-6 text-xs text-emerald-700">{mensaje}</p>
+          <button type="button" aria-label="Cerrar aviso" className="absolute right-2 top-1.5 text-sm leading-none text-emerald-700 hover:text-emerald-900" onClick={() => setMensaje("")}>X</button>
         </div>
       ) : (
-        <div role="status" className="flex items-center justify-between gap-2 rounded-sm border border-green-500 bg-white px-2 py-1.5"><p className="text-xs text-emerald-700">{mensaje}</p><button type="button" aria-label="Cerrar aviso" onClick={() => setMensaje("")} className="shrink-0 text-sm leading-none text-emerald-700 hover:text-emerald-900">X</button></div>
+        <div role="status" className="relative flex items-center justify-between gap-2 rounded-sm border border-green-500 bg-white px-2 py-1.5"><p className="pr-6 text-xs text-emerald-700">{mensaje}</p><button type="button" aria-label="Cerrar aviso" onClick={() => setMensaje("")} className="absolute right-2 top-1.5 text-sm leading-none text-emerald-700 hover:text-emerald-900">X</button></div>
       ))}
       {!cargando && !error && (!datos || !datos.autenticado) && <section className={`${CARD} p-5`}>
         <h2 className="text-sm font-medium">Accedé a tu cuenta</h2>

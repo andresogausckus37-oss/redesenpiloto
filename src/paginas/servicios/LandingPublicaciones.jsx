@@ -128,8 +128,7 @@ function VerificacionManual({ sitekey, onToken, revision, habilitado }) {
           ) : (
             <div className="rounded-md bg-white p-2">
               <div ref={ref} aria-label="Verificación Cloudflare" />
-              {cargando && <p className="mt-1 text-xs text-tinta-suave">Cargando verificación...</p>}
-            </div>
+                    </div>
           )}
           {error && (
             <div className="space-y-2">
