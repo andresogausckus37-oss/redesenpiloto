@@ -66,6 +66,43 @@ function validarAprobacion(pedido, evaluacion, aprobacion, solicitud) {
     solicitud?.aceptaProgramacionYPublicacionAlHabilitar===true;
 }
 
+async function enviarCorreoSemanaGratuita(db, env, pedido) {
+  const pedidos = db.collection('pedidos_servicios');
+  const reclamo = await pedidos.updateOne(
+    { _id: pedido._id, $or: [
+      { correoSemanaGratuitaEstado: { $exists: false } },
+      { correoSemanaGratuitaEstado: 'error' }
+    ]},
+    { $set: { correoSemanaGratuitaEstado: 'enviando', correoSemanaGratuitaIntentadoEn: new Date() } }
+  );
+  if (!reclamo.modifiedCount) return;
+  let ok = false;
+  try {
+    const cuenta = await db.collection('clientes_usuarios')
+      .findOne({ _id: pedido.clienteUsuarioId }, { projection: { email: 1 } })
+      .catch(() => null);
+    const destino = cuenta?.email || pedido.email;
+    if (destino && env.RESEND_API_KEY) {
+      const desde = env.SERVICIO_CLIENTES_CORREO_DESDE || 'Redes en Piloto <acceso@redesenpiloto.com.ar>';
+      const urlPanel = 'https://redesenpiloto.com.ar/publicacion-automatica/mi-panel';
+      const texto = 'Tu semana gratuita quedó programada y lista para publicarse en las fechas seleccionadas.\n\nSeguí el estado de cada publicación en tu panel: ' + urlPanel + '\n\nSaludos,\nEl equipo de Redes en Piloto';
+      const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#29323c;line-height:1.6"><div style="text-align:center;margin:0 0 24px 0"><img src="https://redesenpiloto.com.ar/logo-redesenpiloto.jpg" alt="Redes en Piloto" width="72" height="72" style="display:block;margin:0 auto;width:72px;height:72px;border:0;border-radius:50%;object-fit:cover" /></div><h2>Semana gratuita programada</h2><p>Tu semana gratuita quedó programada y lista para publicarse en las fechas seleccionadas.</p><p>Seguí el estado de cada publicación en tu panel.</p><p style="text-align:center"><a href="' + urlPanel + '" style="display:inline-block;padding:12px 18px;background:#dd6b20;color:white;border-radius:6px;text-decoration:none;font-weight:600">Ver contenido</a></p><p style="margin-top:28px">Saludos,<br>El equipo de Redes en Piloto</p></div>';
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: desde, to: destino, subject: 'Semana gratuita programada', text: texto, html })
+      });
+      ok = r.ok;
+    }
+  } catch (e) {
+    console.warn('Correo semana gratuita:', e?.name || 'Error');
+  }
+  await pedidos.updateOne(
+    { _id: pedido._id, correoSemanaGratuitaEstado: 'enviando' },
+    { $set: { correoSemanaGratuitaEstado: ok ? 'enviado' : 'error', correoSemanaGratuitaEn: ok ? new Date() : null } }
+  );
+}
+
 // Esta función sólo la invoca la pantalla administrativa ya autenticada.
 // La cola se inserta bloqueada y se habilita al finalizar la actualización del pedido.
 export async function activarSemanaDesdeAdmin(db, env, pedidoId, revision) {
@@ -160,6 +197,7 @@ export async function activarSemanaDesdeAdmin(db, env, pedidoId, revision) {
   await cola.updateOne({_id:pedidoId,revision,estado:'preparando'},{$set:{estado:'activa',publicacionHabilitada:true,activadaEn:fecha}});
   await db.collection('solicitudes_programacion_servicios').updateOne({_id:pedidoId,revision},
     {$set:{estado:'activada',activadoEn:fecha,publicacionHabilitada:true}});
+  await enviarCorreoSemanaGratuita(db, env, pedido).catch(() => {});
   return {ok:true,yaActiva:false,eventos:programacion.eventos.length};
 }
 

@@ -952,7 +952,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
 {item.archivos.length > 0 && <div className="mt-2 flex flex-wrap gap-2">
               {item.archivos.map((archivo, indice) => <MiniaturaArchivo key={`${item.id}-${indice}-${archivo.name}-${archivo.size}-${archivo.lastModified}`} archivo={archivo} tipo={item.tipo} sinEdicion={sinEdicion} onQuitar={() => quitarArchivo(indice)} />)}
             </div>}
-              {errorEditor && <p className="mt-2 text-xs text-red-700" role="alert">{errorEditor}</p>}
+              {errorEditor && <p className="mt-2 break-all text-xs text-red-700" role="alert">{errorEditor}</p>}
             </div>
           </div>
         </details>
@@ -1116,7 +1116,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
         {!historiasDeshabilitadas && historias.filter(h => h.archivos.length > 0).length > 0 && <div className="pt-1"><p className="font-medium">Historias · {historias.filter(h => h.archivos.length > 0).length} de 3</p>{historias.filter(h => h.archivos.length > 0).map((h, i) => <p key={h.id} className="mt-0.5 text-tinta-apagado">Historia {i + 1} · {h.tipo === "reel" ? "Video" : "Imagen"} 9:16 · {h.dia ? etiquetaDiaConFecha(h.dia, zonaHoraria, baseSemana) : "Sin día"} · {h.hora ? a12h(h.hora) : "Sin hora"} · {h.llevaEnlace ? "Con notificación" : "Automática"}{h.llevaEnlace && h.textoEnlace ? ` · ${h.textoEnlace}` : ""}</p>)}</div>}
         {subidaInterrumpida && <p role="alert" className="rounded-sm bg-amber-50 p-2 text-amber-900">La subida anterior se interrumpió. Empezá de cero: volvé a elegir los archivos de los cuatro contenidos.</p>}
         {(() => { const dup = duplicadoDiaHora(); return dup ? <p role="alert" className="text-amber-700">Ojo: el contenido {dup.primero} y el contenido {dup.segundo} tienen el mismo día y hora ({dup.dia} a las {dup.hora}). Cambiá uno antes de enviar.</p> : null; })()}
-        {errorEditor && <p role="alert" className="text-red-700">{errorEditor}</p>}
+        {errorEditor && <p role="alert" className="break-all text-red-700">{errorEditor}</p>}
         {!consultando && !habilitada && <p className="text-tinta-suave">La programación gratuita todavía no está habilitada en el servidor.</p>}
         {!datosCompletos && <p className="text-amber-700">Revisá tus datos personales y el nombre del emprendimiento en el registro.</p>}
         {subida && <p role="status" className="text-tinta-suave">{(subida?.archivo ?? "")} · {(subida?.porcentaje ?? 0)}%</p>}<div className="mt-1 h-2 overflow-hidden rounded-sm bg-borde"><div className="h-full rounded-sm bg-terracota transition-all" style={{ width: `${(subida?.porcentaje ?? 0)}%` }} /></div>
@@ -1758,7 +1758,7 @@ function PanelClientePublicaciones() {
           resultado.publicacionHabilitada !== false) throw new Error(resultado.error || "No se pudo registrar la solicitud.");
       setSolicitudes(actual => ({ ...actual, [pedidoId]: resultado }));
       setConfirmacionesSolicitud(actual => ({ ...actual, [pedidoId]: false }));
-      setMensaje("La solicitud quedó confirmada. Podés consultar su estado desde este panel.");
+      
     } catch (e) {
       setErroresSolicitud(actual => ({ ...actual, [pedidoId]: e.message || "No se pudo confirmar." }));
     } finally { setGestionandoSolicitud(""); }
@@ -2141,10 +2141,10 @@ function infoPersonal(datos, pedido) {
             <h2 className="text-sm font-medium">Programá tu primera semana</h2>
             <p className="text-xs leading-5 text-tinta-apagado">Prepará tu contenido semanal y envialo para que lo revisemos y publiquemos en tus cuentas.</p>
             <button type="button" className={`${BTN_PRIMARIO} text-[12px]`} onClick={() => setConfigurando(v=>!v)}>
-              {configurando ? "Cerrar" : "Programá tu primera semana"} <ChevronDown size={13}/>
+              {configurando ? "Cerrar" : "Programar semana"} <ChevronDown size={13}/>
             </button>
           </section>
-          {configurando && <ErrorBoundaryEditor onCerrar={() => setConfigurando(false)}><EditorPrimeraSemana perfil={detallesPanel?.perfil || datos?.perfil || {}} email={datos?.email || ""} alFinalizar={() => {try { /* tutorial paso 2: sin scroll automatico a Cuentas */; } catch {} setConfigurando(false); cargarPanel(); setMensaje("Estamos revisando tu pedido. Recibirás pronto un correo con la confirmación."); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch {}}} /></ErrorBoundaryEditor>}
+          {configurando && <ErrorBoundaryEditor onCerrar={() => setConfigurando(false)}><EditorPrimeraSemana perfil={detallesPanel?.perfil || datos?.perfil || {}} email={datos?.email || ""} alFinalizar={() => {try { /* tutorial paso 2: sin scroll automatico a Cuentas */; } catch {} setConfigurando(false); cargarPanel(); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch {}}} /></ErrorBoundaryEditor>}
         </> : pedidos.map((p) => {
           const redes = Array.isArray(p.redes) ? p.redes : [];
           const contenidos = Array.isArray(p.contenidos) ? p.contenidos : [];

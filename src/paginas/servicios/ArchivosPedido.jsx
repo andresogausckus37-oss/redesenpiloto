@@ -52,7 +52,7 @@ export async function subirArchivosSemana(pedidoId, contenidos, progreso = () =>
   const informar = nombre => {
     const parcial = [...confirmadosParciales.values()].reduce((a, b) => a + b, 0);
     const pct = bytesTotales > 0 ? Math.min(100, Math.round((bytesConfirmados + parcial) / bytesTotales * 100)) : 0;
-    progreso({ archivo: `${nombre} · ${terminados} de ${archivos.length} completos`,
+    progreso({ archivo: `${nombre.length > 36 ? nombre.slice(0, 33) + "…" : nombre} · ${terminados} de ${archivos.length} completos`,
       completado: terminados, total: archivos.length,
       porcentaje: pct });
   };
@@ -94,7 +94,7 @@ export async function subirArchivosSemana(pedidoId, contenidos, progreso = () =>
       if (sesion?.cargaId) {
         await solicitar("cancelar", { pedidoId, cargaId: sesion.cargaId }).catch(() => {});
       }
-      throw new Error(`${archivo.name}: ${e.message || "No se pudo completar la subida."}`);
+      throw new Error(`${archivo.name.length > 36 ? archivo.name.slice(0, 33) + "…" : archivo.name}: ${e.message || "No se pudo completar la subida."}`);
     }
   }
 
