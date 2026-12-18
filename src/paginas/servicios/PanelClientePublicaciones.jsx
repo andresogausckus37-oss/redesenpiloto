@@ -2046,8 +2046,8 @@ function infoPersonal(datos, pedido) {
 
 
 
-      {pedidoConPendientes && !bannerArchivosCerrado && <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-        <p className="font-medium">Te quedaron archivos por subir. Podés continuar donde quedaste.</p>
+      {pedidoConPendientes && !bannerArchivosCerrado && <div role="status" className="relative flex flex-wrap items-center justify-between gap-2 rounded-sm border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+        <p className="pr-6 font-medium">Te quedaron archivos por subir. Podés continuar donde quedaste.</p>
         <div className="flex items-center gap-2">
           <button type="button" className="rounded-sm border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-medium text-amber-900" onClick={() => {
             const pid = pedidoConPendientes.pedidoId;
@@ -2064,7 +2064,7 @@ function infoPersonal(datos, pedido) {
               }, 150);
             }
           }}>Continuar subiendo</button>
-          <button type="button" aria-label="Cerrar aviso" className="rounded-sm px-2 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100" onClick={() => setBannerArchivosCerrado(true)}>X</button>
+          <button type="button" aria-label="Cerrar aviso" className="absolute right-2 top-2 rounded-sm px-2 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100" onClick={() => setBannerArchivosCerrado(true)}>X</button>
         </div>
       </div>}
       <header className="flex flex-wrap items-start justify-between gap-3">
