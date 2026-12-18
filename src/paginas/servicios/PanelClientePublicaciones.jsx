@@ -1063,7 +1063,7 @@ function EditorPrimeraSemana({ perfil, email, alFinalizar, pedidoRenovacion = nu
               {h.tipo === "reel" && <p className="text-xs text-tinta-apagado">hasta 60 seg · máx. 1080×1920</p>}
               <label className="block cursor-pointer rounded-sm bg-azul px-3 py-3 text-center font-medium text-white transition hover:bg-azul-oscuro">Subir {h.tipo === "reel" ? "video MP4" : "imagen"}<input type="file" accept={h.tipo === "reel" ? "video/mp4" : "image/jpeg,image/png,image/webp"} className="hidden" onChange={e => elegirArchivoHistoria(historiaSeleccionada, e)} disabled={sinEdicion} /></label>
               {h.archivos[0] && <div className="mt-2 flex items-center gap-2">
-              <p className="min-w-0 flex-1 truncate text-xs"><span className="min-w-0 flex-1 truncate">{h.archivos[0].name}</span></p>
+              <p className="min-w-0 flex-1 truncate text-xs"><span className="min-w-0 flex-1 truncate">{h.archivos[0].name.length > 36 ? h.archivos[0].name.slice(0, 33) + "…" : h.archivos[0].name}</span></p>
               <button type="button" aria-label={`Quitar ${h.archivos[0].name}`} disabled={sinEdicion} onClick={() => actualizarHistoria(historiaSeleccionada, { archivos: [] })} className="shrink-0 rounded-full bg-red-600 p-1.5 text-white disabled:opacity-50"><Trash2 size={12} /></button>
             </div>}
             <div className="mt-3 mb-5 border-t border-borde" />
@@ -1471,7 +1471,8 @@ function PanelClientePublicaciones() {
     if (pasoTutorial !== "2") return;
     const timer = setInterval(() => {
       const tienePedido = Boolean(document.querySelector('[id^="contenido-"]'));
-      if (tienePedido) {
+      const hayPendientes = document.body.innerText.includes("Te quedaron archivos por subir") || document.body.innerText.includes("Completar archivos pendientes");
+      if (tienePedido && !hayPendientes) {
         // Esperar un poco a que termine el scroll automatico hacia arriba
         setTimeout(() => setMostrarTutorial(true), 600);
         clearInterval(timer);
